@@ -1,0 +1,17 @@
+name: Research question
+description: Investigate a source, method, or result.
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+      description: State what you want to learn and why it matters to the project.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Done when
+      description: Describe what evidence or outcome would answer the question. Add source links if you have them.
+    validations:
+      required: true

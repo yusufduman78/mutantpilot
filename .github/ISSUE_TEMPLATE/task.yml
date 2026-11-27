@@ -1,0 +1,17 @@
+name: Project task
+description: Propose a change or report a problem.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal or problem
+      description: Describe the change you want or what went wrong. Include steps to reproduce if they help.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Describe how the team can verify the outcome.
+    validations:
+      required: true

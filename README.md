@@ -1,13 +1,21 @@
 # MutantPilot
 
-CENG461 Bioinformatics · 2026–2027 güz dönemi · Grup 16
+CENG461 Bioinformatics · Fall 2026 · Group 16
 
-MutantPilot, protein varyantlarının deneylerde ölçülen etkilerini inceleyen bir ders projesidir. İlk çalışma, yayımlanmış ölçümlerin özetlenmesine ve model performansının geçmiş deney sonuçları üzerinden değerlendirilmesine odaklanır.
+MutantPilot is a course project on predicting the effects of protein mutations. The team compares prediction methods against published experimental measurements.
 
-## Ekip ve çalışma alanları
+The project is in the **research phase**. The team is reviewing available measurements and planning how to evaluate the methods.
 
-| Ekip üyesi | Çalışma alanı |
+## Working on the project
+
+Use an issue to agree on the outcome, make changes on a branch, and open a pull request for one teammate to review. See the [contribution guide](CONTRIBUTING.md) for the full workflow and [agent instructions](AGENTS.md) for AI-assisted work.
+
+Use the [research note template](docs/research/TEMPLATE.md) to document findings and the [technical decision template](docs/decisions/TEMPLATE.md) to record decisions the team agrees on.
+
+## Team
+
+| Team member | Focus |
 | --- | --- |
-| Yusuf Duman | Veri kaynaklarının incelenmesi, veri hazırlığı ve model değerlendirmesi |
-| Ahmet Emir Coşkun | Varyant gösterimlerinin incelenmesi ve tahmin yöntemlerinin karşılaştırılması |
-| İshak Bedir Yorgancı | Performans değerlendirmesi ve sonuçların görselleştirilmesi |
+| Yusuf Duman | Data sources, data preparation, and model evaluation |
+| Ahmet Emir Coşkun | Variant representations and comparison of prediction methods |
+| İshak Bedir Yorgancı | Performance evaluation and result visualization |
