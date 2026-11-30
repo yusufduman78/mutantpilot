@@ -34,6 +34,10 @@ from mutantpilot.models.estimators import MeanRegressor, SingleFeatureRegressor
 
 RANDOM_STATE = 0
 
+#: Threads used *inside* a single model fit. Experiment loops that fit many
+#: models in parallel set this to 1 so the two levels do not oversubscribe.
+INNER_N_JOBS = -1
+
 
 def _ridge() -> BaseEstimator:
     return Pipeline(
@@ -49,7 +53,7 @@ def _random_forest() -> BaseEstimator:
         n_estimators=300,
         min_samples_leaf=2,
         max_features=0.3,
-        n_jobs=-1,
+        n_jobs=INNER_N_JOBS,
         random_state=RANDOM_STATE,
     )
 
@@ -66,7 +70,7 @@ def _gradient_boosting() -> BaseEstimator:
         subsample_freq=1,
         colsample_bytree=0.8,
         reg_lambda=1.0,
-        n_jobs=-1,
+        n_jobs=INNER_N_JOBS,
         random_state=RANDOM_STATE,
         verbosity=-1,
     )
