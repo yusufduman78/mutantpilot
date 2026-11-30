@@ -10,4 +10,3 @@ data/interim/
 *.egg-info/
 build/
 dist/
-results/figures/*.png
