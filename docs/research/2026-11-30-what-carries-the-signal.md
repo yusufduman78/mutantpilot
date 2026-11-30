@@ -30,8 +30,10 @@ contiguous folds (five whole blocks held out). Metrics are Spearman, NDCG at
 the top 10%, top-10% recall and enrichment. Fold scores are averaged within an
 assay first and across assays second, which is how ProteinGym reports.
 
-The ablation re-fits one gradient-boosted model on subsets of the feature
-groups. The training curve trains on a growing random sample. The transfer
+Site statistics are fitted on the training fold and encoded out of fold within
+it, so no variant sees its own measurement; a fifth of the training positions
+is encoded as if it had never been measured. The ablation re-fits one
+gradient-boosted model on subsets of the feature groups. The training curve trains on a growing random sample. The transfer
 analysis trains on one assay and evaluates another, mapping positions through a
 Needleman-Wunsch alignment of the two targets.
 
@@ -44,8 +46,8 @@ ablation and 1,260 for the training curve, about 1.4 model-hours of CPU in all.
 
 | Model | Random | Held-out sites | Held-out regions |
 | --- | --- | --- | --- |
-| gradient boosting + site statistics | 0.733 | 0.262 | 0.258 |
 | random forest, sequence only | 0.732 | 0.426 | 0.314 |
+| gradient boosting + site statistics | 0.726 | 0.375 | 0.307 |
 | gradient boosting, sequence only | 0.721 | 0.402 | 0.293 |
 | ridge, sequence only | 0.537 | 0.382 | 0.240 |
 | site-mean baseline | 0.635 | not applicable | not applicable |
@@ -58,9 +60,11 @@ it) and far above the published one-hot baseline (0.613). It is not a model of
 mutation effects at all - it is a model of which positions are fragile.
 
 When whole positions are held out, that baseline produces a constant and its
-Spearman is undefined, and the best site-aware model falls from 0.733 to 0.262.
-The sequence-only models lose much less (0.721 to 0.402), because their features
-still mean something at a position they have never seen.
+Spearman is undefined, and the site-aware model falls from 0.726 to 0.375. The
+sequence-only models lose less (0.721 to 0.402, and 0.732 to 0.426 for the
+random forest, which is the best model under every scheme once the site
+features are encoded honestly), because their features still mean something at
+a position they have never seen.
 
 **Consequence for the tool**: there is no single best model. Use the site-aware
 model when the positions of interest have measurements, and the sequence-only
@@ -88,9 +92,9 @@ Gradient boosting, Spearman, mean over the panel:
 
 | Feature set | Random | Held-out sites |
 | --- | --- | --- |
-| all groups | 0.733 | 0.262 |
+| all groups | 0.726 | 0.375 |
 | sequence only (no site statistics) | 0.721 | 0.402 |
-| site statistics only | 0.690 | 0.177 |
+| site statistics only | 0.651 | 0.149 |
 | position + window | 0.632 | 0.225 |
 | identity only | 0.358 | 0.305 |
 | substitution matrices only | 0.309 | 0.308 |
@@ -104,10 +108,21 @@ the ones that collapse on unseen sites, where the substitution-level groups hold
 their value almost exactly (0.309 to 0.308, 0.303 to 0.303). Chemistry is the
 part that generalises.
 
-Adding site statistics to the full set *hurts* on held-out sites (0.402 to
-0.262): the model leans on features that are constant for unseen positions.
-That is an argument for the model-selection rule above, not for dropping the
-group.
+Adding site statistics to the full set still *hurts* on held-out sites (0.402
+to 0.375): the model leans on features that carry no information at an unseen
+position. That is an argument for the model-selection rule above, not for
+dropping the group.
+
+How the group is encoded during training decides how large that penalty is.
+Fitting the statistics on the training rows and then transforming those same
+rows puts a variant's own measurement into its own features - at a position
+measured once, `site_min_effect` *is* the label - and the estimator learns a
+relationship that no held-out variant can satisfy. Encoded that way the full
+set scored 0.262 on held-out sites and 0.733 on random folds; encoded out of
+fold, with a fifth of the training positions deliberately made to look
+unmeasured, it scores 0.375 and 0.726. The honest version is both lower where
+the leak flattered it and much higher where it hurt, which is the signature of
+a train/test mismatch rather than of a useful feature.
 
 ### 4. A few hundred measurements are enough to beat a substitution matrix
 
@@ -117,6 +132,7 @@ three repeats):
 | Training share | 1% | 2% | 5% | 10% | 20% | 40% | 80% |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | gradient boosting, sequence only | 0.273 | 0.312 | 0.426 | 0.519 | 0.612 | 0.682 | 0.722 |
+| gradient boosting + site statistics | 0.252 | 0.298 | 0.418 | 0.530 | 0.626 | 0.692 | 0.729 |
 | ridge, sequence only | 0.276 | 0.324 | 0.406 | 0.448 | 0.483 | 0.515 | 0.531 |
 | BLOSUM62 (no training) | 0.232 | 0.232 | 0.232 | 0.230 | 0.232 | 0.232 | 0.232 |
 

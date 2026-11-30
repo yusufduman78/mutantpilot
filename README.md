@@ -29,10 +29,11 @@ mutantpilot rank BLAT_ECOLX_Stiffler_2015 --unmeasured --top 20
 - **Learns** from ProteinGym deep mutational scanning data: 15 assays,
   50,352 single substitutions, 15 proteins from bacteria, viruses, yeast-borne
   human genes and a thermophile.
-- **Represents** a substitution with 169 features computed from sequence alone -
+- **Represents** a substitution with 161 features computed from sequence alone -
   one-hot identity, substitution matrices (BLOSUM, PAM, Grantham),
-  physico-chemical scales, position, and local composition - plus a separately
-  tracked group of site statistics learned from the training fold.
+  physico-chemical scales, position, and local composition - plus 8 site
+  statistics learned from the training fold and tracked separately, because
+  they are the ones that stop working at a position nobody measured.
 - **Compares** 13 models, from zero-shot BLOSUM62 scoring to gradient boosting
   and a small neural network, under the three published ProteinGym fold
   schemes, with Spearman, NDCG, top-k recall and enrichment.
@@ -50,8 +51,8 @@ the same assays, the same folds, and the same metric.
 
 | Model | Random folds | Held-out sites | Held-out regions |
 | --- | --- | --- | --- |
-| **MutantPilot** gradient boosting + site statistics | **0.733** | 0.262 | 0.258 |
-| **MutantPilot** random forest, sequence features only | 0.732 | **0.426** | **0.314** |
+| **MutantPilot** random forest, sequence features only | **0.732** | **0.426** | **0.314** |
+| **MutantPilot** gradient boosting + site statistics | 0.726 | 0.375 | 0.307 |
 | **MutantPilot** gradient boosting, sequence features only | 0.721 | 0.402 | 0.293 |
 | **MutantPilot** ridge, sequence features only | 0.537 | 0.382 | 0.240 |
 | **MutantPilot** BLOSUM62 only (no training) | 0.232 | 0.231 | 0.238 |
@@ -74,7 +75,7 @@ Three ways of holding data out, because they answer different questions:
 ## What the results say
 
 **1. On random folds, plain sequence features are enough to reach the top of the
-published benchmark.** MutantPilot's best model scores 0.733 against 0.749 for
+published benchmark.** MutantPilot's best model scores 0.732 against 0.749 for
 ProteinNPT and 0.739 for Kermut, and clearly ahead of the published one-hot
 baseline at 0.613 - without a protein language model, an alignment, or a GPU.
 
@@ -82,7 +83,8 @@ baseline at 0.613 - without a protein language model, an alignment, or a GPU.
 predicts nothing but the average measured effect of the mutated position scores
 0.635 on random folds - above every published model that does not use
 pretraining. When whole positions are held out, that baseline stops working
-entirely and the site-aware model drops from 0.733 to 0.262.
+entirely, and the model that leans on the same information drops from 0.726 to
+0.375 while the sequence-only models stay near 0.40-0.43.
 
 **3. The fair comparison on unseen sites is with one-hot encodings, and there
 the handcrafted features win by a wide margin**: 0.426 against 0.036. One-hot
@@ -94,7 +96,10 @@ direct measure of what alignments and pretraining are worth.
 **4. So there is no single best model - there is a rule.** Use the site-aware
 model when the positions of interest have been measured, and the sequence-only
 model when they have not. MutantPilot reports both, and the figures show the
-crossover.
+crossover. Site statistics are also the one feature group that can leak: they
+are built from measured effects, so the training rows are encoded out of fold
+(see `FeatureBuilder.fit_transform`), otherwise a variant's own measurement
+reaches its own features and every number above moves in the wrong direction.
 
 **5. For a protein with no measurements at all, expect modest help, not magic.**
 Removing a protein entirely from the training pool - every assay of it - and

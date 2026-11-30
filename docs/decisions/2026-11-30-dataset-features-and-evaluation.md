@@ -50,7 +50,10 @@ substitutions rather than about sites.
 4. **Site statistics are a separate feature group**, not mixed into the others,
    because they are the part that stops working when whole positions are held
    out. Keeping them separate turns a possible source of silent leakage into a
-   measurable result.
+   measurable result. Within a training fold they are also encoded out of fold,
+   so that a variant's own measurement never reaches its own features; a
+   fraction of the training positions is encoded as if unmeasured, so the
+   training table resembles the table the model will be scored on.
 
 ## Consequences
 
