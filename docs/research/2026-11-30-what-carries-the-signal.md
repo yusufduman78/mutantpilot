@@ -15,7 +15,9 @@ ranking, three questions need answers:
 2. Which feature groups carry that signal, and how much data does it take?
 3. Does anything learned about one protein carry to another?
 
-Measurements: 15 ProteinGym substitution assays, 50,352 single substitutions,
+Measurements: 15 ProteinGym substitution assays of 14 proteins, 54,148 single
+substitutions (49,366 distinct protein-substitution pairs, since
+beta-lactamase is scanned twice),
 with ProteinGym's published 5-fold assignments
 (`data/reference/assays.csv`, `data/reference/download_provenance.json`).
 Published baselines for the same assays, folds and metric come from the

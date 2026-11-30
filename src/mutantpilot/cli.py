@@ -62,6 +62,10 @@ def _cmd_overview(args) -> int:
 
     overview = assay_overview(_assays(args))
     print(overview.to_string(index=False))
+    print(
+        f"\n{len(overview)} assays, {overview['uniprot'].nunique()} proteins, "
+        f"{overview['variants'].sum():,} measured substitutions"
+    )
     _write(overview, "assay_overview.csv")
     return 0
 

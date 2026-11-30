@@ -18,7 +18,7 @@ between them.
 
 ```bash
 pip install -e .
-mutantpilot download                                   # 15 assays, ~50k variants
+mutantpilot download                                   # 15 assays, ~54k variants
 mutantpilot rank BLAT_ECOLX_Stiffler_2015 --unmeasured --top 20
 ```
 
@@ -27,8 +27,9 @@ mutantpilot rank BLAT_ECOLX_Stiffler_2015 --unmeasured --top 20
 ## What it does
 
 - **Learns** from ProteinGym deep mutational scanning data: 15 assays,
-  50,352 single substitutions, 15 proteins from bacteria, viruses, yeast-borne
-  human genes and a thermophile.
+  54,148 single substitutions, 14 proteins from bacteria, a virus, and
+  human genes measured in yeast (two of the assays scan the same
+  beta-lactamase in different laboratories).
 - **Represents** a substitution with 161 features computed from sequence alone -
   one-hot identity, substitution matrices (BLOSUM, PAM, Grantham),
   physico-chemical scales, position, and local composition - plus 8 site
