@@ -1,0 +1,5 @@
+source,target,relationship,alignment_score,identity,similarity,aligned_length,mapped_positions
+BLAT_ECOLX_Firnberg_2014,BLAT_ECOLX_Stiffler_2015,"same protein, two assays",1468.0,1.0,1.0,286,286
+TRPC_SACS2_Chan_2017,TRPC_THEMA_Chan_2017,orthologues of one enzyme,323.0,0.333,0.603,261,239
+SUMO1_HUMAN_Weile_2017,UBC9_HUMAN_Weile_2017,"same pathway, unrelated sequences",-50.0,0.156,0.46,160,100
+CCDB_ECOLI_Tripathi_2016,PTEN_HUMAN_Mighell_2018,unrelated control,-268.0,0.06,0.436,403,101

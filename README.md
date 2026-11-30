@@ -145,7 +145,7 @@ shortlist = rank_assay_mutations("BLAT_ECOLX_Stiffler_2015", only_unmeasured=Tru
 **Data.** ProteinGym substitution assays, downloaded per assay and kept only
 when the row count, every wild-type residue, and every stored mutant sequence
 agree with ProteinGym's reference metadata. The URL and SHA-256 of each file
-that passes are recorded in `data/raw/_provenance.json`.
+that passes are recorded in `data/reference/download_provenance.json`.
 
 **Features** (`src/mutantpilot/features`). Six groups: `identity`,
 `substitution`, `physchem`, `position`, `window`, and `site_statistics`. Only

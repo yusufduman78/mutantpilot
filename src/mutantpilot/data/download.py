@@ -13,9 +13,9 @@ preference order, and every download is checked before it is kept:
    that one substitution applied.
 
 A file that fails any check is discarded and the next mirror is tried, so a
-mirror cannot quietly change what the project trains on. ``data/raw/
-_provenance.json`` records the URL, SHA-256, row count, and check results for
-every file that was kept.
+mirror cannot quietly change what the project trains on.
+``data/reference/download_provenance.json`` records the URL, SHA-256, row
+count, and check results for every file that was kept.
 """
 
 from __future__ import annotations
@@ -218,7 +218,14 @@ def download_panel(assays: list[str] | tuple[str, ...] | None = None, force: boo
 
 
 def _provenance_path() -> Path:
-    return raw_dir() / "_provenance.json"
+    """Where the record of what was downloaded lives.
+
+    It sits with the reference metadata rather than with the (untracked) raw
+    files, so the repository keeps a record of exactly which URLs and file
+    hashes produced the committed results.
+    """
+
+    return reference_dir() / "download_provenance.json"
 
 
 def _load_provenance() -> dict[str, dict]:
