@@ -243,7 +243,7 @@ class Predictor:
     def name(self) -> str:
         return self.spec.name
 
-    def fit(self, frame: pd.DataFrame, target: str = "dms_score") -> "Predictor":
+    def fit(self, frame: pd.DataFrame, target: str = "dms_score") -> Predictor:
         """Fit on a table of measured substitutions."""
 
         if target not in frame.columns:

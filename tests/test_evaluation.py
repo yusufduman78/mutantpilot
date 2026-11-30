@@ -95,7 +95,7 @@ def test_published_splits_hold_out_whole_positions_where_expected():
     ]
     assert min(seen_fractions) > 0.9
 
-    for name, train, test in iter_splits(frame, "contiguous"):
+    for _name, train, test in iter_splits(frame, "contiguous"):
         assert describe_split(frame, train, test)["fraction_test_positions_seen"] == 0.0
 
 

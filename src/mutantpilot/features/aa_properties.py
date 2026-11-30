@@ -196,7 +196,7 @@ def grantham_distance(wt: str, mut: str) -> float:
 SUBSTITUTION_MATRIX_NAMES = ("BLOSUM62", "BLOSUM45", "BLOSUM80", "PAM250", "PAM30")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def substitution_matrix(name: str) -> dict[tuple[str, str], float]:
     """Return a substitution matrix as a plain dictionary of residue pairs."""
 
@@ -210,7 +210,7 @@ def substitution_matrix(name: str) -> dict[tuple[str, str], float]:
     }
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def exchangeability(name: str = "BLOSUM62") -> dict[str, float]:
     """Mean substitution score of a residue against all other residues.
 

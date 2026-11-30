@@ -25,7 +25,12 @@ from joblib import Parallel, delayed, parallel_config
 from mutantpilot.data import load_assay
 from mutantpilot.data.assays import ASSAY_IDS, assay_metadata
 from mutantpilot.evaluation.metrics import evaluate
-from mutantpilot.evaluation.splits import DEFAULT_SCHEMES, describe_split, iter_splits, training_curve_splits
+from mutantpilot.evaluation.splits import (
+    DEFAULT_SCHEMES,
+    describe_split,
+    iter_splits,
+    training_curve_splits,
+)
 from mutantpilot.features import FEATURE_GROUPS, SEQUENCE_ONLY_GROUPS
 from mutantpilot.models import MODEL_REGISTRY, ModelSpec, Predictor, build, model_spec
 

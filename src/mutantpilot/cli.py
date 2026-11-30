@@ -172,8 +172,10 @@ def _cmd_rank_sequence(args) -> int:
 
     sequence = args.sequence
     if args.fasta:
-        lines = [l.strip() for l in open(args.fasta) if not l.startswith(">")]
-        sequence = "".join(lines)
+        with open(args.fasta) as handle:
+            sequence = "".join(
+                line.strip() for line in handle if not line.startswith(">")
+            )
     if not sequence:
         print("Give --sequence or --fasta", file=sys.stderr)
         return 2

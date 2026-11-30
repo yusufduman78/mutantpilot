@@ -32,7 +32,7 @@ class SingleFeatureRegressor(RegressorMixin, BaseEstimator):
         self.feature = feature
         self.sign = sign
 
-    def fit(self, X: pd.DataFrame, y=None) -> "SingleFeatureRegressor":  # noqa: N803
+    def fit(self, X: pd.DataFrame, y=None) -> SingleFeatureRegressor:  # noqa: N803
         if self.feature not in X.columns:
             raise ValueError(
                 f"Feature '{self.feature}' is not available; "
@@ -54,7 +54,7 @@ class MeanRegressor(RegressorMixin, BaseEstimator):
     this has learned nothing about which mutations are worse than others.
     """
 
-    def fit(self, X: pd.DataFrame, y) -> "MeanRegressor":  # noqa: N803
+    def fit(self, X: pd.DataFrame, y) -> MeanRegressor:  # noqa: N803
         self.mean_ = float(np.mean(np.asarray(y, dtype=float)))
         self.n_features_in_ = X.shape[1]
         return self

@@ -164,7 +164,7 @@ class SiteStatistics:
     assay_std: dict[str, float] = field(default_factory=dict)
 
     @classmethod
-    def fit(cls, frame: pd.DataFrame, target: str = "dms_score") -> "SiteStatistics":
+    def fit(cls, frame: pd.DataFrame, target: str = "dms_score") -> SiteStatistics:
         stats = cls()
         for assay, group in frame.groupby("dms_id", sort=False):
             stats.assay_mean[assay] = float(group[target].mean())
@@ -262,7 +262,7 @@ class FeatureBuilder:
     def needs_fitting(self) -> bool:
         return "site_statistics" in self.groups
 
-    def fit(self, frame: pd.DataFrame, target: str = "dms_score") -> "FeatureBuilder":
+    def fit(self, frame: pd.DataFrame, target: str = "dms_score") -> FeatureBuilder:
         """Fit the training-dependent groups on a training fold."""
 
         if self.needs_fitting:
