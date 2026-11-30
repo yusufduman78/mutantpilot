@@ -176,10 +176,26 @@ def _cmd_rank_sequence(args) -> int:
 
     sequence = args.sequence
     if args.fasta:
+        records: list[list[str]] = []
         with open(args.fasta) as handle:
-            sequence = "".join(
-                line.strip() for line in handle if not line.startswith(">")
+            for line in handle:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    records.append([])
+                elif records:
+                    records[-1].append(line)
+                else:
+                    records.append([line])
+        if len(records) > 1:
+            print(
+                f"{args.fasta} holds {len(records)} sequences; "
+                "ranking needs one protein at a time",
+                file=sys.stderr,
             )
+            return 2
+        sequence = "".join(records[0]) if records else ""
     if not sequence:
         print("Give --sequence or --fasta", file=sys.stderr)
         return 2

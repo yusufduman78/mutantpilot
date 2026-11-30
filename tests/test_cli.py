@@ -74,3 +74,10 @@ def test_align_reports_identity(capsys):
 
 def test_rank_sequence_needs_a_sequence(capsys):
     assert main(["--quiet", "rank-sequence"]) == 2
+
+
+def test_rank_sequence_rejects_a_multi_record_fasta(tmp_path, capsys):
+    fasta = tmp_path / "two.fasta"
+    fasta.write_text(">one\nMKTAYIAKQRQ\n>two\nMKTAYIAKQRQ\n")
+    assert main(["--quiet", "rank-sequence", "--fasta", str(fasta)]) == 2
+    assert "2 sequences" in capsys.readouterr().err
