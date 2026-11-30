@@ -163,19 +163,38 @@ def hold_out_assay_ranking(
 ) -> dict[str, float]:
     """Check the novel-protein route against measurements that exist.
 
-    The target assay is removed from the pooled training set, its protein is
-    ranked as if it had never been measured, and the picks are then compared
-    with the measurements that were held back. This is the honest version of
-    the "brand new protein" claim.
+    The target protein is removed from the pooled training set - not just the
+    assay, but every assay of the same protein, since the panel contains two
+    assays of beta-lactamase - and the sequence is then ranked as if it had
+    never been measured. The picks are compared with the measurements that were
+    held back, which is the honest version of the "brand new protein" claim.
+
+    The result also records the identity of the closest protein still in the
+    training set, because a close relative left in makes the task easier.
     """
+
+    from mutantpilot.alignment import needleman_wunsch
 
     measured = load_assay(assay)
     meta = assay_metadata(assay)
+    same_protein = tuple(
+        other
+        for other in ASSAY_IDS
+        if assay_metadata(other).uniprot_id == meta.uniprot_id
+    )
+    remaining = [a for a in ASSAY_IDS if a not in same_protein]
+    closest = max(
+        (
+            (needleman_wunsch(meta.target_seq, assay_metadata(a).target_seq).identity, a)
+            for a in remaining
+        ),
+        default=(float("nan"), ""),
+    )
     ranking = rank_novel_protein(
         meta.target_seq,
         name=f"holdout_{assay}",
         model_name=model_name,
-        exclude=(assay,),
+        exclude=same_protein,
     )
     merged = ranking.merge(measured[["mutant", "dms_score"]], on="mutant", how="inner")
     from mutantpilot.evaluation.metrics import spearman, top_k_enrichment, top_k_recall
@@ -185,6 +204,9 @@ def hold_out_assay_ranking(
     return {
         "dms_id": assay,
         "model": model_name,
+        "n_training_assays_excluded": len(same_protein),
+        "closest_training_protein": closest[1],
+        "closest_training_identity": round(float(closest[0]), 3),
         "n_evaluated": len(merged),
         "spearman": spearman(merged["dms_score"], merged["predicted_effect"]),
         f"recall_top{int(top_fraction * 100)}pct": top_k_recall(
