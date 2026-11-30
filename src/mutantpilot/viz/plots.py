@@ -286,7 +286,9 @@ def mutational_landscape(
     ):
         image = axis.imshow(
             data.to_numpy(),
-            cmap=style.DIVERGING,
+            # Reversed so that red marks damaging substitutions and blue marks
+            # the tolerated ones.
+            cmap=style.DIVERGING.reversed(),
             vmin=centre - limit,
             vmax=centre + limit,
             aspect="auto",
@@ -298,6 +300,13 @@ def mutational_landscape(
         axis.set_title(title)
         axis.grid(visible=False)
         fig.colorbar(image, ax=axis, shrink=0.85, label="Effect")
+    # Columns are the measured positions, which need not be contiguous, so the
+    # ticks carry the real residue numbers rather than column indices.
+    columns = list(measured_grid.columns)
+    step = max(1, len(columns) // 12)
+    ticks = list(range(0, len(columns), step))
+    axes[1].set_xticks(ticks)
+    axes[1].set_xticklabels([columns[i] for i in ticks])
     axes[1].set_xlabel("Residue position")
     fig.suptitle(
         "The same landscape, measured and predicted",
@@ -451,7 +460,7 @@ def comparison_with_published(name: str = "comparison_with_published.png") -> st
 
     axes[0].set_yticks(positions)
     axes[0].set_yticklabels(order)
-    axes[0].legend(
+    axes[-1].legend(
         handles=[
             Line2D([], [], marker="s", linestyle="", color=colour, label=label)
             for label, colour in colours.items()

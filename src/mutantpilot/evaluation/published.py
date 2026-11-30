@@ -67,7 +67,13 @@ def published_summary(models: tuple[str, ...] | None = None) -> pd.DataFrame:
 
 def compare_with_published(
     benchmark: pd.DataFrame,
-    our_models: tuple[str, ...] = ("gbm_full", "gbm_sequence", "ridge_sequence", "ridge_identity"),
+    our_models: tuple[str, ...] = (
+        "gbm_full",
+        "gbm_sequence",
+        "random_forest_sequence",
+        "ridge_sequence",
+        "ridge_identity",
+    ),
     published_models: tuple[str, ...] = HIGHLIGHT_MODELS,
 ) -> pd.DataFrame:
     """Put our models and the published ones in one table.
