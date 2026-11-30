@@ -39,6 +39,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import KFold
 
 from mutantpilot.data.assays import assay_metadata
 from mutantpilot.features.aa_properties import (
@@ -62,6 +63,12 @@ FEATURE_GROUPS = (
     "window",
     "site_statistics",
 )
+
+#: Inner folds used to encode the training fold's own site statistics, and the
+#: share of training sites encoded as if they had never been measured (see
+#: ``FeatureBuilder.fit_transform``).
+SITE_STATISTICS_INNER_FOLDS = 5
+UNSEEN_SITE_FRACTION = 0.2
 
 #: Groups that depend only on the sequence and the substitution.
 SEQUENCE_ONLY_GROUPS = tuple(g for g in FEATURE_GROUPS if g != "site_statistics")
@@ -319,7 +326,55 @@ class FeatureBuilder:
         return features
 
     def fit_transform(self, frame: pd.DataFrame, target: str = "dms_score") -> pd.DataFrame:
-        return self.fit(frame, target=target).transform(frame)
+        """Fit on a training fold and return that fold's own features.
+
+        The ``site_statistics`` group is encoded out of fold here. Fitting and
+        transforming the same rows would put a row's own measured value into
+        its features - ``site_min_effect`` can equal the label outright at a
+        position measured once - so the estimator would learn a relationship
+        that cannot hold for a held-out variant.
+
+        Two kinds of out-of-fold encoding are mixed, so that the training
+        table resembles the tables the model is later asked to score:
+
+        * a random :data:`UNSEEN_SITE_FRACTION` of the training *positions* is
+          encoded from the other positions only, so those rows look
+          unmeasured, as every test row does when whole positions are held
+          out;
+        * the remaining rows are encoded by an inner K-fold over variants, so
+          the position has been measured, but not by the row itself.
+
+        The statistics kept for prediction are still fitted on the whole fold.
+        """
+
+        self.fit(frame, target=target)
+        features = self.transform(frame)
+        if not self.needs_fitting or len(frame) < 2 * SITE_STATISTICS_INNER_FOLDS:
+            return features
+
+        site_columns = [c for c in features.columns if group_of(c) == "site_statistics"]
+        column_index = [features.columns.get_loc(c) for c in site_columns]
+
+        def encode(fit_mask: np.ndarray, encode_mask: np.ndarray) -> None:
+            if not fit_mask.any() or not encode_mask.any():
+                return
+            stats = SiteStatistics.fit(frame[fit_mask], target=target)
+            encoded = stats.transform(frame[encode_mask])[site_columns].to_numpy()
+            features.iloc[np.flatnonzero(encode_mask), column_index] = encoded
+
+        sites = pd.MultiIndex.from_arrays([frame["dms_id"], frame["position"]])
+        unique_sites = sites.unique()
+        order = np.random.default_rng(0).permutation(len(unique_sites))
+        n_hidden = int(len(unique_sites) * UNSEEN_SITE_FRACTION)
+        hidden = sites.isin(unique_sites[order[:n_hidden]])
+        encode(~hidden, hidden)
+
+        inner = KFold(SITE_STATISTICS_INNER_FOLDS, shuffle=True, random_state=0)
+        for fit_rows, _ in inner.split(frame):
+            fit_mask = np.zeros(len(frame), dtype=bool)
+            fit_mask[fit_rows] = True
+            encode(fit_mask, ~fit_mask & ~hidden)
+        return features
 
 
 def group_of(feature_name: str) -> str:

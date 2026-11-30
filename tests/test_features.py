@@ -143,3 +143,57 @@ def test_feature_columns_are_stable_across_calls():
 def test_unknown_group_is_rejected():
     with pytest.raises(ValueError):
         FeatureBuilder(groups=("identity", "not-a-group"))
+
+
+def _many_variants_per_site(n_sites: int = 40, per_site: int = 6) -> pd.DataFrame:
+    meta = assay_metadata(ASSAY)
+    rng = np.random.default_rng(1)
+    rows = []
+    for position in range(2, 2 + n_sites):
+        wt = meta.target_seq[position - 1]
+        others = [a for a in AMINO_ACIDS if a != wt]
+        for mut in rng.choice(others, size=per_site, replace=False):
+            rows.append(
+                {
+                    "dms_id": ASSAY,
+                    "wt_aa": wt,
+                    "position": position,
+                    "mut_aa": str(mut),
+                    "dms_score": float(rng.normal()),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_training_site_statistics_exclude_the_row_itself():
+    """A training row must not see its own measurement in its site features."""
+
+    frame = _many_variants_per_site()
+    builder = FeatureBuilder(groups=("site_statistics",))
+    out_of_fold = builder.fit_transform(frame)
+    in_fold = builder.transform(frame)
+
+    scores = frame["dms_score"].to_numpy()
+    # Fitted and transformed on the same rows, the minimum at a position is
+    # sometimes the row's own score; encoded out of fold it must not be.
+    assert np.isclose(in_fold["site_min_effect"].to_numpy(), scores).any()
+    assert not np.isclose(out_of_fold["site_min_effect"].to_numpy(), scores).any()
+    assert not np.isclose(out_of_fold["site_max_effect"].to_numpy(), scores).any()
+
+
+def test_some_training_sites_are_encoded_as_unmeasured():
+    """The training table has to contain unseen sites, as the test table will."""
+
+    frame = _many_variants_per_site()
+    features = FeatureBuilder(groups=("site_statistics",)).fit_transform(frame)
+    unseen = 1.0 - features["site_was_measured_in_training"].mean()
+    assert 0.05 < unseen < 0.4
+    assert features["site_measured_count"].min() == 0
+
+
+def test_prediction_time_statistics_still_use_the_whole_fold():
+    frame = _many_variants_per_site()
+    builder = FeatureBuilder(groups=("site_statistics",))
+    builder.fit_transform(frame)
+    at_prediction_time = builder.transform(frame)
+    assert at_prediction_time["site_was_measured_in_training"].min() == 1.0
