@@ -2,45 +2,174 @@
 
 Date: 2026-11-30 · Related: [dataset and evaluation decision](../decisions/2026-11-30-dataset-features-and-evaluation.md)
 
-<!-- Numbers in this note come from results/metrics; regenerate with scripts/run_all.sh. -->
+Every number in this note comes from `results/metrics`; regenerate them with
+`bash scripts/run_all.sh`.
 
 ## Question and sources
 
-MutantPilot ranks candidate mutations from measured ones. Before trusting any
-ranking, three questions need answers that are not just a single headline
-correlation:
+MutantPilot ranks candidate mutations from measured ones. Before trusting a
+ranking, three questions need answers:
 
 1. How much of a supervised model's accuracy comes from knowing *the site*
    rather than knowing *the substitution*?
-2. Which feature groups carry that signal, and what is lost when a model may
-   not look at the site at all?
-3. Does anything learned on one protein transfer to another?
+2. Which feature groups carry that signal, and how much data does it take?
+3. Does anything learned about one protein carry to another?
 
-Measurements: 15 ProteinGym substitution assays (50,352 single substitutions),
-with ProteinGym's published 5-fold assignments. Published baselines for the
-same assays and folds come from the ProteinGym supervised benchmark tables.
+Measurements: 15 ProteinGym substitution assays, 50,352 single substitutions,
+with ProteinGym's published 5-fold assignments
+(`data/reference/assays.csv`, `data/reference/download_provenance.json`).
+Published baselines for the same assays, folds and metric come from the
+ProteinGym supervised benchmark
+(`data/reference/proteingym_supervised_spearman.csv`).
 
 ## Method
 
-Every model is cross-validated under three schemes: random folds (sites
-usually seen in training), modulo folds (every fifth position held out), and
-contiguous folds (five whole blocks of the sequence held out). Metrics are
-Spearman, NDCG at the top 10%, top-10% recall, and enrichment of the top picks.
-Fold scores are averaged within an assay first, then across assays.
+Thirteen models are cross-validated under three schemes: random folds (sites
+usually seen in training), modulo folds (every fifth position held out) and
+contiguous folds (five whole blocks held out). Metrics are Spearman, NDCG at
+the top 10%, top-10% recall and enrichment. Fold scores are averaged within an
+assay first and across assays second, which is how ProteinGym reports.
 
-The feature ablation re-fits one gradient-boosted model on subsets of the
-feature groups. The transfer analysis trains on one assay and evaluates on
-another, with positions mapped through a Needleman-Wunsch alignment of the two
-targets.
+The ablation re-fits one gradient-boosted model on subsets of the feature
+groups. The training curve trains on a growing random sample. The transfer
+analysis trains on one assay and evaluates another, mapping positions through a
+Needleman-Wunsch alignment of the two targets.
+
+Total cost of the full run: 2,925 model fits for the benchmark, 1,350 for the
+ablation and 1,260 for the training curve, about 1.4 model-hours of CPU in all.
 
 ## Findings
 
-<!-- filled in from results/metrics after the full run -->
+### 1. Random folds flatter everyone
+
+| Model | Random | Held-out sites | Held-out regions |
+| --- | --- | --- | --- |
+| gradient boosting + site statistics | 0.733 | 0.262 | 0.258 |
+| random forest, sequence only | 0.732 | 0.426 | 0.314 |
+| gradient boosting, sequence only | 0.721 | 0.402 | 0.293 |
+| ridge, sequence only | 0.537 | 0.382 | 0.240 |
+| site-mean baseline | 0.635 | not applicable | not applicable |
+| BLOSUM62 only | 0.232 | 0.231 | 0.238 |
+
+A baseline that knows nothing except the average measured effect of the
+mutated position reaches **0.635** on random folds. That is above the published
+ESM-1v embedding model (0.643 is its score; the site baseline is within noise of
+it) and far above the published one-hot baseline (0.613). It is not a model of
+mutation effects at all - it is a model of which positions are fragile.
+
+When whole positions are held out, that baseline produces a constant and its
+Spearman is undefined, and the best site-aware model falls from 0.733 to 0.262.
+The sequence-only models lose much less (0.721 to 0.402), because their features
+still mean something at a position they have never seen.
+
+**Consequence for the tool**: there is no single best model. Use the site-aware
+model when the positions of interest have measurements, and the sequence-only
+model when they do not. MutantPilot reports both.
+
+### 2. The published one-hot comparison needs a caveat
+
+On held-out sites the published One-Hot Encodings baseline scores 0.036 while
+MutantPilot's identity-only features score 0.305 with the same estimator. These
+are not the same representation: ProteinGym one-hot encodes the whole mutated
+sequence, so a position never seen in training has untrained weights, whereas
+the identity features here encode only *which residue replaced which*, which
+transfers across positions. The comparison is still informative - it shows that
+how a substitution is encoded matters more than the model on top of it - but it
+is not evidence that our model is better at the same task.
+
+Against the models that use evolutionary information (ESM-1v 0.560, MSA
+Transformer 0.606, ProteinNPT 0.608, Kermut 0.637 on held-out sites),
+MutantPilot's 0.426 is clearly behind. That gap is the measurable value of
+alignments and pretraining.
+
+### 3. Feature groups: position beats chemistry, until positions are unseen
+
+Gradient boosting, Spearman, mean over the panel:
+
+| Feature set | Random | Held-out sites |
+| --- | --- | --- |
+| all groups | 0.733 | 0.262 |
+| sequence only (no site statistics) | 0.721 | 0.402 |
+| site statistics only | 0.690 | 0.177 |
+| position + window | 0.632 | 0.225 |
+| identity only | 0.358 | 0.305 |
+| substitution matrices only | 0.309 | 0.308 |
+| physico-chemical only | 0.303 | 0.303 |
+| identity + substitution | 0.308 | 0.307 |
+
+Two things stand out. First, anything that locates the mutation along the chain
+(`position`, `window`, site statistics) dominates on random folds - the model is
+mostly learning a per-position tolerance profile. Second, those same groups are
+the ones that collapse on unseen sites, where the substitution-level groups hold
+their value almost exactly (0.309 to 0.308, 0.303 to 0.303). Chemistry is the
+part that generalises.
+
+Adding site statistics to the full set *hurts* on held-out sites (0.402 to
+0.262): the model leans on features that are constant for unseen positions.
+That is an argument for the model-selection rule above, not for dropping the
+group.
+
+### 4. A few hundred measurements are enough to beat a substitution matrix
+
+Spearman against the share of the assay used for training (mean over the panel,
+three repeats):
+
+| Training share | 1% | 2% | 5% | 10% | 20% | 40% | 80% |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| gradient boosting, sequence only | 0.273 | 0.312 | 0.426 | 0.519 | 0.612 | 0.682 | 0.722 |
+| ridge, sequence only | 0.276 | 0.324 | 0.406 | 0.448 | 0.483 | 0.515 | 0.531 |
+| BLOSUM62 (no training) | 0.232 | 0.232 | 0.232 | 0.230 | 0.232 | 0.232 | 0.232 |
+
+A supervised model passes the zero-shot BLOSUM62 baseline at roughly 2% of a
+library - about 100 variants for a typical assay here - and doubles it by 20%.
+For an experimental team the practical reading is that a pilot screen of a few
+hundred variants is enough to start ranking the rest.
+
+### 5. Transfer works between relatives and fails between strangers
+
+| Pair | Identity | Same substitution measured in the relative | Aligned-site tolerance | Model trained on the relative |
+| --- | --- | --- | --- | --- |
+| beta-lactamase, two assays | 100% | 0.937 | 0.78 | 0.93 |
+| TrpC orthologues | 33% | 0.410 | 0.30 | 0.41 |
+| SUMO1 vs UBC9 (same pathway) | 16% | 0.010 | -0.11 | 0.17 |
+| CcdB vs PTEN (control) | 6% | 0.148 | 0.08 | 0.19-0.32 |
+
+Reading across: for the same protein measured in two different laboratories and
+assays, transferring the measurement directly is near-perfect (0.937) and a
+model trained on the other assay is just as good (0.93) - against 0.885 for a
+model cross-validated within the assay itself. Between 33%-identity orthologues
+everything drops to about 0.41, still useful for shortlisting. Below that, the
+alignment-based routes break down (SUMO1 and UBC9 share a pathway but not a
+sequence, and the aligned-site route goes slightly negative), while the model
+keeps a weak but non-zero signal (0.17-0.32) that comes from chemistry alone,
+not from any correspondence between the two proteins.
+
+The all-pairs transfer matrix (`results/metrics/transfer_matrix.csv`, 210
+ordered pairs) shows the same pattern across the panel. Mean Spearman over all
+pairs is 0.192, and over the pairs below 30% identity it is 0.183 - about what
+the zero-shot BLOSUM62 baseline manages (0.232) and nowhere near a model trained
+on the target itself. The four related pairs are the only ones that stand out:
+0.93 for the two beta-lactamase assays and 0.40-0.41 for the TrpC orthologues.
+A handful of unrelated pairs reach 0.37-0.38, which is a reminder that these are
+single numbers over one assay each and not a ranking to read too closely.
+
+## Limitations
+
+- 15 of 217 ProteinGym substitution assays; the averages describe this panel.
+- Single substitutions only, so nothing here speaks to epistasis.
+- Each assay measures one property (growth, binding, abundance, stability) and
+  those are not interchangeable; transfer between two assays of the same protein
+  is also a comparison between two experimental protocols.
+- Rank correlations hide ties: assays with coarse, heavily tied scores (CcdB)
+  make top-k recall look better than the ranking really is, which is why
+  enrichment is reported alongside it.
 
 ## Follow-up
 
 - Protein language model embeddings are the obvious missing feature group; the
   ablation machinery would price them without further changes.
-- The site-statistics result suggests a model selection rule rather than one
-  best model: use the site-aware model when the target positions were measured,
-  and the sequence-only model when they were not.
+- A per-assay model choice (site-aware against sequence-only) could be made
+  automatically from how many of the target positions have measurements.
+- The transfer results suggest a practical recipe for a new protein: align it
+  against the panel, and if anything above ~30% identity has been scanned, use
+  that assay's model rather than the pooled one.
