@@ -1,0 +1,2 @@
+dms_id,protein,uniprot,organism,taxon,assay,measures,length,variants,positions,coverage_per_position,score_mean,score_std,reference
+CCDB_ECOLI_Tripathi_2016,CcdB,CCDB_ECOLI,Escherichia coli,Prokaryote,growth (surrogate for toxicity/activity of CCDB),Growth,101,1663,100,16.63,-2.877,1.851,Tripathi et al. (2016)

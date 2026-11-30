@@ -1,0 +1,496 @@
+DMS_id,scheme,published_model,spearman
+AMIE_PSEAE_Wrenbeck_2017,random,ESM-1v Embeddings,0.721
+BLAT_ECOLX_Firnberg_2014,random,ESM-1v Embeddings,0.814
+BLAT_ECOLX_Stiffler_2015,random,ESM-1v Embeddings,0.819
+CCDB_ECOLI_Tripathi_2016,random,ESM-1v Embeddings,0.474
+DYR_ECOLI_Nguyen_2023,random,ESM-1v Embeddings,0.582
+ESTA_BACSU_Nutschel_2020,random,ESM-1v Embeddings,0.569
+KKA2_KLEPN_Melnikov_2014,random,ESM-1v Embeddings,0.72
+PTEN_HUMAN_Mighell_2018,random,ESM-1v Embeddings,0.526
+R1AB_SARS2_Flynn_2022,random,ESM-1v Embeddings,0.404
+SUMO1_HUMAN_Weile_2017,random,ESM-1v Embeddings,0.643
+SYUA_HUMAN_Newberry_2020,random,ESM-1v Embeddings,0.603
+TPMT_HUMAN_Matreyek_2018,random,ESM-1v Embeddings,0.598
+TRPC_SACS2_Chan_2017,random,ESM-1v Embeddings,0.769
+TRPC_THEMA_Chan_2017,random,ESM-1v Embeddings,0.718
+UBC9_HUMAN_Weile_2017,random,ESM-1v Embeddings,0.678
+AMIE_PSEAE_Wrenbeck_2017,random,MSA Transformer Embeddings,0.72
+BLAT_ECOLX_Firnberg_2014,random,MSA Transformer Embeddings,0.852
+BLAT_ECOLX_Stiffler_2015,random,MSA Transformer Embeddings,0.854
+CCDB_ECOLI_Tripathi_2016,random,MSA Transformer Embeddings,0.463
+DYR_ECOLI_Nguyen_2023,random,MSA Transformer Embeddings,0.669
+ESTA_BACSU_Nutschel_2020,random,MSA Transformer Embeddings,0.689
+KKA2_KLEPN_Melnikov_2014,random,MSA Transformer Embeddings,0.731
+PTEN_HUMAN_Mighell_2018,random,MSA Transformer Embeddings,0.524
+R1AB_SARS2_Flynn_2022,random,MSA Transformer Embeddings,0.443
+SUMO1_HUMAN_Weile_2017,random,MSA Transformer Embeddings,0.67
+SYUA_HUMAN_Newberry_2020,random,MSA Transformer Embeddings,0.657
+TPMT_HUMAN_Matreyek_2018,random,MSA Transformer Embeddings,0.597
+TRPC_SACS2_Chan_2017,random,MSA Transformer Embeddings,0.803
+TRPC_THEMA_Chan_2017,random,MSA Transformer Embeddings,0.759
+UBC9_HUMAN_Weile_2017,random,MSA Transformer Embeddings,0.724
+AMIE_PSEAE_Wrenbeck_2017,random,Tranception Embeddings,0.758
+BLAT_ECOLX_Firnberg_2014,random,Tranception Embeddings,0.803
+BLAT_ECOLX_Stiffler_2015,random,Tranception Embeddings,0.822
+CCDB_ECOLI_Tripathi_2016,random,Tranception Embeddings,0.489
+DYR_ECOLI_Nguyen_2023,random,Tranception Embeddings,0.632
+ESTA_BACSU_Nutschel_2020,random,Tranception Embeddings,0.614
+KKA2_KLEPN_Melnikov_2014,random,Tranception Embeddings,0.723
+PTEN_HUMAN_Mighell_2018,random,Tranception Embeddings,0.585
+R1AB_SARS2_Flynn_2022,random,Tranception Embeddings,0.751
+SUMO1_HUMAN_Weile_2017,random,Tranception Embeddings,0.622
+SYUA_HUMAN_Newberry_2020,random,Tranception Embeddings,0.644
+TPMT_HUMAN_Matreyek_2018,random,Tranception Embeddings,0.59
+TRPC_SACS2_Chan_2017,random,Tranception Embeddings,0.768
+TRPC_THEMA_Chan_2017,random,Tranception Embeddings,0.739
+UBC9_HUMAN_Weile_2017,random,Tranception Embeddings,0.694
+AMIE_PSEAE_Wrenbeck_2017,random,Kermut,0.834
+BLAT_ECOLX_Firnberg_2014,random,Kermut,0.909
+BLAT_ECOLX_Stiffler_2015,random,Kermut,0.909
+CCDB_ECOLI_Tripathi_2016,random,Kermut,0.477
+DYR_ECOLI_Nguyen_2023,random,Kermut,0.691
+ESTA_BACSU_Nutschel_2020,random,Kermut,0.761
+KKA2_KLEPN_Melnikov_2014,random,Kermut,0.808
+PTEN_HUMAN_Mighell_2018,random,Kermut,0.647
+R1AB_SARS2_Flynn_2022,random,Kermut,0.82
+SUMO1_HUMAN_Weile_2017,random,Kermut,0.67
+SYUA_HUMAN_Newberry_2020,random,Kermut,0.601
+TPMT_HUMAN_Matreyek_2018,random,Kermut,0.627
+TRPC_SACS2_Chan_2017,random,Kermut,0.81
+TRPC_THEMA_Chan_2017,random,Kermut,0.787
+UBC9_HUMAN_Weile_2017,random,Kermut,0.732
+AMIE_PSEAE_Wrenbeck_2017,random,DeepSequence + One-Hot Encodings,0.56
+BLAT_ECOLX_Firnberg_2014,random,DeepSequence + One-Hot Encodings,0.772
+BLAT_ECOLX_Stiffler_2015,random,DeepSequence + One-Hot Encodings,0.773
+CCDB_ECOLI_Tripathi_2016,random,DeepSequence + One-Hot Encodings,0.422
+DYR_ECOLI_Nguyen_2023,random,DeepSequence + One-Hot Encodings,0.505
+ESTA_BACSU_Nutschel_2020,random,DeepSequence + One-Hot Encodings,0.513
+KKA2_KLEPN_Melnikov_2014,random,DeepSequence + One-Hot Encodings,0.656
+PTEN_HUMAN_Mighell_2018,random,DeepSequence + One-Hot Encodings,0.533
+R1AB_SARS2_Flynn_2022,random,DeepSequence + One-Hot Encodings,0.401
+SUMO1_HUMAN_Weile_2017,random,DeepSequence + One-Hot Encodings,0.553
+SYUA_HUMAN_Newberry_2020,random,DeepSequence + One-Hot Encodings,0.176
+TPMT_HUMAN_Matreyek_2018,random,DeepSequence + One-Hot Encodings,0.535
+TRPC_SACS2_Chan_2017,random,DeepSequence + One-Hot Encodings,0.68
+TRPC_THEMA_Chan_2017,random,DeepSequence + One-Hot Encodings,0.59
+UBC9_HUMAN_Weile_2017,random,DeepSequence + One-Hot Encodings,0.61
+AMIE_PSEAE_Wrenbeck_2017,random,ESM-1v + One-Hot Encodings,0.723
+BLAT_ECOLX_Firnberg_2014,random,ESM-1v + One-Hot Encodings,0.783
+BLAT_ECOLX_Stiffler_2015,random,ESM-1v + One-Hot Encodings,0.785
+CCDB_ECOLI_Tripathi_2016,random,ESM-1v + One-Hot Encodings,0.426
+DYR_ECOLI_Nguyen_2023,random,ESM-1v + One-Hot Encodings,0.595
+ESTA_BACSU_Nutschel_2020,random,ESM-1v + One-Hot Encodings,0.589
+KKA2_KLEPN_Melnikov_2014,random,ESM-1v + One-Hot Encodings,0.685
+PTEN_HUMAN_Mighell_2018,random,ESM-1v + One-Hot Encodings,0.536
+R1AB_SARS2_Flynn_2022,random,ESM-1v + One-Hot Encodings,0.619
+SUMO1_HUMAN_Weile_2017,random,ESM-1v + One-Hot Encodings,0.62
+SYUA_HUMAN_Newberry_2020,random,ESM-1v + One-Hot Encodings,0.298
+TPMT_HUMAN_Matreyek_2018,random,ESM-1v + One-Hot Encodings,0.58
+TRPC_SACS2_Chan_2017,random,ESM-1v + One-Hot Encodings,0.747
+TRPC_THEMA_Chan_2017,random,ESM-1v + One-Hot Encodings,0.697
+UBC9_HUMAN_Weile_2017,random,ESM-1v + One-Hot Encodings,0.664
+AMIE_PSEAE_Wrenbeck_2017,random,MSA_Transformer + One-Hot Encodings,0.643
+BLAT_ECOLX_Firnberg_2014,random,MSA_Transformer + One-Hot Encodings,0.77
+BLAT_ECOLX_Stiffler_2015,random,MSA_Transformer + One-Hot Encodings,0.766
+CCDB_ECOLI_Tripathi_2016,random,MSA_Transformer + One-Hot Encodings,0.38
+DYR_ECOLI_Nguyen_2023,random,MSA_Transformer + One-Hot Encodings,0.53
+ESTA_BACSU_Nutschel_2020,random,MSA_Transformer + One-Hot Encodings,0.516
+KKA2_KLEPN_Melnikov_2014,random,MSA_Transformer + One-Hot Encodings,0.646
+PTEN_HUMAN_Mighell_2018,random,MSA_Transformer + One-Hot Encodings,0.53
+R1AB_SARS2_Flynn_2022,random,MSA_Transformer + One-Hot Encodings,0.445
+SUMO1_HUMAN_Weile_2017,random,MSA_Transformer + One-Hot Encodings,0.519
+SYUA_HUMAN_Newberry_2020,random,MSA_Transformer + One-Hot Encodings,0.214
+TPMT_HUMAN_Matreyek_2018,random,MSA_Transformer + One-Hot Encodings,0.521
+TRPC_SACS2_Chan_2017,random,MSA_Transformer + One-Hot Encodings,0.739
+TRPC_THEMA_Chan_2017,random,MSA_Transformer + One-Hot Encodings,0.625
+UBC9_HUMAN_Weile_2017,random,MSA_Transformer + One-Hot Encodings,0.599
+AMIE_PSEAE_Wrenbeck_2017,random,TranceptEVE + One-Hot Encodings,0.536
+BLAT_ECOLX_Firnberg_2014,random,TranceptEVE + One-Hot Encodings,0.766
+BLAT_ECOLX_Stiffler_2015,random,TranceptEVE + One-Hot Encodings,0.767
+CCDB_ECOLI_Tripathi_2016,random,TranceptEVE + One-Hot Encodings,0.431
+DYR_ECOLI_Nguyen_2023,random,TranceptEVE + One-Hot Encodings,0.483
+ESTA_BACSU_Nutschel_2020,random,TranceptEVE + One-Hot Encodings,0.5
+KKA2_KLEPN_Melnikov_2014,random,TranceptEVE + One-Hot Encodings,0.664
+PTEN_HUMAN_Mighell_2018,random,TranceptEVE + One-Hot Encodings,0.547
+R1AB_SARS2_Flynn_2022,random,TranceptEVE + One-Hot Encodings,0.625
+SUMO1_HUMAN_Weile_2017,random,TranceptEVE + One-Hot Encodings,0.558
+SYUA_HUMAN_Newberry_2020,random,TranceptEVE + One-Hot Encodings,0.193
+TPMT_HUMAN_Matreyek_2018,random,TranceptEVE + One-Hot Encodings,0.54
+TRPC_SACS2_Chan_2017,random,TranceptEVE + One-Hot Encodings,0.693
+TRPC_THEMA_Chan_2017,random,TranceptEVE + One-Hot Encodings,0.613
+UBC9_HUMAN_Weile_2017,random,TranceptEVE + One-Hot Encodings,0.617
+AMIE_PSEAE_Wrenbeck_2017,random,Tranception + One-Hot Encodings,0.546
+BLAT_ECOLX_Firnberg_2014,random,Tranception + One-Hot Encodings,0.735
+BLAT_ECOLX_Stiffler_2015,random,Tranception + One-Hot Encodings,0.728
+CCDB_ECOLI_Tripathi_2016,random,Tranception + One-Hot Encodings,0.442
+DYR_ECOLI_Nguyen_2023,random,Tranception + One-Hot Encodings,0.503
+ESTA_BACSU_Nutschel_2020,random,Tranception + One-Hot Encodings,0.572
+KKA2_KLEPN_Melnikov_2014,random,Tranception + One-Hot Encodings,0.659
+PTEN_HUMAN_Mighell_2018,random,Tranception + One-Hot Encodings,0.455
+R1AB_SARS2_Flynn_2022,random,Tranception + One-Hot Encodings,0.497
+SUMO1_HUMAN_Weile_2017,random,Tranception + One-Hot Encodings,0.533
+SYUA_HUMAN_Newberry_2020,random,Tranception + One-Hot Encodings,0.195
+TPMT_HUMAN_Matreyek_2018,random,Tranception + One-Hot Encodings,0.513
+TRPC_SACS2_Chan_2017,random,Tranception + One-Hot Encodings,0.691
+TRPC_THEMA_Chan_2017,random,Tranception + One-Hot Encodings,0.612
+UBC9_HUMAN_Weile_2017,random,Tranception + One-Hot Encodings,0.578
+AMIE_PSEAE_Wrenbeck_2017,random,One-Hot Encodings,0.701
+BLAT_ECOLX_Firnberg_2014,random,One-Hot Encodings,0.741
+BLAT_ECOLX_Stiffler_2015,random,One-Hot Encodings,0.749
+CCDB_ECOLI_Tripathi_2016,random,One-Hot Encodings,0.435
+DYR_ECOLI_Nguyen_2023,random,One-Hot Encodings,0.627
+ESTA_BACSU_Nutschel_2020,random,One-Hot Encodings,0.653
+KKA2_KLEPN_Melnikov_2014,random,One-Hot Encodings,0.697
+PTEN_HUMAN_Mighell_2018,random,One-Hot Encodings,0.546
+R1AB_SARS2_Flynn_2022,random,One-Hot Encodings,0.748
+SUMO1_HUMAN_Weile_2017,random,One-Hot Encodings,0.564
+SYUA_HUMAN_Newberry_2020,random,One-Hot Encodings,0.316
+TPMT_HUMAN_Matreyek_2018,random,One-Hot Encodings,0.514
+TRPC_SACS2_Chan_2017,random,One-Hot Encodings,0.601
+TRPC_THEMA_Chan_2017,random,One-Hot Encodings,0.672
+UBC9_HUMAN_Weile_2017,random,One-Hot Encodings,0.632
+AMIE_PSEAE_Wrenbeck_2017,random,ProteinNPT,0.843
+BLAT_ECOLX_Firnberg_2014,random,ProteinNPT,0.907
+BLAT_ECOLX_Stiffler_2015,random,ProteinNPT,0.914
+CCDB_ECOLI_Tripathi_2016,random,ProteinNPT,0.658
+DYR_ECOLI_Nguyen_2023,random,ProteinNPT,0.773
+ESTA_BACSU_Nutschel_2020,random,ProteinNPT,0.715
+KKA2_KLEPN_Melnikov_2014,random,ProteinNPT,0.79
+PTEN_HUMAN_Mighell_2018,random,ProteinNPT,0.632
+R1AB_SARS2_Flynn_2022,random,ProteinNPT,0.83
+SUMO1_HUMAN_Weile_2017,random,ProteinNPT,0.611
+SYUA_HUMAN_Newberry_2020,random,ProteinNPT,0.651
+TPMT_HUMAN_Matreyek_2018,random,ProteinNPT,0.569
+TRPC_SACS2_Chan_2017,random,ProteinNPT,0.813
+TRPC_THEMA_Chan_2017,random,ProteinNPT,0.818
+UBC9_HUMAN_Weile_2017,random,ProteinNPT,0.708
+AMIE_PSEAE_Wrenbeck_2017,modulo,ESM-1v Embeddings,0.701
+BLAT_ECOLX_Firnberg_2014,modulo,ESM-1v Embeddings,0.781
+BLAT_ECOLX_Stiffler_2015,modulo,ESM-1v Embeddings,0.777
+CCDB_ECOLI_Tripathi_2016,modulo,ESM-1v Embeddings,0.362
+DYR_ECOLI_Nguyen_2023,modulo,ESM-1v Embeddings,0.53
+ESTA_BACSU_Nutschel_2020,modulo,ESM-1v Embeddings,0.408
+KKA2_KLEPN_Melnikov_2014,modulo,ESM-1v Embeddings,0.683
+PTEN_HUMAN_Mighell_2018,modulo,ESM-1v Embeddings,0.512
+R1AB_SARS2_Flynn_2022,modulo,ESM-1v Embeddings,0.289
+SUMO1_HUMAN_Weile_2017,modulo,ESM-1v Embeddings,0.529
+SYUA_HUMAN_Newberry_2020,modulo,ESM-1v Embeddings,0.552
+TPMT_HUMAN_Matreyek_2018,modulo,ESM-1v Embeddings,0.577
+TRPC_SACS2_Chan_2017,modulo,ESM-1v Embeddings,0.656
+TRPC_THEMA_Chan_2017,modulo,ESM-1v Embeddings,0.512
+UBC9_HUMAN_Weile_2017,modulo,ESM-1v Embeddings,0.529
+AMIE_PSEAE_Wrenbeck_2017,modulo,MSA Transformer Embeddings,0.693
+BLAT_ECOLX_Firnberg_2014,modulo,MSA Transformer Embeddings,0.82
+BLAT_ECOLX_Stiffler_2015,modulo,MSA Transformer Embeddings,0.826
+CCDB_ECOLI_Tripathi_2016,modulo,MSA Transformer Embeddings,0.485
+DYR_ECOLI_Nguyen_2023,modulo,MSA Transformer Embeddings,0.554
+ESTA_BACSU_Nutschel_2020,modulo,MSA Transformer Embeddings,0.553
+KKA2_KLEPN_Melnikov_2014,modulo,MSA Transformer Embeddings,0.71
+PTEN_HUMAN_Mighell_2018,modulo,MSA Transformer Embeddings,0.521
+R1AB_SARS2_Flynn_2022,modulo,MSA Transformer Embeddings,0.364
+SUMO1_HUMAN_Weile_2017,modulo,MSA Transformer Embeddings,0.55
+SYUA_HUMAN_Newberry_2020,modulo,MSA Transformer Embeddings,0.586
+TPMT_HUMAN_Matreyek_2018,modulo,MSA Transformer Embeddings,0.585
+TRPC_SACS2_Chan_2017,modulo,MSA Transformer Embeddings,0.668
+TRPC_THEMA_Chan_2017,modulo,MSA Transformer Embeddings,0.555
+UBC9_HUMAN_Weile_2017,modulo,MSA Transformer Embeddings,0.627
+AMIE_PSEAE_Wrenbeck_2017,modulo,Tranception Embeddings,0.669
+BLAT_ECOLX_Firnberg_2014,modulo,Tranception Embeddings,0.669
+BLAT_ECOLX_Stiffler_2015,modulo,Tranception Embeddings,0.668
+CCDB_ECOLI_Tripathi_2016,modulo,Tranception Embeddings,0.36
+DYR_ECOLI_Nguyen_2023,modulo,Tranception Embeddings,0.422
+ESTA_BACSU_Nutschel_2020,modulo,Tranception Embeddings,0.322
+KKA2_KLEPN_Melnikov_2014,modulo,Tranception Embeddings,0.628
+PTEN_HUMAN_Mighell_2018,modulo,Tranception Embeddings,0.473
+R1AB_SARS2_Flynn_2022,modulo,Tranception Embeddings,0.596
+SUMO1_HUMAN_Weile_2017,modulo,Tranception Embeddings,0.474
+SYUA_HUMAN_Newberry_2020,modulo,Tranception Embeddings,0.6
+TPMT_HUMAN_Matreyek_2018,modulo,Tranception Embeddings,0.525
+TRPC_SACS2_Chan_2017,modulo,Tranception Embeddings,0.603
+TRPC_THEMA_Chan_2017,modulo,Tranception Embeddings,0.487
+UBC9_HUMAN_Weile_2017,modulo,Tranception Embeddings,0.482
+AMIE_PSEAE_Wrenbeck_2017,modulo,Kermut,0.715
+BLAT_ECOLX_Firnberg_2014,modulo,Kermut,0.836
+BLAT_ECOLX_Stiffler_2015,modulo,Kermut,0.826
+CCDB_ECOLI_Tripathi_2016,modulo,Kermut,0.442
+DYR_ECOLI_Nguyen_2023,modulo,Kermut,0.554
+ESTA_BACSU_Nutschel_2020,modulo,Kermut,0.601
+KKA2_KLEPN_Melnikov_2014,modulo,Kermut,0.741
+PTEN_HUMAN_Mighell_2018,modulo,Kermut,0.589
+R1AB_SARS2_Flynn_2022,modulo,Kermut,0.645
+SUMO1_HUMAN_Weile_2017,modulo,Kermut,0.588
+SYUA_HUMAN_Newberry_2020,modulo,Kermut,0.563
+TPMT_HUMAN_Matreyek_2018,modulo,Kermut,0.614
+TRPC_SACS2_Chan_2017,modulo,Kermut,0.672
+TRPC_THEMA_Chan_2017,modulo,Kermut,0.575
+UBC9_HUMAN_Weile_2017,modulo,Kermut,0.596
+AMIE_PSEAE_Wrenbeck_2017,modulo,DeepSequence + One-Hot Encodings,0.504
+BLAT_ECOLX_Firnberg_2014,modulo,DeepSequence + One-Hot Encodings,0.744
+BLAT_ECOLX_Stiffler_2015,modulo,DeepSequence + One-Hot Encodings,0.742
+CCDB_ECOLI_Tripathi_2016,modulo,DeepSequence + One-Hot Encodings,0.402
+DYR_ECOLI_Nguyen_2023,modulo,DeepSequence + One-Hot Encodings,0.453
+ESTA_BACSU_Nutschel_2020,modulo,DeepSequence + One-Hot Encodings,0.414
+KKA2_KLEPN_Melnikov_2014,modulo,DeepSequence + One-Hot Encodings,0.62
+PTEN_HUMAN_Mighell_2018,modulo,DeepSequence + One-Hot Encodings,0.516
+R1AB_SARS2_Flynn_2022,modulo,DeepSequence + One-Hot Encodings,0.238
+SUMO1_HUMAN_Weile_2017,modulo,DeepSequence + One-Hot Encodings,0.437
+SYUA_HUMAN_Newberry_2020,modulo,DeepSequence + One-Hot Encodings,0.124
+TPMT_HUMAN_Matreyek_2018,modulo,DeepSequence + One-Hot Encodings,0.509
+TRPC_SACS2_Chan_2017,modulo,DeepSequence + One-Hot Encodings,0.563
+TRPC_THEMA_Chan_2017,modulo,DeepSequence + One-Hot Encodings,0.41
+UBC9_HUMAN_Weile_2017,modulo,DeepSequence + One-Hot Encodings,0.53
+AMIE_PSEAE_Wrenbeck_2017,modulo,ESM-1v + One-Hot Encodings,0.662
+BLAT_ECOLX_Firnberg_2014,modulo,ESM-1v + One-Hot Encodings,0.705
+BLAT_ECOLX_Stiffler_2015,modulo,ESM-1v + One-Hot Encodings,0.705
+CCDB_ECOLI_Tripathi_2016,modulo,ESM-1v + One-Hot Encodings,0.39
+DYR_ECOLI_Nguyen_2023,modulo,ESM-1v + One-Hot Encodings,0.544
+ESTA_BACSU_Nutschel_2020,modulo,ESM-1v + One-Hot Encodings,0.332
+KKA2_KLEPN_Melnikov_2014,modulo,ESM-1v + One-Hot Encodings,0.62
+PTEN_HUMAN_Mighell_2018,modulo,ESM-1v + One-Hot Encodings,0.498
+R1AB_SARS2_Flynn_2022,modulo,ESM-1v + One-Hot Encodings,-0.041
+SUMO1_HUMAN_Weile_2017,modulo,ESM-1v + One-Hot Encodings,0.513
+SYUA_HUMAN_Newberry_2020,modulo,ESM-1v + One-Hot Encodings,0.231
+TPMT_HUMAN_Matreyek_2018,modulo,ESM-1v + One-Hot Encodings,0.547
+TRPC_SACS2_Chan_2017,modulo,ESM-1v + One-Hot Encodings,0.636
+TRPC_THEMA_Chan_2017,modulo,ESM-1v + One-Hot Encodings,0.509
+UBC9_HUMAN_Weile_2017,modulo,ESM-1v + One-Hot Encodings,0.509
+AMIE_PSEAE_Wrenbeck_2017,modulo,MSA_Transformer + One-Hot Encodings,0.605
+BLAT_ECOLX_Firnberg_2014,modulo,MSA_Transformer + One-Hot Encodings,0.738
+BLAT_ECOLX_Stiffler_2015,modulo,MSA_Transformer + One-Hot Encodings,0.728
+CCDB_ECOLI_Tripathi_2016,modulo,MSA_Transformer + One-Hot Encodings,0.324
+DYR_ECOLI_Nguyen_2023,modulo,MSA_Transformer + One-Hot Encodings,0.481
+ESTA_BACSU_Nutschel_2020,modulo,MSA_Transformer + One-Hot Encodings,0.412
+KKA2_KLEPN_Melnikov_2014,modulo,MSA_Transformer + One-Hot Encodings,0.604
+PTEN_HUMAN_Mighell_2018,modulo,MSA_Transformer + One-Hot Encodings,0.51
+R1AB_SARS2_Flynn_2022,modulo,MSA_Transformer + One-Hot Encodings,-0.042
+SUMO1_HUMAN_Weile_2017,modulo,MSA_Transformer + One-Hot Encodings,0.39
+SYUA_HUMAN_Newberry_2020,modulo,MSA_Transformer + One-Hot Encodings,0.156
+TPMT_HUMAN_Matreyek_2018,modulo,MSA_Transformer + One-Hot Encodings,0.501
+TRPC_SACS2_Chan_2017,modulo,MSA_Transformer + One-Hot Encodings,0.661
+TRPC_THEMA_Chan_2017,modulo,MSA_Transformer + One-Hot Encodings,0.467
+UBC9_HUMAN_Weile_2017,modulo,MSA_Transformer + One-Hot Encodings,0.522
+AMIE_PSEAE_Wrenbeck_2017,modulo,TranceptEVE + One-Hot Encodings,0.479
+BLAT_ECOLX_Firnberg_2014,modulo,TranceptEVE + One-Hot Encodings,0.73
+BLAT_ECOLX_Stiffler_2015,modulo,TranceptEVE + One-Hot Encodings,0.73
+CCDB_ECOLI_Tripathi_2016,modulo,TranceptEVE + One-Hot Encodings,0.401
+DYR_ECOLI_Nguyen_2023,modulo,TranceptEVE + One-Hot Encodings,0.416
+ESTA_BACSU_Nutschel_2020,modulo,TranceptEVE + One-Hot Encodings,0.396
+KKA2_KLEPN_Melnikov_2014,modulo,TranceptEVE + One-Hot Encodings,0.628
+PTEN_HUMAN_Mighell_2018,modulo,TranceptEVE + One-Hot Encodings,0.53
+R1AB_SARS2_Flynn_2022,modulo,TranceptEVE + One-Hot Encodings,0.567
+SUMO1_HUMAN_Weile_2017,modulo,TranceptEVE + One-Hot Encodings,0.465
+SYUA_HUMAN_Newberry_2020,modulo,TranceptEVE + One-Hot Encodings,0.152
+TPMT_HUMAN_Matreyek_2018,modulo,TranceptEVE + One-Hot Encodings,0.515
+TRPC_SACS2_Chan_2017,modulo,TranceptEVE + One-Hot Encodings,0.593
+TRPC_THEMA_Chan_2017,modulo,TranceptEVE + One-Hot Encodings,0.439
+UBC9_HUMAN_Weile_2017,modulo,TranceptEVE + One-Hot Encodings,0.542
+AMIE_PSEAE_Wrenbeck_2017,modulo,Tranception + One-Hot Encodings,0.438
+BLAT_ECOLX_Firnberg_2014,modulo,Tranception + One-Hot Encodings,0.632
+BLAT_ECOLX_Stiffler_2015,modulo,Tranception + One-Hot Encodings,0.625
+CCDB_ECOLI_Tripathi_2016,modulo,Tranception + One-Hot Encodings,0.399
+DYR_ECOLI_Nguyen_2023,modulo,Tranception + One-Hot Encodings,0.357
+ESTA_BACSU_Nutschel_2020,modulo,Tranception + One-Hot Encodings,0.32
+KKA2_KLEPN_Melnikov_2014,modulo,Tranception + One-Hot Encodings,0.585
+PTEN_HUMAN_Mighell_2018,modulo,Tranception + One-Hot Encodings,0.416
+R1AB_SARS2_Flynn_2022,modulo,Tranception + One-Hot Encodings,0.402
+SUMO1_HUMAN_Weile_2017,modulo,Tranception + One-Hot Encodings,0.415
+SYUA_HUMAN_Newberry_2020,modulo,Tranception + One-Hot Encodings,0.157
+TPMT_HUMAN_Matreyek_2018,modulo,Tranception + One-Hot Encodings,0.479
+TRPC_SACS2_Chan_2017,modulo,Tranception + One-Hot Encodings,0.584
+TRPC_THEMA_Chan_2017,modulo,Tranception + One-Hot Encodings,0.438
+UBC9_HUMAN_Weile_2017,modulo,Tranception + One-Hot Encodings,0.477
+AMIE_PSEAE_Wrenbeck_2017,modulo,One-Hot Encodings,-0.014
+BLAT_ECOLX_Firnberg_2014,modulo,One-Hot Encodings,0.045
+BLAT_ECOLX_Stiffler_2015,modulo,One-Hot Encodings,-0.041
+CCDB_ECOLI_Tripathi_2016,modulo,One-Hot Encodings,0.382
+DYR_ECOLI_Nguyen_2023,modulo,One-Hot Encodings,0.067
+ESTA_BACSU_Nutschel_2020,modulo,One-Hot Encodings,-0.021
+KKA2_KLEPN_Melnikov_2014,modulo,One-Hot Encodings,-0.03
+PTEN_HUMAN_Mighell_2018,modulo,One-Hot Encodings,0.009
+R1AB_SARS2_Flynn_2022,modulo,One-Hot Encodings,-0.027
+SUMO1_HUMAN_Weile_2017,modulo,One-Hot Encodings,0.038
+SYUA_HUMAN_Newberry_2020,modulo,One-Hot Encodings,0.037
+TPMT_HUMAN_Matreyek_2018,modulo,One-Hot Encodings,0.071
+TRPC_SACS2_Chan_2017,modulo,One-Hot Encodings,-0.023
+TRPC_THEMA_Chan_2017,modulo,One-Hot Encodings,0.033
+UBC9_HUMAN_Weile_2017,modulo,One-Hot Encodings,0.015
+AMIE_PSEAE_Wrenbeck_2017,modulo,ProteinNPT,0.674
+BLAT_ECOLX_Firnberg_2014,modulo,ProteinNPT,0.806
+BLAT_ECOLX_Stiffler_2015,modulo,ProteinNPT,0.821
+CCDB_ECOLI_Tripathi_2016,modulo,ProteinNPT,0.588
+DYR_ECOLI_Nguyen_2023,modulo,ProteinNPT,0.584
+ESTA_BACSU_Nutschel_2020,modulo,ProteinNPT,0.524
+KKA2_KLEPN_Melnikov_2014,modulo,ProteinNPT,0.697
+PTEN_HUMAN_Mighell_2018,modulo,ProteinNPT,0.569
+R1AB_SARS2_Flynn_2022,modulo,ProteinNPT,0.392
+SUMO1_HUMAN_Weile_2017,modulo,ProteinNPT,0.495
+SYUA_HUMAN_Newberry_2020,modulo,ProteinNPT,0.611
+TPMT_HUMAN_Matreyek_2018,modulo,ProteinNPT,0.503
+TRPC_SACS2_Chan_2017,modulo,ProteinNPT,0.663
+TRPC_THEMA_Chan_2017,modulo,ProteinNPT,0.607
+UBC9_HUMAN_Weile_2017,modulo,ProteinNPT,0.586
+AMIE_PSEAE_Wrenbeck_2017,contiguous,ESM-1v Embeddings,0.699
+BLAT_ECOLX_Firnberg_2014,contiguous,ESM-1v Embeddings,0.738
+BLAT_ECOLX_Stiffler_2015,contiguous,ESM-1v Embeddings,0.741
+CCDB_ECOLI_Tripathi_2016,contiguous,ESM-1v Embeddings,0.309
+DYR_ECOLI_Nguyen_2023,contiguous,ESM-1v Embeddings,0.548
+ESTA_BACSU_Nutschel_2020,contiguous,ESM-1v Embeddings,0.357
+KKA2_KLEPN_Melnikov_2014,contiguous,ESM-1v Embeddings,0.686
+PTEN_HUMAN_Mighell_2018,contiguous,ESM-1v Embeddings,0.506
+R1AB_SARS2_Flynn_2022,contiguous,ESM-1v Embeddings,0.248
+SUMO1_HUMAN_Weile_2017,contiguous,ESM-1v Embeddings,0.534
+SYUA_HUMAN_Newberry_2020,contiguous,ESM-1v Embeddings,0.517
+TPMT_HUMAN_Matreyek_2018,contiguous,ESM-1v Embeddings,0.601
+TRPC_SACS2_Chan_2017,contiguous,ESM-1v Embeddings,0.649
+TRPC_THEMA_Chan_2017,contiguous,ESM-1v Embeddings,0.477
+UBC9_HUMAN_Weile_2017,contiguous,ESM-1v Embeddings,0.47
+AMIE_PSEAE_Wrenbeck_2017,contiguous,MSA Transformer Embeddings,0.686
+BLAT_ECOLX_Firnberg_2014,contiguous,MSA Transformer Embeddings,0.802
+BLAT_ECOLX_Stiffler_2015,contiguous,MSA Transformer Embeddings,0.806
+CCDB_ECOLI_Tripathi_2016,contiguous,MSA Transformer Embeddings,0.427
+DYR_ECOLI_Nguyen_2023,contiguous,MSA Transformer Embeddings,0.573
+ESTA_BACSU_Nutschel_2020,contiguous,MSA Transformer Embeddings,0.53
+KKA2_KLEPN_Melnikov_2014,contiguous,MSA Transformer Embeddings,0.71
+PTEN_HUMAN_Mighell_2018,contiguous,MSA Transformer Embeddings,0.532
+R1AB_SARS2_Flynn_2022,contiguous,MSA Transformer Embeddings,0.222
+SUMO1_HUMAN_Weile_2017,contiguous,MSA Transformer Embeddings,0.505
+SYUA_HUMAN_Newberry_2020,contiguous,MSA Transformer Embeddings,0.545
+TPMT_HUMAN_Matreyek_2018,contiguous,MSA Transformer Embeddings,0.59
+TRPC_SACS2_Chan_2017,contiguous,MSA Transformer Embeddings,0.68
+TRPC_THEMA_Chan_2017,contiguous,MSA Transformer Embeddings,0.43
+UBC9_HUMAN_Weile_2017,contiguous,MSA Transformer Embeddings,0.571
+AMIE_PSEAE_Wrenbeck_2017,contiguous,Tranception Embeddings,0.457
+BLAT_ECOLX_Firnberg_2014,contiguous,Tranception Embeddings,0.64
+BLAT_ECOLX_Stiffler_2015,contiguous,Tranception Embeddings,0.655
+CCDB_ECOLI_Tripathi_2016,contiguous,Tranception Embeddings,0.511
+DYR_ECOLI_Nguyen_2023,contiguous,Tranception Embeddings,0.34
+ESTA_BACSU_Nutschel_2020,contiguous,Tranception Embeddings,0.24
+KKA2_KLEPN_Melnikov_2014,contiguous,Tranception Embeddings,0.619
+PTEN_HUMAN_Mighell_2018,contiguous,Tranception Embeddings,0.375
+R1AB_SARS2_Flynn_2022,contiguous,Tranception Embeddings,0.383
+SUMO1_HUMAN_Weile_2017,contiguous,Tranception Embeddings,0.435
+SYUA_HUMAN_Newberry_2020,contiguous,Tranception Embeddings,0.526
+TPMT_HUMAN_Matreyek_2018,contiguous,Tranception Embeddings,0.476
+TRPC_SACS2_Chan_2017,contiguous,Tranception Embeddings,0.599
+TRPC_THEMA_Chan_2017,contiguous,Tranception Embeddings,0.415
+UBC9_HUMAN_Weile_2017,contiguous,Tranception Embeddings,0.422
+AMIE_PSEAE_Wrenbeck_2017,contiguous,Kermut,0.698
+BLAT_ECOLX_Firnberg_2014,contiguous,Kermut,0.821
+BLAT_ECOLX_Stiffler_2015,contiguous,Kermut,0.804
+CCDB_ECOLI_Tripathi_2016,contiguous,Kermut,0.479
+DYR_ECOLI_Nguyen_2023,contiguous,Kermut,0.572
+ESTA_BACSU_Nutschel_2020,contiguous,Kermut,0.598
+KKA2_KLEPN_Melnikov_2014,contiguous,Kermut,0.741
+PTEN_HUMAN_Mighell_2018,contiguous,Kermut,0.535
+R1AB_SARS2_Flynn_2022,contiguous,Kermut,0.597
+SUMO1_HUMAN_Weile_2017,contiguous,Kermut,0.604
+SYUA_HUMAN_Newberry_2020,contiguous,Kermut,0.503
+TPMT_HUMAN_Matreyek_2018,contiguous,Kermut,0.627
+TRPC_SACS2_Chan_2017,contiguous,Kermut,0.69
+TRPC_THEMA_Chan_2017,contiguous,Kermut,0.525
+UBC9_HUMAN_Weile_2017,contiguous,Kermut,0.492
+AMIE_PSEAE_Wrenbeck_2017,contiguous,DeepSequence + One-Hot Encodings,0.508
+BLAT_ECOLX_Firnberg_2014,contiguous,DeepSequence + One-Hot Encodings,0.74
+BLAT_ECOLX_Stiffler_2015,contiguous,DeepSequence + One-Hot Encodings,0.735
+CCDB_ECOLI_Tripathi_2016,contiguous,DeepSequence + One-Hot Encodings,0.486
+DYR_ECOLI_Nguyen_2023,contiguous,DeepSequence + One-Hot Encodings,0.495
+ESTA_BACSU_Nutschel_2020,contiguous,DeepSequence + One-Hot Encodings,0.414
+KKA2_KLEPN_Melnikov_2014,contiguous,DeepSequence + One-Hot Encodings,0.634
+PTEN_HUMAN_Mighell_2018,contiguous,DeepSequence + One-Hot Encodings,0.532
+R1AB_SARS2_Flynn_2022,contiguous,DeepSequence + One-Hot Encodings,0.241
+SUMO1_HUMAN_Weile_2017,contiguous,DeepSequence + One-Hot Encodings,0.458
+SYUA_HUMAN_Newberry_2020,contiguous,DeepSequence + One-Hot Encodings,0.167
+TPMT_HUMAN_Matreyek_2018,contiguous,DeepSequence + One-Hot Encodings,0.526
+TRPC_SACS2_Chan_2017,contiguous,DeepSequence + One-Hot Encodings,0.568
+TRPC_THEMA_Chan_2017,contiguous,DeepSequence + One-Hot Encodings,0.396
+UBC9_HUMAN_Weile_2017,contiguous,DeepSequence + One-Hot Encodings,0.522
+AMIE_PSEAE_Wrenbeck_2017,contiguous,ESM-1v + One-Hot Encodings,0.675
+BLAT_ECOLX_Firnberg_2014,contiguous,ESM-1v + One-Hot Encodings,0.681
+BLAT_ECOLX_Stiffler_2015,contiguous,ESM-1v + One-Hot Encodings,0.689
+CCDB_ECOLI_Tripathi_2016,contiguous,ESM-1v + One-Hot Encodings,0.33
+DYR_ECOLI_Nguyen_2023,contiguous,ESM-1v + One-Hot Encodings,0.58
+ESTA_BACSU_Nutschel_2020,contiguous,ESM-1v + One-Hot Encodings,0.331
+KKA2_KLEPN_Melnikov_2014,contiguous,ESM-1v + One-Hot Encodings,0.636
+PTEN_HUMAN_Mighell_2018,contiguous,ESM-1v + One-Hot Encodings,0.519
+R1AB_SARS2_Flynn_2022,contiguous,ESM-1v + One-Hot Encodings,-0.007
+SUMO1_HUMAN_Weile_2017,contiguous,ESM-1v + One-Hot Encodings,0.544
+SYUA_HUMAN_Newberry_2020,contiguous,ESM-1v + One-Hot Encodings,0.27
+TPMT_HUMAN_Matreyek_2018,contiguous,ESM-1v + One-Hot Encodings,0.569
+TRPC_SACS2_Chan_2017,contiguous,ESM-1v + One-Hot Encodings,0.629
+TRPC_THEMA_Chan_2017,contiguous,ESM-1v + One-Hot Encodings,0.505
+UBC9_HUMAN_Weile_2017,contiguous,ESM-1v + One-Hot Encodings,0.49
+AMIE_PSEAE_Wrenbeck_2017,contiguous,MSA_Transformer + One-Hot Encodings,0.621
+BLAT_ECOLX_Firnberg_2014,contiguous,MSA_Transformer + One-Hot Encodings,0.733
+BLAT_ECOLX_Stiffler_2015,contiguous,MSA_Transformer + One-Hot Encodings,0.722
+CCDB_ECOLI_Tripathi_2016,contiguous,MSA_Transformer + One-Hot Encodings,0.267
+DYR_ECOLI_Nguyen_2023,contiguous,MSA_Transformer + One-Hot Encodings,0.503
+ESTA_BACSU_Nutschel_2020,contiguous,MSA_Transformer + One-Hot Encodings,0.403
+KKA2_KLEPN_Melnikov_2014,contiguous,MSA_Transformer + One-Hot Encodings,0.616
+PTEN_HUMAN_Mighell_2018,contiguous,MSA_Transformer + One-Hot Encodings,0.52
+R1AB_SARS2_Flynn_2022,contiguous,MSA_Transformer + One-Hot Encodings,-0.027
+SUMO1_HUMAN_Weile_2017,contiguous,MSA_Transformer + One-Hot Encodings,0.404
+SYUA_HUMAN_Newberry_2020,contiguous,MSA_Transformer + One-Hot Encodings,0.191
+TPMT_HUMAN_Matreyek_2018,contiguous,MSA_Transformer + One-Hot Encodings,0.514
+TRPC_SACS2_Chan_2017,contiguous,MSA_Transformer + One-Hot Encodings,0.663
+TRPC_THEMA_Chan_2017,contiguous,MSA_Transformer + One-Hot Encodings,0.456
+UBC9_HUMAN_Weile_2017,contiguous,MSA_Transformer + One-Hot Encodings,0.506
+AMIE_PSEAE_Wrenbeck_2017,contiguous,TranceptEVE + One-Hot Encodings,0.459
+BLAT_ECOLX_Firnberg_2014,contiguous,TranceptEVE + One-Hot Encodings,0.731
+BLAT_ECOLX_Stiffler_2015,contiguous,TranceptEVE + One-Hot Encodings,0.724
+CCDB_ECOLI_Tripathi_2016,contiguous,TranceptEVE + One-Hot Encodings,0.529
+DYR_ECOLI_Nguyen_2023,contiguous,TranceptEVE + One-Hot Encodings,0.439
+ESTA_BACSU_Nutschel_2020,contiguous,TranceptEVE + One-Hot Encodings,0.395
+KKA2_KLEPN_Melnikov_2014,contiguous,TranceptEVE + One-Hot Encodings,0.642
+PTEN_HUMAN_Mighell_2018,contiguous,TranceptEVE + One-Hot Encodings,0.545
+R1AB_SARS2_Flynn_2022,contiguous,TranceptEVE + One-Hot Encodings,0.579
+SUMO1_HUMAN_Weile_2017,contiguous,TranceptEVE + One-Hot Encodings,0.474
+SYUA_HUMAN_Newberry_2020,contiguous,TranceptEVE + One-Hot Encodings,0.192
+TPMT_HUMAN_Matreyek_2018,contiguous,TranceptEVE + One-Hot Encodings,0.523
+TRPC_SACS2_Chan_2017,contiguous,TranceptEVE + One-Hot Encodings,0.595
+TRPC_THEMA_Chan_2017,contiguous,TranceptEVE + One-Hot Encodings,0.432
+UBC9_HUMAN_Weile_2017,contiguous,TranceptEVE + One-Hot Encodings,0.532
+AMIE_PSEAE_Wrenbeck_2017,contiguous,Tranception + One-Hot Encodings,0.402
+BLAT_ECOLX_Firnberg_2014,contiguous,Tranception + One-Hot Encodings,0.632
+BLAT_ECOLX_Stiffler_2015,contiguous,Tranception + One-Hot Encodings,0.623
+CCDB_ECOLI_Tripathi_2016,contiguous,Tranception + One-Hot Encodings,0.517
+DYR_ECOLI_Nguyen_2023,contiguous,Tranception + One-Hot Encodings,0.355
+ESTA_BACSU_Nutschel_2020,contiguous,Tranception + One-Hot Encodings,0.315
+KKA2_KLEPN_Melnikov_2014,contiguous,Tranception + One-Hot Encodings,0.607
+PTEN_HUMAN_Mighell_2018,contiguous,Tranception + One-Hot Encodings,0.427
+R1AB_SARS2_Flynn_2022,contiguous,Tranception + One-Hot Encodings,0.4
+SUMO1_HUMAN_Weile_2017,contiguous,Tranception + One-Hot Encodings,0.398
+SYUA_HUMAN_Newberry_2020,contiguous,Tranception + One-Hot Encodings,0.193
+TPMT_HUMAN_Matreyek_2018,contiguous,Tranception + One-Hot Encodings,0.477
+TRPC_SACS2_Chan_2017,contiguous,Tranception + One-Hot Encodings,0.582
+TRPC_THEMA_Chan_2017,contiguous,Tranception + One-Hot Encodings,0.428
+UBC9_HUMAN_Weile_2017,contiguous,Tranception + One-Hot Encodings,0.464
+AMIE_PSEAE_Wrenbeck_2017,contiguous,One-Hot Encodings,0.17
+BLAT_ECOLX_Firnberg_2014,contiguous,One-Hot Encodings,-0.005
+BLAT_ECOLX_Stiffler_2015,contiguous,One-Hot Encodings,-0.016
+CCDB_ECOLI_Tripathi_2016,contiguous,One-Hot Encodings,0.336
+DYR_ECOLI_Nguyen_2023,contiguous,One-Hot Encodings,0.123
+ESTA_BACSU_Nutschel_2020,contiguous,One-Hot Encodings,-0.094
+KKA2_KLEPN_Melnikov_2014,contiguous,One-Hot Encodings,0.042
+PTEN_HUMAN_Mighell_2018,contiguous,One-Hot Encodings,0.285
+R1AB_SARS2_Flynn_2022,contiguous,One-Hot Encodings,0.202
+SUMO1_HUMAN_Weile_2017,contiguous,One-Hot Encodings,0.276
+SYUA_HUMAN_Newberry_2020,contiguous,One-Hot Encodings,0.075
+TPMT_HUMAN_Matreyek_2018,contiguous,One-Hot Encodings,0.082
+TRPC_SACS2_Chan_2017,contiguous,One-Hot Encodings,-0.104
+TRPC_THEMA_Chan_2017,contiguous,One-Hot Encodings,0.083
+UBC9_HUMAN_Weile_2017,contiguous,One-Hot Encodings,0.042
+AMIE_PSEAE_Wrenbeck_2017,contiguous,ProteinNPT,0.694
+BLAT_ECOLX_Firnberg_2014,contiguous,ProteinNPT,0.803
+BLAT_ECOLX_Stiffler_2015,contiguous,ProteinNPT,0.792
+CCDB_ECOLI_Tripathi_2016,contiguous,ProteinNPT,0.785
+DYR_ECOLI_Nguyen_2023,contiguous,ProteinNPT,0.605
+ESTA_BACSU_Nutschel_2020,contiguous,ProteinNPT,0.552
+KKA2_KLEPN_Melnikov_2014,contiguous,ProteinNPT,0.711
+PTEN_HUMAN_Mighell_2018,contiguous,ProteinNPT,0.546
+R1AB_SARS2_Flynn_2022,contiguous,ProteinNPT,0.255
+SUMO1_HUMAN_Weile_2017,contiguous,ProteinNPT,0.506
+SYUA_HUMAN_Newberry_2020,contiguous,ProteinNPT,0.549
+TPMT_HUMAN_Matreyek_2018,contiguous,ProteinNPT,0.55
+TRPC_SACS2_Chan_2017,contiguous,ProteinNPT,0.677
+TRPC_THEMA_Chan_2017,contiguous,ProteinNPT,0.476
+UBC9_HUMAN_Weile_2017,contiguous,ProteinNPT,0.556

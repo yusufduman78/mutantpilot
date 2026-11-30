@@ -244,12 +244,17 @@ class FeatureBuilder:
         self,
         groups: tuple[str, ...] | list[str] = FEATURE_GROUPS,
         windows: tuple[int, ...] = DEFAULT_WINDOWS,
+        sequences: dict[str, str] | None = None,
     ) -> None:
         unknown = [g for g in groups if g not in FEATURE_GROUPS]
         if unknown:
             raise ValueError(f"Unknown feature group(s) {unknown}. Known: {FEATURE_GROUPS}")
         self.groups = tuple(groups)
         self.windows = tuple(windows)
+        #: Sequences for targets that are not assays of the panel, keyed by the
+        #: value used in the ``dms_id`` column. Lets the builder score a protein
+        #: the project has no measurements for.
+        self.sequences = dict(sequences or {})
         self.site_statistics_: SiteStatistics | None = None
         self.feature_names_: list[str] | None = None
 
@@ -278,7 +283,10 @@ class FeatureBuilder:
             raise ValueError(f"Input is missing column(s) {sorted(missing)}")
 
         sequences = {
-            assay: assay_metadata(assay).target_seq for assay in frame["dms_id"].unique()
+            name: self.sequences[name]
+            if name in self.sequences
+            else assay_metadata(name).target_seq
+            for name in frame["dms_id"].unique()
         }
         blocks: list[pd.DataFrame] = []
         if "identity" in self.groups:

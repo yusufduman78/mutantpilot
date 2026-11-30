@@ -228,11 +228,15 @@ class Predictor:
     """A fitted feature builder and estimator, ready to score substitutions."""
 
     spec: ModelSpec
+    #: Sequences for targets outside the assay panel, keyed as in ``dms_id``.
+    sequences: dict[str, str] | None = None
     builder: FeatureBuilder = field(init=False)
     estimator: BaseEstimator = field(init=False)
 
     def __post_init__(self) -> None:
-        self.builder = FeatureBuilder(groups=self.spec.feature_groups)
+        self.builder = FeatureBuilder(
+            groups=self.spec.feature_groups, sequences=self.sequences
+        )
         self.estimator = self.spec.estimator()
 
     @property
@@ -272,7 +276,7 @@ class Predictor:
         return pd.Series(values, index=names).sort_values(key=np.abs, ascending=False)
 
 
-def build(name: str) -> Predictor:
+def build(name: str, sequences: dict[str, str] | None = None) -> Predictor:
     """Create an unfitted predictor by model name."""
 
-    return Predictor(model_spec(name))
+    return Predictor(model_spec(name), sequences=sequences)
