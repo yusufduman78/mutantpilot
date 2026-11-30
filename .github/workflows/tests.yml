@@ -17,8 +17,40 @@ jobs:
       - name: Install the package
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev]" ruff
+      - name: Lint
+        run: ruff check .
       - name: Run the tests
         # Tests that need downloaded assay files skip themselves, so this job
         # checks the code without pulling ~16 MB of measurements on every push.
         run: pytest -q
+
+  with-measurements:
+    # The tests above skip everything that needs data. This job downloads two
+    # of the smaller assays, so the download checks, the experiment loops and
+    # the ranking commands are exercised against real measurements too.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install the package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Download two assays
+        run: mutantpilot download --assays CCDB_ECOLI_Tripathi_2016 SUMO1_HUMAN_Weile_2017
+      - name: Run the tests with measurements available
+        run: pytest -q
+      - name: Smoke-test the experiment loop and the ranking command
+        env:
+          # Keep the committed tables out of the way; CI only checks the run.
+          MUTANTPILOT_RESULTS: ${{ runner.temp }}/results
+        run: |
+          mutantpilot benchmark \
+            --assays CCDB_ECOLI_Tripathi_2016 \
+            --models baseline_blosum62 ridge_sequence gbm_full \
+            --schemes random modulo
+          mutantpilot rank CCDB_ECOLI_Tripathi_2016 --unmeasured --top 5
