@@ -96,6 +96,14 @@ model when the positions of interest have been measured, and the sequence-only
 model when they have not. MutantPilot reports both, and the figures show the
 crossover.
 
+**5. For a protein with no measurements at all, expect modest help, not magic.**
+Removing a protein entirely from the training pool - every assay of it - and
+then ranking it from its sequence gives a mean Spearman of 0.29, against 0.23
+for BLOSUM62 alone and 0.72 for a model trained on that protein. The top 5% of
+picks still average half a standard deviation better than the library. The
+practical recipe is to measure a few hundred variants first: that is enough to
+pass the zero-shot baselines and reach about 0.4.
+
 ## Figures
 
 | | |

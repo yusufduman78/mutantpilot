@@ -153,6 +153,25 @@ on the target itself. The four related pairs are the only ones that stand out:
 A handful of unrelated pairs reach 0.37-0.38, which is a reminder that these are
 single numbers over one assay each and not a ranking to read too closely.
 
+### 6. A protein with no measurements at all: modest, but above chance
+
+The pooled model is the route for a target nobody has scanned. To price it
+honestly, each panel protein in turn is removed from the training set - every
+assay of it, not just the one being scored - and then ranked from its sequence
+alone (`results/metrics/holdout_novel_protein.csv`).
+
+Mean Spearman is 0.292 and the median 0.326, against 0.232 for the zero-shot
+BLOSUM62 baseline and 0.72 for a model trained on the protein itself. The top
+5% of picks average 0.48 standard deviations better than the library mean. The
+closest protein left in training is between 16% and 33% identical, so these are
+genuinely unseen folds.
+
+Two readings. The pooled model is clearly worth more than a substitution matrix
+for a cold start, and it is nowhere near a model trained on the target, so the
+sensible use is to pick a first few hundred variants to measure and then switch
+to a model trained on them - which is exactly what finding 4 says costs about
+2% of a library.
+
 ## Limitations
 
 - 15 of 217 ProteinGym substitution assays; the averages describe this panel.
