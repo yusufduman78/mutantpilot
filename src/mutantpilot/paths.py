@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 _ENV_VAR = "MUTANTPILOT_ROOT"
+_RESULTS_ENV_VAR = "MUTANTPILOT_RESULTS"
 
 
 def repo_root() -> Path:
@@ -49,6 +50,15 @@ def interim_dir() -> Path:
 
 
 def results_dir() -> Path:
+    """Where tables and figures are written.
+
+    ``MUTANTPILOT_RESULTS`` redirects the output, which keeps a test run from
+    overwriting the results committed to the repository.
+    """
+
+    override = os.environ.get(_RESULTS_ENV_VAR)
+    if override:
+        return Path(override).expanduser().resolve()
     return repo_root() / "results"
 
 
