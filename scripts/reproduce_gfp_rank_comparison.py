@@ -1,11 +1,13 @@
 """Compare rank agreement for already-measured single substitutions of GFP."""
 
+import argparse
 import csv
 import hashlib
 import io
 import zlib
-from itertools import groupby
+from itertools import groupby, repeat
 from math import fsum, isfinite, sqrt
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 from reproduce_gfp_baselines import (
@@ -19,6 +21,7 @@ ESM_ARCHIVE_URL = "https://marks.hms.harvard.edu/ProteinNPT/ProteinNPT_data.zip"
 # The raw DEFLATE payload of the Sarkisyan GFP single-substitution CSV.
 GFP_SCORE_RANGE = "270254894-270325260"
 GFP_SCORE_SHA256 = "220518dd85e3a73cba9cc2ad48806aebb7ebfd5f538ba6cd0ae4d7bc9681df6c"
+PLOT_INPUTS = Path(__file__).resolve().parents[1] / "results" / "gfp_rank_plot_inputs.csv"
 
 
 def published_esm_scores(measured_ids):
@@ -66,20 +69,25 @@ def spearman(observed, predicted):
     return fsum(left * right for left, right in zip(x, y)) / scale
 
 
-def compare_ranks(measurements, published_scores):
-    comparisons = []
+def matched_folds(measurements, published_scores):
     for fold, (training, test, _) in enumerate(position_folds(measurements), 1):
         predictions, _ = baseline_predictions(training, test)
         matched = [
-            (observed, pair_prediction, published_scores[variant])
+            (variant, observed, pair_prediction, published_scores[variant])
             for (variant, observed), (_, _, _, pair_prediction) in zip(test, predictions)
             if variant in published_scores
         ]
-        observed, pair_predictions, esm_predictions = zip(*matched)
+        yield fold, len(test), matched
+
+
+def compare_ranks(measurements, published_scores):
+    comparisons = []
+    for fold, test_count, matched in matched_folds(measurements, published_scores):
+        _, observed, pair_predictions, esm_predictions = zip(*matched)
         pair_rho = spearman(observed, pair_predictions)
         esm_rho = spearman(observed, esm_predictions)
         comparisons.append((len(matched), pair_rho, esm_rho))
-        print(f"{fold}: {len(matched)}/{len(test)}, {pair_rho:.6f}, {esm_rho:.6f}")
+        print(f"{fold}: {len(matched)}/{test_count}, {pair_rho:.6f}, {esm_rho:.6f}")
 
     count = sum(matched for matched, _, _ in comparisons)
     pair_mean = fsum(matched * rho for matched, rho, _ in comparisons) / count
@@ -88,11 +96,36 @@ def compare_ranks(measurements, published_scores):
     print(f"Weighted mean Spearman: pair mean {pair_mean:.6f}, ESM-1v {esm_mean:.6f}")
 
 
+def rank_percentiles(values):
+    return [100 * (0.5 + rank / (len(values) - 1)) for rank in centered_ranks(values)]
+
+
+def export_plot_inputs(measurements, published_scores):
+    PLOT_INPUTS.parent.mkdir(exist_ok=True)
+    with PLOT_INPUTS.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow((
+            "fold", "mutant", "measured_score", "pair_mean", "esm1v_score",
+            "measured_rank_percentile", "pair_rank_percentile", "esm1v_rank_percentile",
+        ))
+        for fold, _, matched in matched_folds(measurements, published_scores):
+            variants, observed, pair, esm = zip(*matched)
+            writer.writerows(zip(
+                repeat(fold), variants, observed, pair, esm,
+                rank_percentiles(observed), rank_percentiles(pair), rank_percentiles(esm),
+            ))
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-plot-inputs", action="store_true")
+    args = parser.parse_args()
     measurements = measured_single_substitutions()
     scores = published_esm_scores({variant for variant, _ in measurements})
     print("Fold: matched/test variants, pair mean Spearman, ESM-1v Spearman")
     compare_ranks(measurements, scores)
+    if args.export_plot_inputs:
+        export_plot_inputs(measurements, scores)
 
 
 if __name__ == "__main__":
