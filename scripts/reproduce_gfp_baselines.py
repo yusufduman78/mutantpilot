@@ -39,12 +39,7 @@ def means_by_group(training, group_for_variant):
     return {group: mean(scores) for group, scores in groups.items()}
 
 
-def main():
-    measurements = measured_single_substitutions()
-    random.Random(42).shuffle(measurements)
-    split = len(measurements) * 4 // 5
-    training, test = measurements[:split], measurements[split:]
-
+def baseline_errors(training, test):
     overall_mean = mean(score for _, score in training)
     original_means = means_by_group(training, lambda variant: variant[0])
     replacement_means = means_by_group(training, lambda variant: variant[-1])
@@ -70,12 +65,60 @@ def main():
         errors["Replacement amino acid"].append(abs(observed - replacement_mean))
         errors["Original and replacement pair"].append(abs(observed - pair_mean))
 
-    print(f"Training variants: {len(training)}")
-    print(f"Test variants: {len(test)}")
+    return errors, unseen_pairs
+
+
+def position(variant):
+    return int(variant[1:-1])
+
+
+def position_folds(measurements):
+    positions = sorted({position(variant) for variant, _ in measurements})
+    random.Random(42).shuffle(positions)
+
+    for fold in range(5):
+        test_positions = set(positions[fold::5])
+        training, test = [], []
+        for measurement in measurements:
+            if position(measurement[0]) in test_positions:
+                test.append(measurement)
+            else:
+                training.append(measurement)
+        yield training, test, len(test_positions)
+
+
+def print_results(errors, unseen_pairs):
     print(f"Test variants that used the pair fallback: {unseen_pairs}")
     print("Mean absolute error on the test set")
     for method, absolute_errors in errors.items():
         print(f"{method}: {mean(absolute_errors):.6f}")
+
+
+def main():
+    measurements = measured_single_substitutions()
+    shuffled = measurements.copy()
+    random.Random(42).shuffle(shuffled)
+    split = len(shuffled) * 4 // 5
+    training, test = shuffled[:split], shuffled[split:]
+
+    print("Random variant split")
+    print(f"Training variants: {len(training)}")
+    print(f"Test variants: {len(test)}")
+    print_results(*baseline_errors(training, test))
+
+    print("\nHeld-out position folds")
+    pooled_errors = defaultdict(list)
+    pooled_fallbacks = 0
+    for fold, (training, test, test_position_count) in enumerate(position_folds(measurements), 1):
+        print(
+            f"Fold {fold}: {len(training)} training variants, {len(test)} test variants "
+            f"at {test_position_count} held-out positions"
+        )
+        errors, unseen_pairs = baseline_errors(training, test)
+        for method, absolute_errors in errors.items():
+            pooled_errors[method].extend(absolute_errors)
+        pooled_fallbacks += unseen_pairs
+    print_results(pooled_errors, pooled_fallbacks)
 
 
 if __name__ == "__main__":
