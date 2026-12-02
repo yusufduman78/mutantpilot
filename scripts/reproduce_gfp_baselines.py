@@ -1,0 +1,82 @@
+"""Reproduce the measured-variant baseline comparison for one GFP assay."""
+
+import csv
+import hashlib
+import io
+import random
+import re
+from collections import defaultdict
+from statistics import mean
+from urllib.request import urlopen
+
+
+SOURCE_URL = (
+    "https://huggingface.co/datasets/OATML-Markslab/ProteinGym_v0.1/resolve/4a4a77b/"
+    "ProteinGym_substitutions/GFP_AEQVI_Sarkisyan_2016.csv"
+)
+SOURCE_SHA256 = "dcfe5eb754186eb9eb3a2fe7889d83d791640963a4512b55e91e3c3d4ac65eb2"
+SINGLE_SUBSTITUTION = re.compile(r"[A-Z]\d+[A-Z]")
+
+
+def measured_single_substitutions():
+    with urlopen(SOURCE_URL, timeout=30) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != SOURCE_SHA256:
+        raise SystemExit("The downloaded GFP measurement file has an unexpected SHA-256.")
+
+    rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    return sorted(
+        (row["mutant"], float(row["DMS_score"]))
+        for row in rows
+        if SINGLE_SUBSTITUTION.fullmatch(row["mutant"])
+    )
+
+
+def means_by_group(training, group_for_variant):
+    groups = defaultdict(list)
+    for variant, score in training:
+        groups[group_for_variant(variant)].append(score)
+    return {group: mean(scores) for group, scores in groups.items()}
+
+
+def main():
+    measurements = measured_single_substitutions()
+    random.Random(42).shuffle(measurements)
+    split = len(measurements) * 4 // 5
+    training, test = measurements[:split], measurements[split:]
+
+    overall_mean = mean(score for _, score in training)
+    original_means = means_by_group(training, lambda variant: variant[0])
+    replacement_means = means_by_group(training, lambda variant: variant[-1])
+    pair_means = means_by_group(training, lambda variant: (variant[0], variant[-1]))
+
+    errors = {
+        "Overall training mean": [],
+        "Original amino acid": [],
+        "Replacement amino acid": [],
+        "Original and replacement pair": [],
+    }
+    unseen_pairs = 0
+    for variant, observed in test:
+        original, replacement = variant[0], variant[-1]
+        original_mean = original_means.get(original, overall_mean)
+        replacement_mean = replacement_means.get(replacement, overall_mean)
+        pair = (original, replacement)
+        pair_mean = pair_means.get(pair, original_mean)
+        unseen_pairs += pair not in pair_means
+
+        errors["Overall training mean"].append(abs(observed - overall_mean))
+        errors["Original amino acid"].append(abs(observed - original_mean))
+        errors["Replacement amino acid"].append(abs(observed - replacement_mean))
+        errors["Original and replacement pair"].append(abs(observed - pair_mean))
+
+    print(f"Training variants: {len(training)}")
+    print(f"Test variants: {len(test)}")
+    print(f"Test variants that used the pair fallback: {unseen_pairs}")
+    print("Mean absolute error on the test set")
+    for method, absolute_errors in errors.items():
+        print(f"{method}: {mean(absolute_errors):.6f}")
+
+
+if __name__ == "__main__":
+    main()
