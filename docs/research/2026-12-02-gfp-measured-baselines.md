@@ -30,6 +30,23 @@ Reproduce the table from the repository root with Python 3.9 or newer. The [scri
 python3 scripts/reproduce_gfp_baselines.py
 ```
 
-## Follow-up
+## Rank comparison with published ESM-1v scores
 
-Match published ESM-1v scores by variant ID and compare rank agreement on the same measured test rows. ESM-1v scores use their own scale, so the mean absolute errors in this table apply to the four fluorescence-score predictors above.
+We matched `ESM1v_ensemble` to the same 1,084 measured variants by `mutant`. The score file is the GFP single-substitution member of the ProteinNPT data release. Its IDs and scores exactly match the GFP single-substitution subset in ProteinGym v1.1. [ProteinNPT data release](https://github.com/OATML-Markslab/ProteinNPT#step-1-download-the-proteinnpt-data-files) · [ProteinGym releases](https://github.com/OATML-Markslab/ProteinGym#releases)
+
+We used Spearman correlation to compare the ordering of predictions with the ordering of experimental scores. Each fold used the same held-out variants for both methods and gave tied scores their average rank. The final row weights each fold by its number of matched variants.
+
+| Held-out position fold | Matched variants | Amino acid pair Spearman | ESM-1v Spearman |
+| --- | ---: | ---: | ---: |
+| 1 | 244/244 | 0.280663 | 0.101517 |
+| 2 | 204/204 | 0.238935 | 0.054700 |
+| 3 | 216/216 | 0.049195 | 0.156265 |
+| 4 | 205/205 | 0.349052 | -0.016361 |
+| 5 | 215/215 | 0.195609 | -0.050117 |
+| Weighted mean | 1,084/1,084 | 0.222751 | 0.051248 |
+
+The amino acid pair had higher rank agreement in four of five folds. The pair means learn from GFP measurements at the training positions, and ESM-1v provides a published sequence-model reference. Overlap with ESM-1v pretraining data is unverified. The comparison describes held-out positions within this GFP assay.
+
+```sh
+python3 scripts/reproduce_gfp_rank_comparison.py
+```

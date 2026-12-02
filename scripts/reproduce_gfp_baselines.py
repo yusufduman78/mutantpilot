@@ -16,6 +16,12 @@ SOURCE_URL = (
 )
 SOURCE_SHA256 = "dcfe5eb754186eb9eb3a2fe7889d83d791640963a4512b55e91e3c3d4ac65eb2"
 SINGLE_SUBSTITUTION = re.compile(r"[A-Z]\d+[A-Z]")
+METHOD_NAMES = (
+    "Overall training mean",
+    "Original amino acid",
+    "Replacement amino acid",
+    "Original and replacement pair",
+)
 
 
 def measured_single_substitutions():
@@ -39,20 +45,15 @@ def means_by_group(training, group_for_variant):
     return {group: mean(scores) for group, scores in groups.items()}
 
 
-def baseline_errors(training, test):
+def baseline_predictions(training, test):
     overall_mean = mean(score for _, score in training)
     original_means = means_by_group(training, lambda variant: variant[0])
     replacement_means = means_by_group(training, lambda variant: variant[-1])
     pair_means = means_by_group(training, lambda variant: (variant[0], variant[-1]))
 
-    errors = {
-        "Overall training mean": [],
-        "Original amino acid": [],
-        "Replacement amino acid": [],
-        "Original and replacement pair": [],
-    }
+    predictions = []
     unseen_pairs = 0
-    for variant, observed in test:
+    for variant, _ in test:
         original, replacement = variant[0], variant[-1]
         original_mean = original_means.get(original, overall_mean)
         replacement_mean = replacement_means.get(replacement, overall_mean)
@@ -60,11 +61,16 @@ def baseline_errors(training, test):
         pair_mean = pair_means.get(pair, original_mean)
         unseen_pairs += pair not in pair_means
 
-        errors["Overall training mean"].append(abs(observed - overall_mean))
-        errors["Original amino acid"].append(abs(observed - original_mean))
-        errors["Replacement amino acid"].append(abs(observed - replacement_mean))
-        errors["Original and replacement pair"].append(abs(observed - pair_mean))
+        predictions.append((overall_mean, original_mean, replacement_mean, pair_mean))
+    return predictions, unseen_pairs
 
+
+def baseline_errors(training, test):
+    predictions, unseen_pairs = baseline_predictions(training, test)
+    errors = {
+        method: [abs(observed - values[index]) for (_, observed), values in zip(test, predictions)]
+        for index, method in enumerate(METHOD_NAMES)
+    }
     return errors, unseen_pairs
 
 
