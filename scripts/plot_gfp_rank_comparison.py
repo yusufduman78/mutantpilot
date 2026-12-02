@@ -2,6 +2,7 @@
 
 import csv
 from collections import defaultdict
+from statistics import mean
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
@@ -18,6 +19,23 @@ def weighted_spearman(folds, field):
         weighted_total += len(rows) * spearman(observed, predicted)
         total_rows += len(rows)
     return weighted_total / total_rows
+
+
+def print_rank_distances(rows):
+    observed = [float(row["measured_rank_percentile"]) for row in rows]
+    pair_distances = [
+        abs(actual - float(row["pair_rank_percentile"])) for actual, row in zip(observed, rows)
+    ]
+    esm_distances = [
+        abs(actual - float(row["esm1v_rank_percentile"])) for actual, row in zip(observed, rows)
+    ]
+    tolerance = 1e-9  # Treat differences due to floating-point rounding as ties.
+    pair_closer = sum(pair + tolerance < esm for pair, esm in zip(pair_distances, esm_distances))
+    esm_closer = sum(esm + tolerance < pair for pair, esm in zip(pair_distances, esm_distances))
+    print(f"Closer to the measured rank: pair mean {pair_closer}, ESM-1v {esm_closer}, "
+          f"ties {len(rows) - pair_closer - esm_closer}")
+    print(f"Mean absolute rank distance: pair mean {mean(pair_distances):.2f}, "
+          f"ESM-1v {mean(esm_distances):.2f} percentile points")
 
 
 def main():
@@ -70,6 +88,7 @@ def main():
     figure.text(0.10, 0.065, "Dashed line shows exact rank agreement. Higher percentiles mean higher scores.",
                 fontsize=9.5, color="#41546b")
     figure.savefig(PLOT_INPUTS.with_name("gfp_rank_comparison.png"), dpi=180)
+    print_rank_distances(rows)
 
 
 if __name__ == "__main__":

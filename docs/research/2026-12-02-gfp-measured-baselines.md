@@ -57,6 +57,8 @@ Each dot is a measured GFP variant. The horizontal axis shows its experimental r
 
 K3Q illustrates a disagreement in fold 3. Its measured rank was at the 87th percentile. The pair-mean method placed it at the 78th percentile, while ESM-1v placed it at the 18th. The plot uses published fluorescence point estimates. Each dot represents a rank within its own fold.
 
+Using the absolute difference between measured and predicted percentiles, the pair mean was closer for 589 of 1,084 variants (54.3%), ESM-1v was closer for 494 (45.6%), and one tied. The mean distances were 28.48 and 32.25 percentile points, respectively. The plotting script reproduces these counts from the figure inputs.
+
 ![Observed and predicted rank percentiles for measured GFP variants](../../results/gfp_rank_comparison.png)
 
 The [figure inputs](../../results/gfp_rank_plot_inputs.csv) retain the fold, variant ID, original scores, and percentiles for each point. Regenerate the CSV from the pinned measurements and scores, then render the PNG using Matplotlib 3.9.4. To redraw the checked-in CSV, run the plotting command on its own.
