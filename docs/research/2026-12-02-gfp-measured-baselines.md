@@ -8,6 +8,24 @@ For measured GFP variants with one amino acid substitution, does grouping traini
 
 The experiment uses `mutant` and `DMS_score` from the pinned ProteinGym v0.1 copy of the Sarkisyan GFP assay. `DMS_score` is the fluorescence-derived experimental score. [Original study](https://doi.org/10.1038/nature17995) · [Pinned measurement file](https://huggingface.co/datasets/OATML-Markslab/ProteinGym_v0.1/blob/4a4a77b/ProteinGym_substitutions/GFP_AEQVI_Sarkisyan_2016.csv)
 
+## Measurement preparation
+
+| Field | Meaning and use |
+| --- | --- |
+| `mutant` | Variant ID. A colon separates changes in records with more than one substitution. We use this ID to filter the data and join measurements to published scores. |
+| `DMS_score` | Fluorescence-derived aggregate for a variant. This is the experimental value used for evaluation. |
+| `DMS_score_bin` | Thresholded label supplied by the benchmark. The analysis uses the continuous score. |
+
+The source has 51,714 rows. All have a nonblank, unique variant ID and a finite score. The single-substitution filter keeps **1,084 rows at 233 GFP positions** and excludes 50,630 rows with multiple substitutions. The retained scores span 1.298941 to 4.113576, with a median of 3.649322. You can find the retained IDs and measurement scores in the `mutant` and `measured_score` columns of the [analysis table](../../results/gfp_rank_plot_inputs.csv).
+
+The original deposit describes summary log-brightness values across barcodes sharing a genotype. The ProteinGym file provides one aggregate score per variant. Barcode counts, within-genotype dispersion, and replicate identifiers are available at other stages of the original deposit. This analysis uses the curated variant-level aggregates. [Experimental data deposit](https://figshare.com/articles/dataset/Local_fitness_landscape_of_the_green_fluorescent_protein/3102154)
+
+```sh
+python3 scripts/reproduce_gfp_baselines.py --audit-data
+```
+
+[Issue #4](https://github.com/yusufduman78/mutantpilot/issues/4)
+
 ## Method and findings
 
 Each method estimated fluorescence using a mean calculated on its training rows. The pair method uses the original-amino-acid mean when the pair is absent from training. An absent amino acid group uses the overall training mean.

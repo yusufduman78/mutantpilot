@@ -1,12 +1,14 @@
 """Reproduce the measured-variant baseline comparison for one GFP assay."""
 
+import argparse
 import csv
 import hashlib
 import io
 import random
 import re
 from collections import defaultdict
-from statistics import mean
+from math import isfinite
+from statistics import mean, median
 from urllib.request import urlopen
 
 
@@ -16,6 +18,7 @@ SOURCE_URL = (
 )
 SOURCE_SHA256 = "dcfe5eb754186eb9eb3a2fe7889d83d791640963a4512b55e91e3c3d4ac65eb2"
 SINGLE_SUBSTITUTION = re.compile(r"[A-Z]\d+[A-Z]")
+MULTIPLE_SUBSTITUTIONS = re.compile(r"[A-Z]\d+[A-Z](?::[A-Z]\d+[A-Z])+")
 METHOD_NAMES = (
     "Overall training mean",
     "Original amino acid",
@@ -24,17 +27,46 @@ METHOD_NAMES = (
 )
 
 
-def measured_single_substitutions():
+def measurement_rows():
     with urlopen(SOURCE_URL, timeout=30) as response:
         data = response.read()
     if hashlib.sha256(data).hexdigest() != SOURCE_SHA256:
         raise SystemExit("The downloaded GFP measurement file has an unexpected SHA-256.")
 
-    rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+
+
+def single_substitution_scores(rows):
     return sorted(
         (row["mutant"], float(row["DMS_score"]))
         for row in rows
         if SINGLE_SUBSTITUTION.fullmatch(row["mutant"])
+    )
+
+
+def measured_single_substitutions():
+    return single_substitution_scores(measurement_rows())
+
+
+def print_data_audit(rows):
+    variant_ids = [row["mutant"] for row in rows]
+    present_ids = [variant for variant in variant_ids if variant]
+    measurements = single_substitution_scores(rows)
+    scores = [score for _, score in measurements]
+    print(f"Source rows: {len(rows)}")
+    print(f"Blank variant IDs: {len(variant_ids) - len(present_ids)}")
+    print(f"Duplicate nonblank ID rows beyond the first: {len(present_ids) - len(set(present_ids))}")
+    invalid_scores = sum(
+        not row["DMS_score"] or not isfinite(float(row["DMS_score"])) for row in rows
+    )
+    print(f"Missing or non-finite fluorescence scores: {invalid_scores}")
+    multiple_count = sum(bool(MULTIPLE_SUBSTITUTIONS.fullmatch(variant)) for variant in variant_ids)
+    print(f"Rows with multiple substitutions: {multiple_count}")
+    position_count = len({position(variant) for variant, _ in measurements})
+    print(f"Single-substitution rows at {position_count} positions: {len(scores)}")
+    print(
+        "Single-substitution scores, min / median / max: "
+        f"{min(scores):.6f} / {median(scores):.6f} / {max(scores):.6f}"
     )
 
 
@@ -101,6 +133,12 @@ def print_results(errors, unseen_pairs):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--audit-data", action="store_true", help="summarize the pinned assay data")
+    if parser.parse_args().audit_data:
+        print_data_audit(measurement_rows())
+        return
+
     measurements = measured_single_substitutions()
     shuffled = measurements.copy()
     random.Random(42).shuffle(shuffled)

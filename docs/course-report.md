@@ -12,6 +12,8 @@ For previously measured GFP variants, can a simple method that uses the original
 
 We used 1,084 previously measured single substitutions at 233 positions in the green fluorescent protein (GFP) from *Aequorea victoria*. We took the fluorescence-derived `DMS_score` from a pinned copy of the Sarkisyan assay and matched the published ESM-1v scores to the measurements by variant ID. All 1,084 variants matched. [Original experiment](https://doi.org/10.1038/nature17995) · [Pinned measurements](https://huggingface.co/datasets/OATML-Markslab/ProteinGym_v0.1/blob/4a4a77b/ProteinGym_substitutions/GFP_AEQVI_Sarkisyan_2016.csv) · [Published score archive](https://github.com/OATML-Markslab/ProteinNPT#step-1-download-the-proteinnpt-data-files)
 
+The source contains 51,714 records. We excluded 50,630 records with more than one substitution. Every record had a nonblank, unique ID and a finite score. [Measurement audit](research/2026-12-02-gfp-measured-baselines.md#measurement-preparation)
+
 We split positions into five groups and tested each group using means calculated from the other four. This kept every measurement at a test position out of that round's training data. We compared four ways to calculate a mean. For the rank comparison, we used the same test variants for both methods, computed Spearman correlation in each round, and weighted the average by the number of test variants. [Full method and results](research/2026-12-02-gfp-measured-baselines.md)
 
 ## Results
