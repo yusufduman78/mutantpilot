@@ -6,6 +6,10 @@ MutantPilot is a course project on predicting the effects of protein mutations. 
 
 The project is in the **research phase**. The team is reviewing available measurements and planning how to evaluate the methods.
 
+## Selection replay demo
+
+Open [demo/index.html](demo/index.html) in a local browser to compare selection methods on previously measured avGFP variants. The [demo notes](demo/README.md) explain how to replay a test fold and reproduce the data.
+
 ## Working on the project
 
 Use an issue to agree on the outcome, make changes on a branch, and open a pull request for one teammate to review. See the [contribution guide](CONTRIBUTING.md) for the full workflow and [agent instructions](AGENTS.md) for AI-assisted work.
