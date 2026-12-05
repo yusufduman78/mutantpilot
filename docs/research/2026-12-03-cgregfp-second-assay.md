@@ -19,10 +19,25 @@ Within cgreGFP, the pair mean also had the lowest mean absolute error of the fou
 
 The repeat shows the same direction of rank advantage in these two measured reporter assays. Each pair model used measurements from the assay it was evaluated on. The experiment measures performance on held-out positions within each assay.
 
+## How far the predicted ranks were from the measurements
+
+For each variant, we took the absolute gap between its predicted and measured rank percentiles within its test fold. We averaged these gaps across variants. Smaller distances mean predictions closer to the measured ranks.
+
+| Assay | Pair mean average gap | ESM-1v average gap | Pair mean closer | ESM-1v closer | Ties |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| avGFP | 28.48 | 32.25 | 589 | 494 | 1 |
+| cgreGFP | 24.31 | 33.06 | 692 | 473 | 4 |
+
+The pair mean was closer for 692 of 1,169 cgreGFP variants (59.2%). Its average gap was 8.74 percentile points lower than ESM-1v's in this assay. The average pair-mean gap was still about 24 percentile points. [Figure inputs](../../results/gfp_assay_rank_gaps.csv)
+
+![Average predicted-rank gap for two measured GFP assays](../../results/gfp_assay_rank_gaps.png)
+
 ## Reproduce
 
-From the repository root, run the command below with Python 3.9 or newer. It retrieves the two pinned cgreGFP members and verifies their SHA-256 hashes.
+Run the cgreGFP comparison from the repository root with Python 3.9 or newer. It retrieves the two pinned cgreGFP members and verifies their SHA-256 hashes. The export also reads the [checked-in avGFP ranks](../../results/gfp_rank_plot_inputs.csv). With Matplotlib 3.9.4, the plotting command renders the exported summary.
 
 ```sh
-python3 scripts/reproduce_cgregfp_comparison.py
+python3 scripts/reproduce_cgregfp_comparison.py --export-rank-gaps
+python3 -m pip install matplotlib==3.9.4
+python3 scripts/plot_gfp_assay_rank_gaps.py
 ```
