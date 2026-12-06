@@ -8,6 +8,8 @@ Yusuf Duman, Ahmet Emir Coşkun, and İshak Bedir Yorgancı
 
 For previously measured GFP variants, can a simple method that uses the original and replacement amino acids predict fluorescence more accurately than an overall training mean? How well does its ranking agree with the experiment compared with published ESM-1v scores?
 
+Does adjusting the pair mean with ESM-1v improve recovery of the brightest measured variants when the evaluation allows 25 selections per test fold? We compare this endpoint with agreement across the full ranking in avGFP and cgreGFP. [Benchmark protocol](https://github.com/yusufduman78/mutantpilot/issues/13)
+
 ## Data and method
 
 We used 1,084 previously measured single substitutions at 233 positions in the green fluorescent protein (GFP) from *Aequorea victoria*. We took the fluorescence-derived `DMS_score` from a pinned copy of the Sarkisyan assay and matched the published ESM-1v scores to the measurements by variant ID. All 1,084 variants matched. [Original experiment](https://doi.org/10.1038/nature17995) · [Pinned measurements](https://huggingface.co/datasets/OATML-Markslab/ProteinGym_v0.1/blob/4a4a77b/ProteinGym_substitutions/GFP_AEQVI_Sarkisyan_2016.csv) · [Published score archive](https://github.com/OATML-Markslab/ProteinNPT#step-1-download-the-proteinnpt-data-files)
@@ -27,19 +29,54 @@ We split positions into five groups and tested each group using means calculated
 
 The pair method reduced mean absolute error by 7.9% relative to the overall training mean. Its weighted rank agreement was 0.223, compared with 0.051 for the published ESM-1v scores. It placed 589 variants closer to their measured rank. ESM-1v was closer for 494, and one tied. [Rank comparison figure](../results/gfp_rank_comparison.png)
 
+## Overall ranking and fixed-budget recovery
+
+We repeated the comparison on 1,169 published cgreGFP single substitutions at 234 positions. Every analyzed variant in both assays had a matched ESM-1v score. Within each training fold, we centered the measured fluorescence and ESM-1v scores on their respective amino acid pair means, then fit one slope between the centered scores. For a held-out variant, the adjusted prediction adds the slope times its ESM-1v deviation from its training pair mean. Unseen pairs use the original pair fallback. [cgreGFP study](https://doi.org/10.7554/eLife.75842) · [Data provenance](research/2026-12-03-cgregfp-second-assay.md) · [Original adjustment](research/avgfp-pair-mean-esm-adjustment.md)
+
+A bright hit belongs to the brightest 10% of the test fold, with the group size rounded up. The evaluation averages over uniform tie-breaking at both the measured brightness and prediction cutoffs. A uniform random selection at budget 25 has expected hits equal to 25 times the number of bright slots divided by the fold size. We give folds equal weight for hit counts and weight Spearman correlations by the number of test variants.
+
+| Assay | Method | Weighted Spearman | Mean bright hits at 25 |
+| --- | --- | ---: | ---: |
+| avGFP | Pair mean | 0.2228 | 3.110 |
+| avGFP | Pair mean + ESM-1v | 0.2392 | 3.000 |
+| avGFP | Published ESM-1v | 0.0512 | 2.800 |
+| avGFP | Random expectation | — | 2.560 |
+| cgreGFP | Pair mean | 0.3969 | 3.800 |
+| cgreGFP | Pair mean + ESM-1v | 0.4010 | 3.800 |
+| cgreGFP | Published ESM-1v | 0.0012 | 3.200 |
+| cgreGFP | Random expectation | — | 2.566 |
+
+The table shows the original split (seed 42). To measure sensitivity to the choice of test folds, we repeated the comparison with seeds 100–129. Each seed reshuffles the measured positions before dealing them into five folds. Both fitted methods train on the same four folds and test on the same fifth fold. Every variant is tested once per seed.
+
+| Assay | Rank agreement improved | Bright hits improved | Changes with opposite signs | Mean change in hits (range) |
+| --- | ---: | ---: | ---: | ---: |
+| avGFP | 29/30 | 11/30 | 18/30 | −0.107 (−0.800 to +0.800) |
+| cgreGFP | 22/30 | 22/30 | 10/30 | +0.176 (−0.480 to +0.633) |
+
+![Changes in Spearman correlation and mean bright hits across position splits. Positive rank changes often accompany negative hit changes in avGFP.](../results/gfp_rank_vs_recovery.png)
+
+Each point represents one five-fold split. Positive values favor the adjusted pair mean. The [fold-level results](../results/gfp_rank_vs_recovery.csv) contain 310 records, including the random expectation and fitted ESM-1v coefficient. The mean Spearman gain across repeats was 0.0092 for avGFP and 0.0006 for cgreGFP.
+
 ## Interpretation and limitations
 
-Using both amino acid identities reduced prediction error in this experiment. Both rank comparisons showed limited agreement. The pair method learned from measurements at other GFP positions, while the published ESM-1v score reflects a pre-trained sequence model. Overlap with its pretraining data is unverified. The results apply to this one assay and to variants with existing measurements.
+With a fixed budget, the value of the ESM-1v adjustment depended on the assay and the test split. For avGFP it improved mean rank agreement across repeats and reduced mean recovery at budget 25. This motivates evaluating recovery directly when the research question concerns a fixed shortlist. A follow-up could test the same endpoint on another GFP assay with the protocol specified before evaluation.
+
+The 30 repeats reuse the same measurements, so their ranges and counts describe split sensitivity. Independent replication would require measurements from another assay. The pair and adjusted methods each learn from measurements of the assay being evaluated. Results concern previously measured single substitutions in these two reporter assays. Possible overlap with ESM-1v pretraining and uncertainty in individual published measurements were unquantified.
 
 ## Reproduce the results
 
-Run these commands from the repository root. The first two commands retrieve the pinned data and check its hashes. Matplotlib 3.9.4 was used for the figure.
+Run these commands from the repository root. Use `python` in place of `python3` if that is how Python is installed on your system. The avGFP scripts verify the pinned data and score hashes. The two-assay script uses the checked-in, hash-verified avGFP table and retrieves the pinned cgreGFP archive members. Matplotlib 3.9.4 was used to render the figures.
 
 ```sh
 python3 scripts/reproduce_gfp_baselines.py
 python3 scripts/reproduce_gfp_rank_comparison.py --export-plot-inputs
 python3 -m pip install matplotlib==3.9.4
 python3 scripts/plot_gfp_rank_comparison.py
+python3 scripts/reproduce_cgregfp_comparison.py --export-rank-gaps
+python3 scripts/plot_gfp_assay_rank_gaps.py
+python3 scripts/evaluate_gfp_rank_vs_recovery.py
+python3 scripts/plot_gfp_rank_vs_recovery.py
+python3 -m unittest discover -s tests -v
 ```
 
 Teammate reproduction and feedback are tracked in [issue #7](https://github.com/yusufduman78/mutantpilot/issues/7).

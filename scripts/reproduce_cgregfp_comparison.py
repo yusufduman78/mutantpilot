@@ -10,7 +10,9 @@ from math import fsum, isfinite
 from statistics import mean
 from urllib.request import Request, urlopen
 
-from reproduce_gfp_baselines import METHOD_NAMES, baseline_predictions, position, position_folds
+from reproduce_gfp_baselines import (
+    METHOD_NAMES, SINGLE_SUBSTITUTION, baseline_predictions, position, position_folds,
+)
 from reproduce_gfp_rank_comparison import PLOT_INPUTS, rank_percentiles, spearman
 
 
@@ -76,10 +78,7 @@ def export_rank_gap_summary(cgre_gaps):
                              pair_closer, esm_closer, ties))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export-rank-gaps", action="store_true", help="save the two-assay summary")
-    args = parser.parse_args()
+def load_cgregfp():
     measured = sorted(
         (row["mutant"], float(row["DMS_score"])) for row in read_member(*MEASUREMENTS)
     )
@@ -91,10 +90,20 @@ def main():
     scores = dict(matched)
     if len(measured) != 1169 or len(measured_ids) != len(measured):
         raise SystemExit("Expected 1,169 unique measured single substitutions.")
+    if not all(SINGLE_SUBSTITUTION.fullmatch(variant) for variant in measured_ids):
+        raise SystemExit("Expected cgreGFP single-substitution IDs.")
     if len(matched) != len(scores) or scores.keys() != measured_ids:
         raise SystemExit("Expected one published score per measured variant.")
     if not all(isfinite(score) for _, score in measured + matched):
         raise SystemExit("Expected finite measured and predicted scores.")
+    return measured, scores
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-rank-gaps", action="store_true", help="save the two-assay summary")
+    args = parser.parse_args()
+    measured, scores = load_cgregfp()
 
     errors = defaultdict(list)
     fold_correlations = []
@@ -124,7 +133,7 @@ def main():
             )
         print(f"{fold}: {position_count}, {len(test)}, {pair_rho:.6f}, {esm_rho:.6f}")
 
-    if tested != measured_ids:
+    if tested != scores.keys():
         raise SystemExit("Some measured variants are missing from the test folds.")
     pair_mean = fsum(count * rho for count, rho, _ in fold_correlations) / len(tested)
     esm_mean = fsum(count * rho for count, _, rho in fold_correlations) / len(tested)

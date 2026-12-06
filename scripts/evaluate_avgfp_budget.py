@@ -59,7 +59,8 @@ def main():
         formatted = " | ".join(f"{float(hit):.3f}" for hit in fold_hits[25])
         print(f"{fold} | {len(rows)} | {bright_count} | {formatted}")
 
-    print("\nBudget per fold | Pair mean hits | ESM-1v hits | Random expected hits | Pair vs random | ESM-1v vs random")
+    print("\nHit totals across all five test folds")
+    print("Budget per fold | Pair mean hits | ESM-1v hits | Random expected hits | Pair vs random | ESM-1v vs random")
     for budget, (pair, esm, random) in totals.items():
         values = (pair, esm, random, pair / random, esm / random)
         print(f"{budget} | " + " | ".join(f"{float(value):.3f}" for value in values))

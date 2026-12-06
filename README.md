@@ -4,7 +4,9 @@ CENG461 Bioinformatics · Fall 2026 · Group 16
 
 MutantPilot is a course project on predicting the effects of protein mutations. The team compares prediction methods against published experimental measurements.
 
-The project is in the **research phase**. The team is reviewing available measurements and planning how to evaluate the methods.
+## Research results
+
+The [course report](docs/course-report.md) compares prediction methods on 2,253 published single-substitution measurements from two GFP assays. In avGFP, adding an ESM-1v adjustment improved overall ranking in 29 of 30 repeated position splits, while recovery at 25 selections per fold improved in 11. The report includes the two-assay figure, fold-level results, and reproduction commands.
 
 ## Selection replay demo
 

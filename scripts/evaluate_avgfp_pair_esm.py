@@ -10,7 +10,7 @@ from statistics import mean
 from typing import NamedTuple
 
 from evaluate_avgfp_budget import BUDGETS, SOURCE, SOURCE_SHA256, expected_hits, top_weights
-from reproduce_gfp_baselines import baseline_predictions, means_by_group
+from reproduce_gfp_baselines import means_by_group
 from reproduce_gfp_rank_comparison import spearman
 
 
@@ -24,7 +24,6 @@ PRIMARY_BUDGET = 25
 class MeasuredVariant(NamedTuple):
     variant: str
     measured: float
-    pair: float
     esm: float
 
 
@@ -34,19 +33,20 @@ def load_folds():
         raise SystemExit("Expected the pinned avGFP held-out comparison table.")
 
     folds = defaultdict(list)
+    pair_scores = {}
     for row in csv.DictReader(io.StringIO(data.decode("utf-8"))):
+        pair_scores[row["mutant"]] = float(row["pair_mean"])
         folds[int(row["fold"])].append(MeasuredVariant(
-            row["mutant"], float(row["measured_score"]), float(row["pair_mean"]),
-            float(row["esm1v_score"]),
+            row["mutant"], float(row["measured_score"]), float(row["esm1v_score"]),
         ))
-    return folds
+    return folds, pair_scores
 
 
 def amino_acid_pair(variant):
     return variant[0], variant[-1]
 
 
-def fit_and_predict(training, test):
+def fit_and_predict(training, test, pair_predictions):
     training_scores = [(row.variant, row.measured) for row in training]
     measured_means = means_by_group(training_scores, amino_acid_pair)
     esm_means = means_by_group(
@@ -59,9 +59,8 @@ def fit_and_predict(training, test):
     variation = fsum(esm * esm for esm, _ in centered)
     slope = fsum(esm * measured for esm, measured in centered) / variation if variation else 0.0
 
-    baseline, _ = baseline_predictions(training_scores, [(row.variant, None) for row in test])
     predictions = []
-    for row, (_, _, _, pair_mean) in zip(test, baseline):
+    for row, pair_mean in zip(test, pair_predictions):
         pair = amino_acid_pair(row.variant)
         adjustment = slope * (row.esm - esm_means[pair]) if pair in esm_means else 0.0
         predictions.append(pair_mean + adjustment)
@@ -69,7 +68,7 @@ def fit_and_predict(training, test):
 
 
 def main():
-    folds = load_folds()
+    folds, pair_scores = load_folds()
     fold_count = len(folds)
     count = sum(map(len, folds.values()))
     hits = {name: dict.fromkeys(BUDGETS, Fraction(0)) for name in (PAIR, HYBRID, ESM, RANDOM)}
@@ -79,9 +78,10 @@ def main():
     print("Fold | Test variants | ESM coefficient | Pair mean at 25 | Pair + ESM at 25 | ESM-1v at 25 | Random at 25")
     for fold, test in sorted(folds.items()):
         training = [row for other, rows in folds.items() if other != fold for row in rows]
-        hybrid, slope = fit_and_predict(training, test)
+        pair = [pair_scores[row.variant] for row in test]
+        hybrid, slope = fit_and_predict(training, test, pair)
         measured = [row.measured for row in test]
-        predictions = {PAIR: [row.pair for row in test], HYBRID: hybrid, ESM: [row.esm for row in test]}
+        predictions = {PAIR: pair, HYBRID: hybrid, ESM: [row.esm for row in test]}
         bright_count = (len(test) + 9) // 10
         relevance = top_weights(measured, bright_count)
         primary = []
