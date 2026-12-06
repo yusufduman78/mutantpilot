@@ -42,6 +42,15 @@ test("published ESM-1v scores record no training subset", () => {
     assert.equal(study.restore(data, saved).selection.method, "esm");
 });
 
+test("imports require a string method identifier", () => {
+    const selection = study.select(data, { ...settings, method: "esm", trainingPercent: null });
+    const saved = json(study.save(data, selection, false));
+    assert.throws(
+        () => study.restore(data, { ...saved, method: ["pair"], methodVersion: "pair-mean-v1" }),
+        /method version/,
+    );
+});
+
 test("imports reject inconsistent versions, training IDs, shortlist scores, or results", () => {
     const saved = json(study.save(data, study.select(data, settings), true));
     assert.throws(() => study.restore(data, { ...saved, datasetVersion: "other" }), /version/);

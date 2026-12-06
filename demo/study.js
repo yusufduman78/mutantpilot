@@ -6,9 +6,13 @@ window.AVGFP_STUDY = (() => {
     const VERSION = 1;
     const METHOD_VERSIONS = { pair: "pair-mean-v1", esm: "protein-npt-esm1v-ensemble-v1" };
 
+    function isKnownMethod(method) {
+        return typeof method === "string" && Object.hasOwn(METHOD_VERSIONS, method);
+    }
+
     function select(data, { foldId, method, budget, trainingPercent }) {
         const fold = data.folds.find((entry) => entry.id === foldId);
-        if (!fold || !Object.hasOwn(METHOD_VERSIONS, method) ||
+        if (!fold || !isKnownMethod(method) ||
             !data.summary.some((entry) => entry.budget === budget)) {
             throw new Error("The study contains an unknown fold, method, or budget.");
         }
@@ -62,7 +66,7 @@ window.AVGFP_STUDY = (() => {
             throw new Error("Choose a study JSON file saved by this version of MutantPilot.");
         }
         if (snapshot.datasetVersion !== data.datasetVersion ||
-            !Object.hasOwn(METHOD_VERSIONS, snapshot.method) ||
+            !isKnownMethod(snapshot.method) ||
             snapshot.methodVersion !== METHOD_VERSIONS[snapshot.method]) {
             throw new Error("This study uses a different dataset or method version.");
         }
