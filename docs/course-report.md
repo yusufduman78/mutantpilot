@@ -63,6 +63,8 @@ We compared the random forest from the sequence-feature baseline with the same f
 
 Both forests use 400 trees, a minimum of two samples per leaf, and random state 42. They were refit on the same training positions in each fold, with no tuning. We compared mean bright hits at 25 selections per fold as the primary metric and weighted Spearman as the secondary metric. We used the original five folds and repeated the analysis with five additional seeds (100–104). [Fold-level ablation results](../results/avgfp_context_ablation.csv)
 
+The table and the checked-in CSV use the Windows x64 run with Python 3.13.9.
+
 | Method | Original split, mean hits | Original split, weighted Spearman | Five additional splits, mean hits |
 | --- | ---: | ---: | ---: |
 | Pair mean | 3.11 | 0.2228 | 3.86 |
@@ -71,6 +73,8 @@ Both forests use 400 trees, a minimum of two samples per leaf, and random state 
 | Random expectation | 2.56 | — | 2.55 |
 
 Adding context recovered 0.40 more hits per fold on the original split. Across the five additional splits, the paired change ranged from −1.20 to +1.00 hits per fold and averaged −0.12. The forest with context ranked variants more accurately than the pair mean on all six splits. Its hit count exceeded the pair mean on four. This gives a concrete follow-up for a separately measured reporter assay with the two forest configurations and selection budget fixed in advance.
+
+A teammate reran all 30 fold results on macOS arm64 with Python 3.13.13 and the same pinned packages. The original split again gave 3.60 hits without context and 4.00 with context. Across the five additional splits the mean paired change was 0.00 hits on macOS and −0.12 on Windows. Both ranges were −1.20 to +1.00. Three fold-level forest hit counts differed by one. The fixed cohorts, brightness cutoffs, pair mean, and random expectations matched. The rerun also found no consistent advantage from adding local context. [Independent reproduction](https://github.com/yusufduman78/mutantpilot/pull/15#pullrequestreview-6210554282)
 
 ## Interpretation and limitations
 
@@ -94,7 +98,7 @@ python3 scripts/plot_gfp_rank_vs_recovery.py
 python3 -m unittest discover -s tests -v
 ```
 
-To rerun the sequence-context ablation, install the versions below in a Python environment. The recorded run used Python 3.13.9 on Windows.
+To rerun the sequence-context ablation, install the versions below in a Python environment. The checked-in result uses Windows x64 with Python 3.13.9. The macOS arm64 run used Python 3.13.13 with the same pins. Compare the paired summaries when rerunning the forests across platforms. To keep the checked-in CSV available for comparison, pass `--output` with a different file path.
 
 ```sh
 python3 -m pip install numpy==2.5.3 pandas==3.0.5 scipy==1.18.1 scikit-learn==1.9.1
