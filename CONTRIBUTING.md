@@ -10,9 +10,9 @@ Use English for repository documentation, issues, and pull requests. The same wo
 
 ## Review and merge
 
-- `main` requires a pull request, one approval from a teammate with write access who did not author the PR, and all review conversations resolved.
+- `main` requires a pull request and resolved review conversations. GitHub allows merging with zero approvals.
 - If a PR you are reviewing gets new commits or a new review request, check the latest changes and post your approval or the remaining fixes on the PR.
-- After approval, anyone with write access may merge once GitHub shows the requirements are met. Resolve review feedback on the PR so the team can see what changed.
+- Anyone with write access may merge once GitHub shows the requirements are met. Resolve review feedback on the PR so the team can see what changed.
 
 The team accounts are `@yusufduman78`, `@ahmetemircoskun`, and `@isobed18`. Request one available teammate with active write access.
 
