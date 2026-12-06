@@ -37,7 +37,7 @@ def pair_predictions(training, test):
     return [row[-1] for row in scores], fallbacks
 
 
-def evaluate(folds, archived, seeds=REPEAT_SEEDS):
+def evaluate(folds, archived=None, seeds=REPEAT_SEEDS):
     for fold, test in sorted(folds.items()):
         observed = [row.measured for row in test]
         bright_count = (len(test) + 9) // 10
@@ -50,7 +50,7 @@ def evaluate(folds, archived, seeds=REPEAT_SEEDS):
                     continue
                 training = available[:training_count(len(available), percent)]
                 predicted, fallbacks = pair_predictions(training, test)
-                if percent == 100 and predicted != [archived[row.variant] for row in test]:
+                if percent == 100 and archived is not None and predicted != [archived[row.variant] for row in test]:
                     raise ValueError(f"Full-data predictions changed in fold {fold}.")
                 yield {
                     "fold": fold,

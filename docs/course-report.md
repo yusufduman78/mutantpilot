@@ -87,9 +87,22 @@ We kept the original five test folds fixed and varied only the number of trainin
 | 50% | 50 | 2.757 | 0.637 | 1.517–4.000 |
 | 100% | 1 | 3.110 | — | — |
 
-![The mean bright-hit count rises as more training data is used. All three partial-data ranges span the random expectation of 2.560.](../results/avgfp_training_size.png)
+At 25% training coverage the mean was 2.568 hits, close to the matched random expectation of 2.560. Full training recovered 0.550 more hits per fold than random. At each partial training size, the observed range spanned the random expectation. The ranges quantify sensitivity to which measurements are available under these five fixed folds. [avGFP learning curve](../results/avgfp_training_size.png)
 
-At 25% training coverage the mean was 2.568 hits, close to the matched random expectation of 2.560. Full training recovered 0.550 more hits per fold than random. At each partial training size, the observed range spanned the random expectation. The ranges quantify sensitivity to which measurements are available under these five fixed folds.
+### Repeat on cgreGFP
+
+We applied the same four training fractions and 50 seeds to cgreGFP, preserving that assay’s original five position-held-out folds. Both full-data results matched the previously archived fold scores. Each assay defines its bright group from its own fluorescence scores. [cgreGFP fold results](../results/cgregfp_training_size.csv) · [Comparison protocol](https://github.com/yusufduman78/mutantpilot/issues/18)
+
+| Training data used | avGFP mean hits | avGFP draws beating random | cgreGFP mean hits | cgreGFP draws beating random |
+| --- | ---: | ---: | ---: | ---: |
+| 10% | 2.416 | 19/50 | 3.803 | 46/50 |
+| 25% | 2.568 | 24/50 | 4.005 | 50/50 |
+| 50% | 2.757 | 28/50 | 4.037 | 50/50 |
+| 100% | 3.110 | 1/1 | 3.800 | 1/1 |
+
+![At 25% training size, cgreGFP’s mean recovery is above its random expectation while avGFP’s is close to random. Vertical lines show the range across the recorded training draws.](../results/gfp_training_size_comparison.png)
+
+At 25% training coverage, mean recovery exceeded random by 1.439 hits per fold in cgreGFP and 0.008 in avGFP. The cgreGFP trial range at that size was 2.567–6.340 hits, against a random expectation of 2.566. Its mean rose slightly at 50% and fell to 3.800 with full training. These two measured panels support testing learning curves separately by assay. The repeated draws share fixed test folds and describe training-subset sensitivity.
 
 ## Interpretation and limitations
 
@@ -112,6 +125,8 @@ python3 scripts/evaluate_gfp_rank_vs_recovery.py
 python3 scripts/plot_gfp_rank_vs_recovery.py
 python3 scripts/evaluate_avgfp_training_size.py
 python3 scripts/plot_avgfp_training_size.py
+python3 scripts/compare_gfp_training_size.py
+python3 scripts/plot_gfp_training_size_comparison.py
 python3 -m unittest discover -s tests -v
 ```
 
