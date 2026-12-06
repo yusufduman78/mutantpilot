@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from evaluate_avgfp_budget import expected_hits, top_weights
 from evaluate_avgfp_pair_esm import MeasuredVariant, fit_and_predict, load_folds
+from evaluate_avgfp_training_size import evaluate, seed_means, training_count, training_order
 from evaluate_gfp_rank_vs_recovery import SEEDS, evaluate_folds, summarize_seed
 from reproduce_gfp_baselines import position, position_folds
 
@@ -53,6 +54,22 @@ class GfpRankVsRecoveryTests(unittest.TestCase):
         relevance = top_weights([4., 3., 3., 1.], 2)
         self.assertEqual(relevance, [1, Fraction(1, 2), Fraction(1, 2), 0])
         self.assertEqual(expected_hits([9., 9., 1., 0.], relevance, 1), Fraction(3, 4))
+
+    def test_learning_curve_keeps_test_positions_fixed_and_replays_full_data(self):
+        folds = self.archived_folds
+        order = training_order(folds, 3, 1000)
+        test_positions = {position(row.variant) for row in folds[3]}
+        self.assertEqual(order, training_order(folds, 3, 1000))
+        self.assertNotEqual(order, training_order(folds, 3, 1001))
+        self.assertTrue(test_positions.isdisjoint(position(row.variant) for row in order))
+        self.assertEqual([training_count(len(order), percent) for percent in (10, 25, 50, 100)],
+                         [86, 217, 434, 868])
+        results = list(evaluate(folds, self.archived_pair, seeds=(1000, 1001)))
+        trials = seed_means(results)
+        self.assertEqual(len(results), 35)
+        self.assertEqual(trials[100], [3.11])
+        for percent in (10, 25, 50):
+            self.assertEqual(len(trials[percent]), 2)
 
 
 if __name__ == "__main__":
