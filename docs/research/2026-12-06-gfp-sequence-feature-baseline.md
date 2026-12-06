@@ -62,16 +62,18 @@ Three readings:
   gain is largest in fold 3, where the pair mean nearly fails (0.049 against
   0.194); that fold holds the positions where the pair statistics in training
   carry least information.
-- All three estimators land within 0.03 of each other, so the representation is
-  doing the work, not the model on top of it.
+- All three estimators land within 0.04 weighted Spearman of each other on
+  these folds. This note does not establish which feature groups produce the
+  gain over the pair mean: that needs a controlled ablation, one feature group
+  at a time, which is left as follow-up.
 - The published ESM-1v score orders these records poorly (0.047 pooled, negative
-  in two folds). That is a statement about this subset and this metric, not about
-  ESM-1v in general: measured fluorescence among these
-  1,084 records is tightly packed near the bright end (91% score above 3.0, with
-  a median of 3.649 and a standard deviation of 0.622 on a 1.30 to 4.11 range),
-  so a zero-shot score that mainly separates broken proteins from functional ones
-  has little left to separate here. Any comparison that quotes this number should
-  say so.
+  in two folds). That is a statement about this subset, these folds and this
+  metric, not about ESM-1v in general, and this note does not establish why.
+  One fact worth recording beside it: measured fluorescence among these 1,084
+  records is tightly packed near the bright end (91% score above 3.0, median
+  3.649, standard deviation 0.622 on a 1.30 to 4.11 range). Whether that
+  explains the weak ordering is an open question. Any comparison that quotes
+  this number should carry the caveat.
 
 Limitations: 1,084 records is a small training set, and fold-to-fold spread
 (0.19 to 0.42 for the best model) is wider than the gap between estimators, so
@@ -80,14 +82,39 @@ applies to single substitutions in this assay; the 50,630 multi-substitution
 records are out of scope. Fluorescence here is an aggregate per genotype, so
 measurement noise is not modelled.
 
-Reproduce from the repository root with numpy, pandas, scipy and scikit-learn
-installed:
+### Environment and reproduction
+
+The committed numbers and the committed per-variant table were produced with:
+
+| Component | Version |
+| --- | --- |
+| Python | 3.13.18 (Linux, x86_64) |
+| numpy | 2.5.3 |
+| pandas | 3.0.5 |
+| scipy | 1.18.1 |
+| scikit-learn | 1.9.1 |
+
+Both estimators that draw randomness are seeded (`random_state=42`) and the
+random forest runs single-threaded, so repeating the run inside one environment
+reproduces the committed table exactly: the largest per-variant difference on a
+repeat here is 2.2e-15. Across library versions the values move slightly. A
+review run on Windows with Python 3.13.9, numpy 2.3.5, pandas 2.3.3, scipy
+1.16.3 and scikit-learn 1.7.2 reported 0.3182 for the random forest and 0.2813
+for gradient boosting, against 0.3174 and 0.2829 here; the ridge, pair-mean and
+ESM-1v values matched. Differences of that size (below 0.002) do not change the
+ordering of the five methods, but a number quoted to four digits belongs with
+the versions that produced it.
+
+Reproduce from the repository root:
 
 ```sh
 python3 scripts/evaluate_gfp_sequence_features.py
+python3 scripts/evaluate_gfp_sequence_features.py --check-predictions
 ```
 
-Add `--write-predictions` to regenerate the per-variant table
+The second command compares the run with the committed table and prints the
+largest per-variant difference instead of overwriting anything. Add
+`--write-predictions` to regenerate the per-variant table
 [`results/gfp_sequence_feature_predictions.csv`](../../results/gfp_sequence_feature_predictions.csv),
 which holds all 1,084 held-out predictions beside the measured score, the pair
 mean, and the ESM-1v score.
@@ -96,9 +123,12 @@ mean, and the ESM-1v score.
 
 - The assay decision is still open in [#3](https://github.com/yusufduman78/mutantpilot/issues/3).
   These numbers describe the GFP assay the team has already pinned.
+- A controlled ablation over the feature groups would say which of them carries
+  the gain over the pair mean. Nothing in this note attributes it.
 - A figure for these orderings belongs with the paired rank plot in
   [#6](https://github.com/yusufduman78/mutantpilot/issues/6) rather than in this
-  note.
+  note, and a selection-oriented metric belongs with
+  [#11](https://github.com/yusufduman78/mutantpilot/issues/11).
 - The feature groups used here are a subset of the ones in
   [PR #8](https://github.com/yusufduman78/mutantpilot/pull/8). Whether that
   branch's wider panel joins the course benchmark is the scope question in

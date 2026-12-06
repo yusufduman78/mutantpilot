@@ -18,7 +18,10 @@ Usage::
     python3 scripts/evaluate_gfp_sequence_features.py
     python3 scripts/evaluate_gfp_sequence_features.py --write-predictions
 
-Requires numpy, pandas, scipy and scikit-learn.
+Requires numpy, pandas, scipy and scikit-learn. Estimators are seeded and run
+single-threaded, so one environment reproduces its own output exactly; small
+differences across library versions are expected, and ``--check-predictions``
+reports them against the committed table instead of overwriting it.
 """
 
 from __future__ import annotations
@@ -159,7 +162,7 @@ def models() -> dict[str, object]:
             n_estimators=400, learning_rate=0.05, max_depth=3, subsample=0.8, random_state=42
         ),
         "random_forest": RandomForestRegressor(
-            n_estimators=400, min_samples_leaf=2, random_state=42, n_jobs=-1
+            n_estimators=400, min_samples_leaf=2, random_state=42, n_jobs=1
         ),
     }
 
@@ -236,6 +239,22 @@ def report(predictions: pd.DataFrame, summary: pd.DataFrame) -> None:
     print(wide.sort_values("weighted", ascending=False).round(4).to_string())
 
 
+def check(predictions: pd.DataFrame) -> None:
+    """Compare this run with the committed table, and say where it differs."""
+
+    committed = pd.read_csv(PREDICTIONS_TABLE)
+    merged = predictions.merge(committed, on="mutant", suffixes=("", "_committed"))
+    if len(merged) != len(committed) or len(merged) != len(predictions):
+        raise ValueError("the committed table and this run cover different variants")
+    print(f"\ncompared with the committed table ({len(merged)} variants)")
+    for name in models():
+        delta = (merged[name] - merged[f"{name}_committed"]).abs()
+        print(f"  {name:18s} largest per-variant difference {delta.max():.2e}, "
+              f"mean {delta.mean():.2e}")
+    print("  library versions differing from the recorded environment move these "
+          "values slightly; see the research note")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -243,9 +262,16 @@ def main() -> None:
         action="store_true",
         help=f"write the per-variant table to {PREDICTIONS_TABLE.relative_to(REPO_ROOT)}",
     )
+    parser.add_argument(
+        "--check-predictions",
+        action="store_true",
+        help="compare this run with the committed per-variant table without changing it",
+    )
     args = parser.parse_args()
     predictions, summary = evaluate(load_table())
     report(predictions, summary)
+    if args.check_predictions:
+        check(predictions)
     if args.write_predictions:
         predictions.to_csv(PREDICTIONS_TABLE, index=False)
         print(f"\nwrote {PREDICTIONS_TABLE.relative_to(REPO_ROOT)} ({len(predictions)} rows)")
