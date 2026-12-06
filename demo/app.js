@@ -2,10 +2,17 @@
 
 document.addEventListener("DOMContentLoaded", () => {
     const data = window.AVGFP_DEMO;
+    const studies = window.AVGFP_STUDY;
     const form = document.querySelector("#config-form");
     const foldInput = document.querySelector("#fold");
+    const trainingInput = document.querySelector("#training");
+    const trainingHint = document.querySelector("#training-hint");
     const buildButton = document.querySelector("#build-button");
     const revealButton = document.querySelector("#reveal-button");
+    const saveButton = document.querySelector("#save-study");
+    const openButton = document.querySelector("#open-study");
+    const studyFile = document.querySelector("#study-file");
+    const studyStatus = document.querySelector("#study-status");
     const panel = document.querySelector("#shortlist-panel");
     const shortlist = document.querySelector("#shortlist-body");
     const caption = document.querySelector("#shortlist-caption");
@@ -16,9 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const decimal = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const scoreFormat = new Intl.NumberFormat("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
-    if (!data?.folds?.length || !data?.summary?.length) {
+    if (!data?.folds?.length || !data?.summary?.length || !studies) {
         buildButton.disabled = true;
-        revealButton.disabled = true;
+        openButton.disabled = true;
         status.textContent = "The demo data is unavailable. Open the complete MutantPilot demo file.";
         caption.textContent = "The demo data could not be loaded.";
         return;
@@ -27,8 +34,10 @@ document.addEventListener("DOMContentLoaded", () => {
     foldInput.replaceChildren(...data.folds.map((fold) =>
         new Option(`Fold ${fold.id} · ${fold.rows.length} variants`, fold.id)
     ));
-    const chartMaximum = Math.ceil(Math.max(...data.summary.flatMap((row) => [row.pair, row.esm, row.random])));
+    const chartMaximum = Math.ceil(Math.max(...data.summary.flatMap((row) =>
+        [...Object.values(row.pair), row.esm, row.random])));
     let selection = null;
+    let revealed = false;
 
     function element(tag, className, content) {
         const node = document.createElement(tag);
@@ -39,33 +48,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function settings() {
         const input = new FormData(form);
+        const method = input.get("method");
         return {
-            fold: data.folds.find((entry) => entry.id === Number(foldInput.value)),
+            foldId: Number(foldInput.value),
             budget: Number(input.get("budget")),
-            method: input.get("method"),
+            method,
+            trainingPercent: method === "pair" ? Number(trainingInput.value) : null,
         };
     }
 
-    function updateBenchmark({ budget }) {
+    function updateControls({ foldId, method, budget, trainingPercent }) {
+        const fold = data.folds.find((entry) => entry.id === foldId);
+        trainingInput.disabled = method === "esm";
+        trainingHint.textContent = method === "esm" ? "ESM-1v uses archived scores." :
+            `${fold.trainingCounts[trainingPercent]} of ${fold.trainingIds.length} available training measurements.`;
+        updateBenchmark(budget, trainingPercent ?? 100);
+    }
+
+    function updateBenchmark(budget, trainingPercent) {
         const results = data.summary.find((entry) => entry.budget === budget);
         const intro = element("p", "benchmark-budget", `${budget} selections per fold`);
         benchmark.replaceChildren(intro);
 
-        for (const [key, label] of [["pair", "Pair mean"], ["esm", "ESM-1v"], ["random", "Random choice"]]) {
+        const methods = [
+            ["pair", `Pair mean · ${trainingPercent}% training`, results.pair[trainingPercent]],
+            ["esm", "ESM-1v", results.esm], ["random", "Random choice", results.random],
+        ];
+        for (const [key, label, hits] of methods) {
             const result = element("div", `benchmark-row benchmark-row--${key}`);
             const track = element("div", "benchmark-track");
             const fill = element("span", "benchmark-fill");
             track.setAttribute("aria-hidden", "true");
-            fill.style.width = `${100 * results[key] / chartMaximum}%`;
+            fill.style.width = `${100 * hits / chartMaximum}%`;
             track.append(fill);
             result.append(element("span", "benchmark-label", label),
-                element("span", "benchmark-value", decimal.format(results[key])), track);
+                element("span", "benchmark-value", decimal.format(hits)), track);
             benchmark.append(result);
         }
     }
 
-    function drawShortlist(revealed) {
-        const { rows, method } = selection;
+    function drawShortlist() {
+        const { rows } = selection;
         const fragment = document.createDocumentFragment();
         for (const [index, variant] of rows.entries()) {
             const row = element("tr", revealed && variant.brightWeight > 0 ? "bright-row" : "");
@@ -82,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 observed.append(element("span", "result-tag result-tag--hidden", "Hidden"));
             }
             row.append(element("td", "rank-number", index + 1), identifier,
-                element("td", "predicted-value", scoreFormat.format(variant[method])), observed);
+                element("td", "predicted-value", scoreFormat.format(variant.score)), observed);
             fragment.append(row);
         }
         shortlist.replaceChildren(fragment);
@@ -90,25 +113,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function buildShortlist() {
         const current = settings();
-        const rows = [...current.fold.rows].sort((left, right) =>
-            right[current.method] - left[current.method] || left.id.localeCompare(right.id, "en")
-        ).slice(0, current.budget);
-        selection = { ...current, rows };
-        updateBenchmark(current);
-        summary.hidden = true;
-        revealButton.disabled = false;
-        panel.dataset.state = "sealed";
-        caption.textContent = `${rows.length} variants ranked with ${methods[current.method]}. Measurements are hidden.`;
-        drawShortlist(false);
+        selection = studies.select(data, current);
+        revealed = false;
+        studyStatus.textContent = "";
+        updateControls(current);
+        renderSelection();
+    }
+
+    function renderSelection() {
+        const { budget, method, fold } = selection;
+        const state = revealed ? "revealed" : "sealed";
+        panel.dataset.state = state;
+        summary.hidden = !revealed;
+        revealButton.disabled = revealed;
+        saveButton.disabled = false;
+        caption.textContent = revealed ?
+            `Measurements revealed for ${budget} selected variants in fold ${fold.id}.` :
+            `${budget} variants ranked with ${methods[method]}. Measurements are hidden.`;
+        drawShortlist();
         shortlist.closest(".table-wrap").scrollTop = 0;
+        if (revealed) {
+            const { brightHits, randomExpectedHits } = studies.result(selection);
+            const hitText = Number.isInteger(brightHits) ? String(brightHits) : decimal.format(brightHits);
+            document.querySelector("#hit-value").textContent = `${hitText} / ${budget}`;
+            document.querySelector("#hit-details").textContent =
+                `Bright hits in this shortlist. A random list of ${budget} would average ${decimal.format(randomExpectedHits)} bright hits in this fold.`;
+        }
     }
 
     form.addEventListener("change", () => {
         selection = null;
+        revealed = false;
         revealButton.disabled = true;
+        saveButton.disabled = true;
         summary.hidden = true;
         panel.dataset.state = "empty";
-        updateBenchmark(settings());
+        studyStatus.textContent = "";
+        updateControls(settings());
         caption.textContent = "Build the shortlist to apply your settings.";
         const row = element("tr", "empty-row");
         const prompt = element("td", "", "Your new shortlist will appear here.");
@@ -127,23 +168,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
     revealButton.addEventListener("click", () => {
         if (!selection) return;
-        const { fold, rows, budget } = selection;
-        const brightHits = rows.reduce((total, variant) => total + variant.brightWeight, 0);
-        const randomHits = budget * fold.brightCount / fold.rows.length;
-        const hitText = Number.isInteger(brightHits) ? String(brightHits) : decimal.format(brightHits);
-
-        drawShortlist(true);
-        shortlist.closest(".table-wrap").scrollTop = 0;
-        panel.dataset.state = "revealed";
-        caption.textContent = `Measurements revealed for ${budget} selected variants in fold ${fold.id}.`;
-        document.querySelector("#hit-value").textContent = `${hitText} / ${budget}`;
-        document.querySelector("#hit-details").textContent =
-            `Bright hits in this shortlist. A random list of ${budget} would average ${decimal.format(randomHits)} bright hits in this fold.`;
-        summary.hidden = false;
+        revealed = true;
+        studyStatus.textContent = "";
+        renderSelection();
         summary.tabIndex = -1;
         summary.focus();
-        revealButton.disabled = true;
-        status.textContent = `Measurements revealed. ${hitText} bright hits out of ${budget} selections.`;
+        status.textContent = "Measurements revealed.";
+    });
+
+    saveButton.addEventListener("click", () => {
+        if (!selection) return;
+        const snapshot = studies.save(data, selection, revealed);
+        const blob = new Blob([`${JSON.stringify(snapshot, null, 2)}\n`], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `avgfp-fold-${snapshot.testFold}-${snapshot.method}-${snapshot.budget}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        studyStatus.textContent = revealed ? "Saved the revealed result and shortlist." : "Saved the sealed shortlist.";
+    });
+
+    openButton.addEventListener("click", () => studyFile.click());
+    studyFile.addEventListener("change", async () => {
+        const file = studyFile.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            if (file !== studyFile.files[0]) return;
+            const restored = studies.restore(data, JSON.parse(text));
+            selection = restored.selection;
+            revealed = restored.revealed;
+            foldInput.value = selection.fold.id;
+            trainingInput.value = selection.trainingPercent ?? 100;
+            form.elements.budget.value = selection.budget;
+            form.elements.method.value = selection.method;
+            updateControls(settings());
+            renderSelection();
+            studyStatus.textContent = revealed ? "Opened the saved study and result." : "Opened the sealed study.";
+        } catch (error) {
+            if (file === studyFile.files[0]) {
+                studyStatus.textContent = error instanceof SyntaxError ? "This file is not valid JSON." : error.message;
+            }
+        } finally {
+            if (file === studyFile.files[0]) studyFile.value = "";
+        }
     });
 
     buildShortlist();

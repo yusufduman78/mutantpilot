@@ -329,10 +329,15 @@ h1, h2, p { margin: 0; }
 .button-primary > span { font-size: 1.125rem; line-height: 1; }
 .button-secondary { border-color: var(--green); background: var(--mint); color: var(--deep-green); }
 .button-secondary:hover:not(:disabled) { background: #d9ebda; }
+.button-quiet { border-color: var(--line); background: var(--sheet); color: var(--ink); }
+.button-quiet:hover:not(:disabled) { border-color: var(--green); background: var(--field); }
 .button:disabled { border-color: var(--line); background: #f1f2ec; color: var(--soft-ink); cursor: not-allowed; }
 
 .shortlist { min-height: 368px; }
 .shortlist-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.study-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.study-status { margin: -0.5rem 0 0.85rem; color: var(--soft-ink); font-size: 0.875rem; }
+.study-status:empty { display: none; }
 .shortlist-header h2:focus { border-radius: 0.125rem; }
 .section-caption { margin: 0.55rem 0 1.125rem; color: var(--soft-ink); font-size: 0.9375rem; }
 .table-wrap { max-width: 100%; max-height: 27rem; overflow: auto; }
