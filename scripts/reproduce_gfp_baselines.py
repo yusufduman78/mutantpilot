@@ -110,9 +110,9 @@ def position(variant):
     return int(variant[1:-1])
 
 
-def position_folds(measurements):
+def position_folds(measurements, *, seed=42):
     positions = sorted({position(variant) for variant, _ in measurements})
-    random.Random(42).shuffle(positions)
+    random.Random(seed).shuffle(positions)
 
     for fold in range(5):
         test_positions = set(positions[fold::5])
