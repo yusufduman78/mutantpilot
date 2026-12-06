@@ -86,3 +86,28 @@ test("CSV validation rejects held-out records, changed measurements and duplicat
     }
     assert.equal(history.parse(fold, header + "\r\n" + first).length, 1);
 });
+
+runInNewContext(readFileSync(join(__dirname, "..", "demo", "scenarios", "catalog.js"), "utf8"), { window });
+
+test("prepared scenario files match their in-app examples and documented results", () => {
+    const expected = {
+        "fold-1-budget-10": { hits: [0, 1], random: "1.02", shared: 0 },
+        "fold-2-budget-25": { hits: [2, 3], random: "2.57", shared: 3 },
+    };
+    assert.deepEqual(json(window.AVGFP_SCENARIOS.map((scenario) => scenario.id)), Object.keys(expected));
+    for (const scenario of window.AVGFP_SCENARIOS) {
+        const fold = data.folds.find((item) => item.id === scenario.fold);
+        const files = ["history-a-10-percent.csv", "history-b-100-percent.csv"];
+        const selections = files.map((name, index) => {
+            const percent = index === 0 ? 10 : 100;
+            const csv = readFileSync(join(__dirname, "..", "demo", "scenarios", scenario.id, name), "utf8");
+            assert.equal(csv.replace(/\r\n/g, "\n"), history.example(fold, percent));
+            return history.select(fold, history.parse(fold, csv), scenario.budget);
+        });
+        const [first, second] = selections;
+        const firstIds = new Set(first.rows.map((row) => row.id));
+        assert.equal(second.rows.filter((row) => firstIds.has(row.id)).length, expected[scenario.id].shared);
+        assert.deepEqual(selections.map((selection) => study.result(selection).brightHits), expected[scenario.id].hits);
+        assert.equal(study.result(first).randomExpectedHits.toFixed(2), expected[scenario.id].random);
+    }
+});

@@ -7,15 +7,18 @@
     const foldInput = byId("fold");
     const budgetInput = byId("budget");
     const reveal = byId("reveal");
+    const scenarios = window.AVGFP_SCENARIOS;
+    const scenarioInput = byId("scenario");
+    const scenarioStatus = byId("scenario-status");
     const slots = [];
     let revealed = false;
     const fold = () => data.folds.find(item => item.id === Number(foldInput.value));
     for (const item of data.folds) foldInput.add(new Option(String(item.id), item.id));
+    for (const item of scenarios) scenarioInput.add(new Option(item.label, item.id));
 
     function reset(slot) {
         slot.revision++;
         slot.history = null;
-        slot.file.value = "";
         slot.status.textContent = "Choose a CSV or load the examples above.";
         revealed = false;
     }
@@ -77,7 +80,9 @@
         file.onchange = async () => {
             const selected = file.files[0];
             if (!selected) return;
+            scenarioStatus.textContent = "";
             reset(slot);
+            slot.status.textContent = "Reading " + selected.name + "…";
             const revision = slot.revision;
             render();
             try {
@@ -86,7 +91,10 @@
                 if (revision !== slot.revision) return;
                 load(slot, csv, selected.name);
             } catch (error) {
-                if (revision === slot.revision) slot.status.textContent = error.message;
+                if (revision === slot.revision) {
+                    slot.file.value = "";
+                    slot.status.textContent = error.message;
+                }
             }
             render();
         };
@@ -99,15 +107,39 @@
         };
         byId("histories").append(card);
     }
-    byId("examples").onclick = () => {
+    function loadExampleHistories() {
         for (const slot of slots) {
+            slot.file.value = "";
             reset(slot);
             load(slot, history.example(fold(),slot.percent), slot.percent + "% example");
         }
         render();
+    }
+
+    byId("load-scenario").onclick = () => {
+        const scenario = scenarios.find(item => item.id === scenarioInput.value);
+        foldInput.value = scenario.fold;
+        budgetInput.value = scenario.budget;
+        loadExampleHistories();
+        scenarioStatus.textContent = "Loaded both histories for " + scenario.label + ".";
     };
-    foldInput.onchange = () => { slots.forEach(reset); render(); };
-    budgetInput.onchange = () => { revealed = false; render(); };
+    byId("examples").onclick = () => {
+        scenarioStatus.textContent = "";
+        loadExampleHistories();
+    };
+    foldInput.onchange = () => {
+        scenarioStatus.textContent = "";
+        for (const slot of slots) {
+            slot.file.value = "";
+            reset(slot);
+        }
+        render();
+    };
+    budgetInput.onchange = () => {
+        scenarioStatus.textContent = "";
+        revealed = false;
+        render();
+    };
     reveal.onclick = () => { revealed = true; render(); };
     render();
 })();
