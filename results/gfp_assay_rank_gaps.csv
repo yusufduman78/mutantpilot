@@ -1,0 +1,3 @@
+assay,matched_variants,pair_mean_rank_gap,esm1v_mean_rank_gap,pair_closer,esm1v_closer,ties
+avGFP,1084,28.480253,32.246143,589,494,1
+cgreGFP,1169,24.314281,33.055625,692,473,4
