@@ -454,3 +454,13 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.history { padding-bottom: 3rem; }
+.history .card { margin-bottom: 1rem; display: grid; align-content: start; gap: 1rem; }
+.history-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.history-controls select { width: auto; }
+.history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.history input { max-width: 100%; }
+.history pre { overflow: auto; margin: 0; background: var(--field); padding: .75rem; }
+.history ol { margin: 0; }
+.history button { justify-self: start; }

@@ -63,3 +63,26 @@ test("imports reject inconsistent versions, training IDs, shortlist scores, or r
         assert.throws(() => study.restore(data, { ...saved, ...change }), /did not match/);
     }
 });
+
+runInNewContext(readFileSync(join(__dirname, "..", "demo", "history.js"), "utf8"), { window });
+const history = window.AVGFP_HISTORY;
+test("uploaded example histories reproduce the archived shortlists across folds", () => {
+    for (const fold of data.folds) {
+        for (const percent of [10, 100]) {
+            const rows = history.parse(fold, history.example(fold, percent));
+            assert.equal(rows.length, fold.trainingCounts[percent]);
+            const actual = history.select(fold, rows, 25);
+            const reference = study.select(data, { foldId: fold.id, method: "pair", budget: 25, trainingPercent: percent });
+            assert.deepEqual(json(actual.rows.map(r => r.id)), json(reference.rows.map(r => r.id)));
+        }
+    }
+});
+test("CSV validation rejects held-out records, changed measurements and duplicate records", () => {
+    const fold = data.folds[0];
+    const [header, first] = history.example(fold, 10).split("\n");
+    const held = fold.rows[0];
+    for (const line of [held.id + "," + held.measured, first.split(",")[0] + ",999", first + "\n" + first]) {
+        assert.throws(() => history.parse(fold, header + "\n" + line));
+    }
+    assert.equal(history.parse(fold, header + "\r\n" + first).length, 1);
+});

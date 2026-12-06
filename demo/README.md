@@ -11,3 +11,7 @@ The shortlist breaks equal prediction scores in order of variant ID and uses fra
 Regenerate the fixed browser data from the checked-in avGFP table with `python3 scripts/export_avgfp_demo_data.py`.
 
 Run `node --test tests/test_avgfp_study.cjs` from the repository root to check study round trips, training subset isolation, and rejection of inconsistent saved files.
+
+Choose **New study** to compare two CSV histories on the same held-out avGFP fold and budget. **Load both examples** uses the recorded 10% and 100% training subsets. Each panel can download its example CSV for the selected fold. Keep any subset of its archived records, upload the file, and inspect the preview. The importer checks each ID and measurement against eligible training records. Changing folds clears both histories.
+
+Each list uses the mean fluorescence for the same amino acid change in its uploaded history, falling back to the original amino acid mean and then the whole history mean. Reveal shows outcomes for this fold and the expected number of bright hits under random selection. Equal model scores are ordered by variant ID. The historical CSVs can be reloaded with the same fold and budget to replay the comparison.

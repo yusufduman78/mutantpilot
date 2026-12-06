@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New historical study · MutantPilot</title>
+<link rel="stylesheet" href="styles.css"><link rel="icon" href="data:,">
+<script defer src="data.js"></script><script defer src="study.js"></script>
+<script defer src="history.js"></script><script defer src="history-ui.js"></script>
+</head><body>
+<header class="site-header"><div class="page-width header-inner"><a class="wordmark" href="index.html">MutantPilot</a><a href="index.html">Selection demo</a></div></header>
+<main class="page-width history"><section class="intro"><div><p class="intro-label">Historical study · avGFP</p>
+<h1>What changes with more history?</h1><p class="intro-description">Choose past measurements to guide a shortlist. The test group stays separate, so you can reveal what those choices would have found.</p></div></section>
+<section class="card" aria-labelledby="setup"><h2 id="setup">Start a study</h2>
+<div class="history-controls"><label>Test fold <select id="fold"></select></label>
+<label>Selection budget <select id="budget"><option>5</option><option selected>10</option><option>25</option></select></label>
+<button class="button button-secondary" id="examples">Load both examples</button></div>
+<p>Upload a CSV with columns <code>variant,measured</code> from the bundled avGFP archive. Start with either example file and keep the rows you want to use. Files stay in your browser.</p></section>
+<div class="history-grid" id="histories"></div>
+<section class="card"><h2>Compare selections</h2><p id="overlap">Load two histories to compare which records they select.</p>
+<button class="button button-primary" id="reveal" disabled>Reveal measurements</button>
+<p id="outcome" role="status"></p><p class="field-hint">Bright means the top 10% of measurements within this test fold. Records tied at the brightness cutoff share credit.</p></section>
+</main></body></html>
