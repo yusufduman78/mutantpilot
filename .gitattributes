@@ -1,3 +1,4 @@
+results/avgfp_context_ablation.csv text eol=lf
 results/gfp_assay_rank_gaps.csv text eol=lf
 results/gfp_rank_plot_inputs.csv text eol=lf
 results/gfp_rank_vs_recovery.csv text eol=lf

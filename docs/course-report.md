@@ -57,6 +57,21 @@ The table shows the original split (seed 42). To measure sensitivity to the choi
 
 Each point represents one five-fold split. Positive values favor the adjusted pair mean. The [fold-level results](../results/gfp_rank_vs_recovery.csv) contain 310 records, including the random expectation and fitted ESM-1v coefficient. The mean Spearman gain across repeats was 0.0092 for avGFP and 0.0006 for cgreGFP.
 
+## What local sequence context adds on avGFP
+
+We compared the random forest from the sequence-feature baseline with the same forest after removing its five local features. These describe mean hydropathy, volume, and flexibility, plus the fractions of glycine and charged residues, within five residues of the substitution. The remaining features describe the substitution and its chain position. All features come from the reference sequence and the substitution ID and are available before the held-out fluorescence is revealed. [Sequence-feature baseline](research/2026-12-06-gfp-sequence-feature-baseline.md) · [Ablation protocol](https://github.com/yusufduman78/mutantpilot/issues/11)
+
+Both forests use 400 trees, a minimum of two samples per leaf, and random state 42. They were refit on the same training positions in each fold, with no tuning. We compared mean bright hits at 25 selections per fold as the primary metric and weighted Spearman as the secondary metric. We used the original five folds and repeated the analysis with five additional seeds (100–104). [Fold-level ablation results](../results/avgfp_context_ablation.csv)
+
+| Method | Original split, mean hits | Original split, weighted Spearman | Five additional splits, mean hits |
+| --- | ---: | ---: | ---: |
+| Pair mean | 3.11 | 0.2228 | 3.86 |
+| Forest without local context | 3.60 | 0.3351 | 4.32 |
+| Forest with local context | 4.00 | 0.3174 | 4.20 |
+| Random expectation | 2.56 | — | 2.55 |
+
+Adding context recovered 0.40 more hits per fold on the original split. Across the five additional splits, the paired change ranged from −1.20 to +1.00 hits per fold and averaged −0.12. The forest with context ranked variants more accurately than the pair mean on all six splits. Its hit count exceeded the pair mean on four. This gives a concrete follow-up for a separately measured reporter assay with the two forest configurations and selection budget fixed in advance.
+
 ## Interpretation and limitations
 
 With a fixed budget, the value of the ESM-1v adjustment depended on the assay and the test split. For avGFP it improved mean rank agreement across repeats and reduced mean recovery at budget 25. This motivates evaluating recovery directly when the research question concerns a fixed shortlist. A follow-up could test the same endpoint on another GFP assay with the protocol specified before evaluation.
@@ -77,6 +92,13 @@ python3 scripts/plot_gfp_assay_rank_gaps.py
 python3 scripts/evaluate_gfp_rank_vs_recovery.py
 python3 scripts/plot_gfp_rank_vs_recovery.py
 python3 -m unittest discover -s tests -v
+```
+
+To rerun the sequence-context ablation, install the versions below in a Python environment. The recorded run used Python 3.13.9 on Windows.
+
+```sh
+python3 -m pip install numpy==2.5.3 pandas==3.0.5 scipy==1.18.1 scikit-learn==1.9.1
+python3 scripts/evaluate_avgfp_context.py
 ```
 
 Teammate reproduction and feedback are tracked in [issue #7](https://github.com/yusufduman78/mutantpilot/issues/7).
