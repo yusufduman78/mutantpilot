@@ -76,6 +76,21 @@ Adding context recovered 0.40 more hits per fold on the original split. Across t
 
 A teammate reran all 30 fold results on macOS arm64 with Python 3.13.13 and the same pinned packages. The original split again gave 3.60 hits without context and 4.00 with context. Across the five additional splits the mean paired change was 0.00 hits on macOS and −0.12 on Windows. Both ranges were −1.20 to +1.00. Three fold-level forest hit counts differed by one. The fixed cohorts, brightness cutoffs, pair mean, and random expectations matched. The rerun also found no consistent advantage from adding local context. [Independent reproduction](https://github.com/yusufduman78/mutantpilot/pull/15#pullrequestreview-6210554282)
 
+## Recovery with fewer training measurements
+
+We kept the original five test folds fixed and varied only the number of training measurements available to the pair mean. For each of 50 seeds (1000–1049), we sorted the training records by variant ID and shuffled them separately for each test fold with Python’s `random.Random(5 * seed + fold)`. We took nested prefixes of 10%, 25%, and 50%, rounding the number of records down. Each trial reports the mean over its five test folds. We evaluated full training once and verified its per-variant predictions against the original archive. [Learning-curve protocol](https://github.com/yusufduman78/mutantpilot/issues/10) · [755 fold results](../results/avgfp_training_size.csv)
+
+| Training data used | Trials | Mean bright hits at 25 | Trial SD | Trial range |
+| --- | ---: | ---: | ---: | ---: |
+| 10% | 50 | 2.416 | 0.672 | 0.994–3.985 |
+| 25% | 50 | 2.568 | 0.640 | 1.400–4.247 |
+| 50% | 50 | 2.757 | 0.637 | 1.517–4.000 |
+| 100% | 1 | 3.110 | — | — |
+
+![The mean bright-hit count rises as more training data is used. All three partial-data ranges span the random expectation of 2.560.](../results/avgfp_training_size.png)
+
+At 25% training coverage the mean was 2.568 hits, close to the matched random expectation of 2.560. Full training recovered 0.550 more hits per fold than random. At each partial training size, the observed range spanned the random expectation. The ranges quantify sensitivity to which measurements are available under these five fixed folds.
+
 ## Interpretation and limitations
 
 With a fixed budget, the value of the ESM-1v adjustment depended on the assay and the test split. For avGFP it improved mean rank agreement across repeats and reduced mean recovery at budget 25. This motivates evaluating recovery directly when the research question concerns a fixed shortlist. A follow-up could test the same endpoint on another GFP assay with the protocol specified before evaluation.
@@ -95,6 +110,8 @@ python3 scripts/reproduce_cgregfp_comparison.py --export-rank-gaps
 python3 scripts/plot_gfp_assay_rank_gaps.py
 python3 scripts/evaluate_gfp_rank_vs_recovery.py
 python3 scripts/plot_gfp_rank_vs_recovery.py
+python3 scripts/evaluate_avgfp_training_size.py
+python3 scripts/plot_avgfp_training_size.py
 python3 -m unittest discover -s tests -v
 ```
 

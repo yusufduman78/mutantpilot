@@ -1,0 +1,56 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { test } = require("node:test");
+const { runInNewContext } = require("node:vm");
+
+const window = {};
+const source = ["data.js", "study.js"].map((name) =>
+    readFileSync(join(__dirname, "..", "demo", name), "utf8")).join("\n");
+runInNewContext(source, { window });
+const { AVGFP_DEMO: data, AVGFP_STUDY: study } = window;
+const settings = { foldId: 3, method: "pair", trainingPercent: 25, budget: 10 };
+const json = (value) => JSON.parse(JSON.stringify(value));
+
+test("fractional training never includes held-out positions", () => {
+    const selection = study.select(data, settings);
+    const saved = json(study.save(data, selection, false));
+    const position = (variant) => variant.slice(1, -1);
+    const heldOut = new Set(selection.fold.rows.map((row) => position(row.id)));
+    assert.equal(saved.training.seed, 1000);
+    assert.equal(saved.training.variants.length, 217);
+    assert.equal(new Set(saved.training.variants).size, 217);
+    assert(saved.training.variants.every((variant) => !heldOut.has(position(variant))));
+});
+
+test("sealed and revealed studies round-trip with identical selections", () => {
+    const selection = study.select(data, settings);
+    for (const revealed of [false, true]) {
+        const saved = json(study.save(data, selection, revealed));
+        const restored = study.restore(data, saved);
+        assert.equal(restored.revealed, revealed);
+        assert.deepEqual(json(study.save(data, restored.selection, restored.revealed)), saved);
+        assert(saved.shortlist.every((row) => Object.keys(row).join() === "id,score"));
+        assert.equal(saved.result !== null, revealed);
+    }
+});
+
+test("published ESM-1v scores record no training subset", () => {
+    const selection = study.select(data, { ...settings, method: "esm", trainingPercent: null });
+    const saved = json(study.save(data, selection, true));
+    assert.equal(saved.training, null);
+    assert.equal(study.restore(data, saved).selection.method, "esm");
+});
+
+test("imports reject inconsistent versions, training IDs, shortlist scores, or results", () => {
+    const saved = json(study.save(data, study.select(data, settings), true));
+    assert.throws(() => study.restore(data, { ...saved, datasetVersion: "other" }), /version/);
+    assert.throws(() => study.restore(data, { ...saved, methodVersion: "other" }), /version/);
+    for (const change of [
+        { training: { ...saved.training, variants: saved.training.variants.slice(1) } },
+        { shortlist: saved.shortlist.map((row) => ({ ...row, score: row.score + 1 })) },
+        { result: { ...saved.result, brightHits: saved.result.brightHits + 1 } },
+    ]) {
+        assert.throws(() => study.restore(data, { ...saved, ...change }), /did not match/);
+    }
+});

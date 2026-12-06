@@ -1,0 +1,41 @@
+name: avGFP reproducibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  archived-study:
+    name: Archived study (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Reproduce tracked avGFP data
+        run: |
+          python scripts/evaluate_avgfp_training_size.py
+          python scripts/export_avgfp_demo_data.py
+          git diff --exit-code -- results/avgfp_training_size.csv demo/data.js
+      - name: Verify benchmark and study round trips
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/test_avgfp_study.cjs

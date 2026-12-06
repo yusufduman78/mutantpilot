@@ -9,6 +9,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <script src="study.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -32,7 +33,7 @@
       <div class="intro-copy">
         <p class="intro-label">Measured GFP · Selection demo</p>
         <h1 id="intro-title">Which GFP variants would you pick?</h1>
-        <p class="intro-description">Set a budget, build a shortlist, and reveal the measured fluorescence to see how many bright variants it found.</p>
+        <p class="intro-description">Build a shortlist from the archived avGFP assay, reveal its measured fluorescence, and save the study to replay later.</p>
       </div>
       <dl class="assay-overview" aria-label="Dataset overview">
         <div><dt>Measured variants</dt><dd>1,084</dd></div>
@@ -77,6 +78,19 @@
             </div>
           </fieldset>
 
+          <div class="form-field">
+            <label for="training">Training data</label>
+            <div class="select-wrap">
+              <select id="training" name="training" aria-describedby="training-hint">
+                <option value="100">100% of training measurements</option>
+                <option value="50">50%</option>
+                <option value="25">25%</option>
+                <option value="10">10%</option>
+              </select>
+            </div>
+            <p id="training-hint" class="field-hint"></p>
+          </div>
+
           <button class="button button-primary" id="build-button" type="submit">
             Build shortlist <span aria-hidden="true">→</span>
           </button>
@@ -86,9 +100,15 @@
       <section class="card shortlist" id="shortlist-panel" data-state="empty" aria-labelledby="shortlist-heading">
         <header class="shortlist-header">
           <h2 id="shortlist-heading" tabindex="-1">Shortlist</h2>
-          <button class="button button-secondary" id="reveal-button" type="button" disabled aria-controls="shortlist-body reveal-summary" aria-describedby="shortlist-caption">Reveal measurements</button>
+          <div class="study-actions">
+            <button class="button button-secondary" id="reveal-button" type="button" disabled aria-controls="shortlist-body reveal-summary" aria-describedby="shortlist-caption">Reveal measurements</button>
+            <button class="button button-quiet" id="save-study" type="button" disabled>Save study</button>
+            <button class="button button-quiet" id="open-study" type="button">Open study</button>
+            <input type="file" id="study-file" accept=".json,application/json" hidden>
+          </div>
         </header>
         <p id="shortlist-caption" class="section-caption">Build a shortlist to see the selected variants.</p>
+        <p id="study-status" class="study-status" role="status"></p>
 
         <div id="reveal-summary" class="reveal-summary" hidden>
           <p class="result-number" id="hit-value"></p>
@@ -128,7 +148,7 @@
 
     <footer class="methodology" id="methodology">
       <h2>Method</h2>
-      <p>The demo uses previously measured GFP variants. Each test fold holds out whole protein positions. The benchmark averages over ties at the selection cutoff and compares against random selection at the same budget.</p>
+      <p>The bundled records come from published avGFP measurements. Each test fold holds out whole protein positions. Smaller training subsets replay one recorded draw. The benchmark averages over ties at the selection cutoff and compares against random selection at the same budget.</p>
       <ul class="source-links" aria-label="Research sources">
         <li><a href="https://www.nature.com/articles/nature17995">GFP measurement study <span aria-hidden="true">↗</span></a></li>
         <li><a href="https://github.com/yusufduman78/mutantpilot">MutantPilot repository <span aria-hidden="true">↗</span></a></li>
