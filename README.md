@@ -10,7 +10,7 @@ The [course report](docs/course-report.md) compares prediction methods on 2,253 
 
 ## Selection replay demo
 
-Open [demo/index.html](demo/index.html) in a local browser to compare methods and training sizes on previously measured avGFP variants. Save a study as JSON and reopen it to recover its shortlist and, once revealed, its result. [Demo instructions](demo/README.md)
+Open [demo/index.html](demo/index.html) in a local browser to compare methods and training sizes on previously measured avGFP variants. Save a study as JSON and reopen it to recover its shortlist and, once revealed, its result. [Demo instructions](demo/README.md) · [Ready-to-use scenarios](demo/scenarios/README.md)
 
 ## Working on the project
 
