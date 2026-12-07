@@ -1,8 +1,8 @@
 # Prepared demo scenarios
 
-Open [New study](../history.html) in a local browser. Pick a prepared scenario and select **Load scenario** to set the fold, budget, and both histories together. Use **Reveal measurements** after comparing the lists.
+Open [New study](../history.html) in a local browser. Pick a prepared scenario and select **Load scenario** to set the fold, budget, and both histories together. Each shortlist marks shared records and records unique to that history. Use **Reveal measurements** after comparing the lists.
 
-To demonstrate file upload, first set the fold and budget shown below. Upload each CSV to its matching history panel. The files are ready to use as downloaded.
+To demonstrate file upload, first set the fold and budget shown below. Upload each CSV to its matching history panel. Download the files below or use the selected scenario’s download links on the study screen.
 
 | Scenario | Test fold | Selection budget | History A | History B |
 | --- | --- | --- | --- | --- |

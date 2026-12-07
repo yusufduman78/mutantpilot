@@ -465,3 +465,15 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
 .history pre { overflow: auto; margin: 0; background: var(--field); padding: .75rem; }
 .history ol { margin: 0; }
 .history button { justify-self: start; }
+
+.history-controls .button { text-decoration: none; }
+.comparison-label {
+  display: inline-block;
+  margin-inline-start: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.35rem;
+  background: var(--field);
+  color: var(--soft-ink);
+  font-size: 0.8rem;
+}
+.comparison-label--shared { background: var(--mint); color: var(--deep-green); }

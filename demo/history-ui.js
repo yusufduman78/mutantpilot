@@ -10,11 +10,24 @@
     const scenarios = window.AVGFP_SCENARIOS;
     const scenarioInput = byId("scenario");
     const scenarioStatus = byId("scenario-status");
+    const scenarioDownloads = [
+        [byId("scenario-download-a"), "history-a-10-percent.csv"],
+        [byId("scenario-download-b"), "history-b-100-percent.csv"],
+    ];
     const slots = [];
     let revealed = false;
     const fold = () => data.folds.find(item => item.id === Number(foldInput.value));
     for (const item of data.folds) foldInput.add(new Option(String(item.id), item.id));
     for (const item of scenarios) scenarioInput.add(new Option(item.label, item.id));
+
+    function updateScenarioDownloads() {
+        for (const [link, filename] of scenarioDownloads) {
+            link.href = "scenarios/" + scenarioInput.value + "/" + filename;
+        }
+    }
+
+    scenarioInput.addEventListener("change", updateScenarioDownloads);
+    updateScenarioDownloads();
 
     function reset(slot) {
         slot.revision++;
@@ -31,39 +44,56 @@
 
     function render() {
         const budget = Number(budgetInput.value);
-        const selections = [];
-        for (const slot of slots) {
-            slot.preview.hidden = !slot.history;
+        const selections = slots.map(slot => slot.history ? history.select(fold(), slot.history, budget) : null);
+        const [a, b] = selections;
+        const comparing = Boolean(a && b);
+        const idsFromA = new Set(a?.rows.map(row => row.id));
+        const sharedIds = new Set(b?.rows.filter(row => idsFromA.has(row.id)).map(row => row.id));
+
+        for (const [index, slot] of slots.entries()) {
+            const selection = selections[index];
+            slot.preview.hidden = !selection;
             slot.list.replaceChildren();
-            if (!slot.history) continue;
+            if (!selection) continue;
             slot.preview.textContent = ["First training records", ...slot.history.slice(0,3).map(row =>
                 row.id + "   " + row.measured)].join("\n");
-            const selection = history.select(fold(), slot.history, budget);
-            selections.push(selection);
             for (const row of selection.rows) {
                 const li = document.createElement("li");
                 li.textContent = row.id + (revealed ? " · measured " + row.measured.toFixed(3) : "");
+                if (comparing) {
+                    const shared = sharedIds.has(row.id);
+                    const badge = document.createElement("span");
+                    badge.className = shared ? "comparison-label comparison-label--shared" : "comparison-label";
+                    badge.textContent = shared ? "Shared" : slot.uniqueLabel;
+                    li.append(" ", badge);
+                }
                 slot.list.append(li);
             }
         }
-        const [a,b] = selections;
-        if (b) {
-            const ids = new Set(a.rows.map(row => row.id));
-            const shared = b.rows.filter(row => ids.has(row.id)).length;
-            byId("overlap").textContent = shared + " of " + budget + " choices appear in both lists. " +
-                (budget - shared) + " choices in each list are unique to that history.";
-        } else {
-            byId("overlap").textContent = "Load two histories to compare which records they select.";
+
+        byId("overlap").textContent = comparing ?
+            sharedIds.size + " of " + budget + " choices appear in both lists. " +
+                (budget - sharedIds.size) + " choices in each list are unique to that history." :
+            "Load two histories to compare which records they select.";
+        const firstSelection = a ?? b;
+        reveal.disabled = !firstSelection || revealed;
+        if (!revealed) {
+            byId("outcome").textContent = "Test measurements are hidden.";
+            return;
         }
-        reveal.disabled = !a || revealed;
-        byId("outcome").textContent = revealed ? slots.filter(slot => slot.history).map((slot,i) =>
-            slot.name + " recovered " + window.AVGFP_STUDY.result(selections[i]).brightHits.toFixed(2) +
-            " bright hits.").join(" ") + " Random selection would average " +
-            window.AVGFP_STUDY.result(a).randomExpectedHits.toFixed(2) + " for this fold and budget." :
-            "Test measurements are hidden.";
+        const study = window.AVGFP_STUDY;
+        const summaries = slots.flatMap((slot, index) => {
+            const selection = selections[index];
+            if (!selection) return [];
+            const hits = study.result(selection).brightHits.toFixed(2);
+            return [slot.name + " recovered " + hits + " bright hits."];
+        });
+        const random = study.result(firstSelection).randomExpectedHits.toFixed(2);
+        byId("outcome").textContent = summaries.join(" ") +
+            " Random selection would average " + random + " for this fold and budget.";
     }
 
-    for (const [name,percent] of [["History A",10],["History B",100]]) {
+    for (const [name, uniqueLabel, percent] of [["History A", "Only in A", 10], ["History B", "Only in B", 100]]) {
         const card = document.createElement("section");
         card.className = "card";
         card.innerHTML = '<h2></h2><label></label><input type="file" accept=".csv,text/csv"><button class="button button-quiet">Download example CSV</button><p role="status"></p><pre hidden></pre><h3>Selected records</h3><ol></ol>';
@@ -73,7 +103,7 @@
         const label = card.querySelector("label");
         label.htmlFor = file.id;
         label.textContent = "Upload CSV for " + name;
-        const slot = { name, percent, file, status: card.querySelector("p"), preview: card.querySelector("pre"),
+        const slot = { name, uniqueLabel, percent, file, status: card.querySelector("p"), preview: card.querySelector("pre"),
             list: card.querySelector("ol"), revision: 0 };
         slots.push(slot);
         reset(slot);
