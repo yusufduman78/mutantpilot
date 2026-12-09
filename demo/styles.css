@@ -487,7 +487,6 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
   margin-bottom: 2rem;
 }
 .model-controls { display: grid; gap: 1.25rem; }
-.model-controls select { width: 100%; }
 .model-scale { margin-top: 0.625rem; color: #d4e5d9; font-size: 0.8125rem; }
 .model-rows { grid-template-columns: 1fr; list-style: none; padding: 0; }
 .model-rows .benchmark-label { font-size: 0.9375rem; }

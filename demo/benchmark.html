@@ -41,17 +41,21 @@
         <h2 id="comparison-title">Set up a comparison</h2>
         <div class="form-field">
           <label for="assay">Fluorescence assay</label>
-          <select id="assay">
-            <option value="avGFP">avGFP · Sarkisyan</option>
-            <option value="cgreGFP">cgreGFP · Somermeyer</option>
-          </select>
+          <div class="select-wrap">
+            <select id="assay">
+              <option value="avGFP">avGFP · Sarkisyan</option>
+              <option value="cgreGFP">cgreGFP · Somermeyer</option>
+            </select>
+          </div>
         </div>
         <div class="form-field">
           <label for="metric">What to measure</label>
-          <select id="metric">
-            <option value="rank">Overall rank agreement</option>
-            <option value="hits">Bright hits in 25 choices</option>
-          </select>
+          <div class="select-wrap">
+            <select id="metric">
+              <option value="rank">Overall rank agreement</option>
+              <option value="hits">Bright hits in 25 choices</option>
+            </select>
+          </div>
         </div>
       </section>
 
