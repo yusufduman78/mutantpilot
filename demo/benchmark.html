@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ed">
+  <title>MutantPilot · Model benchmarks</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="benchmark.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to benchmarks</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="index.html" aria-label="MutantPilot home">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav aria-label="Demo pages">
+        <a href="index.html">Selection replay</a>
+        <a href="history.html">New study</a>
+        <a href="benchmark.html" aria-current="page">Model benchmarks</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="page-width model-benchmarks" tabindex="-1">
+    <section class="intro" aria-labelledby="benchmark-title">
+      <div class="intro-copy">
+        <h1 id="benchmark-title">How did the models perform?</h1>
+        <p class="intro-description">Compare the published fluorescence measurements with the team’s archived predictions on held-out positions.</p>
+      </div>
+      <dl class="assay-overview" aria-label="Benchmark overview">
+        <div><dt>Measured records</dt><dd>2,253</dd></div>
+        <div><dt>GFP assays</dt><dd>2</dd></div>
+      </dl>
+    </section>
+
+    <div class="model-layout">
+      <section class="card model-controls" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Set up a comparison</h2>
+        <div class="form-field">
+          <label for="assay">Fluorescence assay</label>
+          <select id="assay">
+            <option value="avGFP">avGFP · Sarkisyan</option>
+            <option value="cgreGFP">cgreGFP · Somermeyer</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="metric">What to measure</label>
+          <select id="metric">
+            <option value="rank">Overall rank agreement</option>
+            <option value="hits">Bright hits in 25 choices</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="benchmark model-results" aria-labelledby="results-title">
+        <h2 id="results-title">Overall rank agreement</h2>
+        <p class="benchmark-caption" id="metric-note">Spearman correlation weighted by the number of test records in each fold.</p>
+        <p class="benchmark-budget" id="cohort-label" role="status"></p>
+        <p class="model-scale" id="chart-scale"></p>
+        <ul class="benchmark-rows model-rows" id="model-results" aria-labelledby="results-title"></ul>
+        <noscript><p class="benchmark-caption">Enable JavaScript to switch between published benchmark results.</p></noscript>
+      </section>
+    </div>
+
+    <section class="methodology" aria-labelledby="method-title">
+      <h2 id="method-title">How to read it</h2>
+      <p id="method-note"></p>
+      <ul class="source-links">
+        <li><a href="../docs/course-report.md#overall-ranking-and-fixed-budget-recovery">Course report and two-assay results</a></li>
+        <li id="av-source"><a href="../docs/research/2026-12-06-gfp-sequence-feature-baseline.md">Emir’s avGFP model comparison</a></li>
+        <li id="forest-source" hidden><a href="../docs/course-report.md#what-local-sequence-context-adds-on-avgfp">Random forest hit counts</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

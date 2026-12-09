@@ -477,3 +477,23 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
   font-size: 0.8rem;
 }
 .comparison-label--shared { background: var(--mint); color: var(--deep-green); }
+
+.model-benchmarks .intro h1 { max-width: 20ch; }
+.model-layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.3fr);
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.model-controls { display: grid; gap: 1.25rem; }
+.model-controls select { width: 100%; }
+.model-scale { margin-top: 0.625rem; color: #d4e5d9; font-size: 0.8125rem; }
+.model-rows { grid-template-columns: 1fr; list-style: none; padding: 0; }
+.model-rows .benchmark-label { font-size: 0.9375rem; }
+.model-rows .benchmark-value { white-space: nowrap; }
+.model-rows .benchmark-track { height: 7px; }
+.site-header a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+@media (max-width: 680px) {
+  .model-layout { grid-template-columns: minmax(0, 1fr); }
+}
