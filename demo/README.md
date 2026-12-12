@@ -1,6 +1,8 @@
 # MutantPilot selection replay
 
-Open `demo/index.html` in a browser. The demo runs locally with the included data, JavaScript, and styles.
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the local workspace](http://127.0.0.1:8000/demo/workspace.html) and pick either prepared study. Use **Reference benchmark** to look at results averaged across five folds, then **History study** to return to the same study in that tab.
+
+The active state is saved per browser tab. Keep the tab open during the walkthrough. Named study history across sessions is tracked in [#30](https://github.com/yusufduman78/mutantpilot/issues/30). You can still open `demo/index.html` directly from disk, where browser storage behavior depends on the browser.
 
 The bundled archive contains 1,084 previously measured avGFP single substitutions. Choose a fold, method, and budget, then build the shortlist. For the pair mean, choose the fraction of training measurements available in that fold. The 10%, 25%, and 50% choices use the recorded seed-1000 trial from the learning curve. Published ESM-1v scores use the archived scores directly. [Learning-curve results](../docs/course-report.md#recovery-with-fewer-training-measurements)
 

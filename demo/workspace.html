@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · Study workspace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to studies</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="workspace.html" aria-current="page">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav aria-label="Workspace">
+        <a href="history.html">History study</a>
+        <a href="index.html">Selection replay</a>
+        <a href="index.html#benchmark-title">Reference benchmark</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="page-width study-workspace" tabindex="-1">
+    <section class="intro" aria-labelledby="workspace-title">
+      <div class="intro-copy">
+        <h1 id="workspace-title">GFP study workspace</h1>
+        <p class="intro-description">Replay a selection study on measured avGFP records and compare it with a five-fold reference benchmark.</p>
+      </div>
+    </section>
+    <section aria-labelledby="prepared-title">
+      <h2 id="prepared-title">Prepared studies</h2>
+      <div class="workspace-grid">
+        <article class="card">
+          <h3>Fold 1 · 10 selections</h3>
+          <p>Compare 84 and 840 available measurements.</p>
+          <a class="button button-secondary" href="history.html?scenario=fold-1-budget-10">Open fold 1 study</a>
+        </article>
+        <article class="card">
+          <h3>Fold 2 · 25 selections</h3>
+          <p>Compare 88 and 880 available measurements.</p>
+          <a class="button button-secondary" href="history.html?scenario=fold-2-budget-25">Open fold 2 study</a>
+        </article>
+      </div>
+    </section>
+    <section aria-labelledby="review-title">
+      <h2 id="review-title">Review the results</h2>
+      <div class="workspace-grid">
+        <article class="card">
+          <h3>Single-fold replay</h3>
+          <p>Choose a test fold and reveal published measurements for the selected records. Open a saved JSON study to repeat that run.</p>
+          <a class="button button-quiet" href="index.html">Open selection replay</a>
+        </article>
+        <article class="card">
+          <h3>Five-fold reference benchmark</h3>
+          <p>Compare average bright hits at the same budget across all five test folds.</p>
+          <a class="button button-quiet" href="index.html#benchmark-title">View the benchmark</a>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

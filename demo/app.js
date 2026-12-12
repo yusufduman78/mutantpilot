@@ -36,6 +36,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ));
     const chartMaximum = Math.ceil(Math.max(...data.summary.flatMap((row) =>
         [...Object.values(row.pair), row.esm, row.random])));
+    const session = window.MUTANTPILOT_SESSION;
+    const sessionStatus = document.querySelector("#workspace-session-status");
     let selection = null;
     let revealed = false;
 
@@ -55,6 +57,51 @@ document.addEventListener("DOMContentLoaded", () => {
             method,
             trainingPercent: method === "pair" ? Number(trainingInput.value) : null,
         };
+    }
+
+    function setSettings({ foldId, method, budget, trainingPercent }) {
+        foldInput.value = foldId;
+        trainingInput.value = trainingPercent ?? 100;
+        form.elements.budget.value = budget;
+        form.elements.method.value = method;
+        updateControls(settings());
+    }
+
+    function saveDraft() {
+        const saved = session.write("replay", {
+            datasetVersion: data.datasetVersion,
+            settings: settings(),
+            snapshot: selection ? studies.save(data, selection, revealed) : null,
+        });
+        sessionStatus.hidden = saved;
+        if (!saved) sessionStatus.textContent = "Browser storage is unavailable. Save a JSON study before leaving this page.";
+    }
+
+    function restoreDraft() {
+        const draft = session.read("replay");
+        if (draft?.datasetVersion !== data.datasetVersion) return false;
+        let restored;
+        try {
+            studies.select(data, draft.settings);
+            if (draft.snapshot !== null) restored = studies.restore(data, draft.snapshot);
+        } catch {
+            return false;
+        }
+        if (restored) {
+            openSelection(restored);
+        } else {
+            setSettings(draft.settings);
+            showEmptySelection();
+        }
+        return true;
+    }
+
+    function openSelection(restored) {
+        selection = restored.selection;
+        revealed = restored.revealed;
+        const { fold, method, budget, trainingPercent } = selection;
+        setSettings({ foldId: fold.id, method, budget, trainingPercent });
+        renderSelection();
     }
 
     function updateControls({ foldId, method, budget, trainingPercent }) {
@@ -121,6 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderSelection() {
+        saveDraft();
         const { budget, method, fold } = selection;
         const state = revealed ? "revealed" : "sealed";
         panel.dataset.state = state;
@@ -141,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    form.addEventListener("change", () => {
+    function showEmptySelection() {
         selection = null;
         revealed = false;
         revealButton.disabled = true;
@@ -157,7 +205,10 @@ document.addEventListener("DOMContentLoaded", () => {
         row.append(prompt);
         shortlist.replaceChildren(row);
         status.textContent = "Settings updated. Build a new shortlist.";
-    });
+        saveDraft();
+    }
+
+    form.addEventListener("change", showEmptySelection);
 
     form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -196,15 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const text = await file.text();
             if (file !== studyFile.files[0]) return;
-            const restored = studies.restore(data, JSON.parse(text));
-            selection = restored.selection;
-            revealed = restored.revealed;
-            foldInput.value = selection.fold.id;
-            trainingInput.value = selection.trainingPercent ?? 100;
-            form.elements.budget.value = selection.budget;
-            form.elements.method.value = selection.method;
-            updateControls(settings());
-            renderSelection();
+            openSelection(studies.restore(data, JSON.parse(text)));
             studyStatus.textContent = revealed ? "Opened the saved study and result." : "Opened the sealed study.";
         } catch (error) {
             if (file === studyFile.files[0]) {
@@ -215,5 +258,5 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    buildShortlist();
+    if (!restoreDraft()) buildShortlist();
 });

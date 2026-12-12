@@ -29,6 +29,30 @@ window.AVGFP_HISTORY = (() => {
         return Array.from(ids, id => archive.get(id));
     }
 
+    function restoreDraft(draft) {
+        const data = window.AVGFP_DEMO;
+        const fold = data.folds.find(entry => entry.id === draft?.foldId);
+        if (!fold || draft.datasetVersion !== data.datasetVersion ||
+            !data.summary.some(entry => entry.budget === draft.budget) ||
+            typeof draft.revealed !== "boolean" ||
+            !Array.isArray(draft.histories) || draft.histories.length !== 2) {
+            throw new Error("The history draft does not match the current archive.");
+        }
+        const allowed = new Set(fold.trainingIds);
+        const histories = draft.histories.map(subset => {
+            if (subset === null) return null;
+            if (!Array.isArray(subset) || !subset.length || new Set(subset).size !== subset.length ||
+                subset.some(id => !allowed.has(id))) {
+                throw new Error("The draft contains invalid historical records.");
+            }
+            return subset.map(id => archive.get(id));
+        });
+        if (draft.revealed && !histories.some(Boolean)) {
+            throw new Error("The draft does not have results to reveal.");
+        }
+        return { fold, histories };
+    }
+
     function select(fold, history, budget) {
         // Accumulate in archive order so rearranging the CSV cannot affect ties.
         const groups = new Map();
@@ -46,5 +70,5 @@ window.AVGFP_HISTORY = (() => {
         }).sort((a,b) => b.score - a.score || (a.id < b.id ? -1 : 1)).slice(0,budget);
         return { rows, fold, budget };
     }
-    return { example, parse, select };
+    return { example, parse, restoreDraft, select };
 })();
