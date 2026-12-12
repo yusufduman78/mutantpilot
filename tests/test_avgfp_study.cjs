@@ -207,7 +207,7 @@ test("history drafts restore eligible subsets and reject stale or invalid inputs
     assert.throws(() => history.restoreDraft({ ...draft, histories: [null, null], revealed: true }), /no|does not/);
 });
 
-test("study library recovers named drafts and protects existing records on failed import or write", () => {
+test("study library recovers named drafts and protects existing records on failed import or write", async () => {
     let raw = null;
     let failWrites = false;
     window.crypto = require("node:crypto").webcrypto;
@@ -221,10 +221,10 @@ test("study library recovers named drafts and protects existing records on faile
     runInNewContext(readFileSync(join(__dirname, "..", "demo", "study-library.js"), "utf8"), { window });
     const library = window.MUTANTPILOT_LIBRARY;
     const legacy = json(study.save(data, study.select(data, settings), false));
-    const replay = library.importRecord(legacy, "legacy.json");
+    const replay = await library.importRecord(legacy, "legacy.json");
     assert.equal(replay.title, "legacy");
     assert.equal(library.details(replay.kind, replay.snapshot).results.length, 0);
-    assert.throws(() => library.importRecord(legacy, "duplicate.json"), /identical replay/);
+    await assert.rejects(() => library.importRecord(legacy, "duplicate.json"), /identical replay/);
 
     const firstFold = data.folds[0];
     const draft = {
@@ -235,21 +235,30 @@ test("study library recovers named drafts and protects existing records on faile
         labels: ["A.csv", ""],
         revealed: false,
     };
-    const custom = library.save("Custom study", "history", { ...draft, hiddenOutcome: 12 });
+    const custom = await library.save("Custom study", "history", { ...draft, hiddenOutcome: 12 });
     const backup = json(custom);
     assert.deepEqual(backup.snapshot.histories, json(draft.histories));
     assert.equal("hiddenOutcome" in backup.snapshot, false);
-    assert.throws(() => library.importRecord(backup, "copy.json"), /same record|already in the library/);
-    assert.throws(() => library.importRecord({ ...backup, version: 2 }, "bad.json"), /unsupported/);
+    await assert.rejects(() => library.importRecord(backup, "copy.json"), /same record|already in the library/);
+    await assert.rejects(() => library.importRecord({ ...backup, version: 2 }, "bad.json"), /unsupported/);
     const prior = raw;
     failWrites = true;
-    assert.throws(() => library.save("Renamed", "history", draft, custom.id), /Existing records were kept/);
+    await assert.rejects(() => library.save("Renamed", "history", draft, custom), /Existing records were kept/);
     assert.equal(raw, prior);
     failWrites = false;
-    const revealed = library.save("Renamed", "history", { ...draft, revealed: true }, custom.id);
+    const revealed = await library.save("Renamed", "history", { ...draft, revealed: true }, custom);
     assert.equal(revealed.id, custom.id);
     assert.equal(library.details(revealed.kind, revealed.snapshot).results.length, 2);
     assert.equal(library.list().length, 2);
+
+    const latest = raw;
+    await assert.rejects(() => library.save("Stale draft", "history", draft, custom), /changed since/);
+    await assert.rejects(() => library.remove(custom), /changed since/);
+    await assert.rejects(() => library.save("Older session", "history", draft, { id: custom.id }), /changed since/);
+    assert.equal(raw, latest);
+    const copy = await library.save("Draft copy", "history", draft);
+    assert.notEqual(copy.id, custom.id);
+    assert.equal(library.list().find(item => item.id === custom.id).snapshot.revealed, true);
 });
 
 const { createReport } = require("../demo/report-export.js");
@@ -365,7 +374,7 @@ test("report titles and imported CSV labels are escaped as text and local paths 
     }
 });
 
-test("restored library reports use the saved state and download failures preserve storage and active study", () => {
+test("restored library reports use the saved state and download failures preserve storage and active study", async () => {
     let stored = null;
     const localWindow = { ...window, crypto: require("node:crypto").webcrypto,
         localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } } };
@@ -377,7 +386,7 @@ test("restored library reports use the saved state and download failures preserv
     const library = localWindow.MUTANTPILOT_LIBRARY;
     const selection = study.select(data, settings);
     for (const revealed of [false, true]) {
-        const saved = library.save("Library copy", "replay", study.save(data, selection, revealed));
+        const saved = await library.save("Library copy", "replay", study.save(data, selection, revealed));
         const record = library.validate(library.list().find(item => item.id === saved.id));
         const before = stored;
         const active = JSON.stringify(record);

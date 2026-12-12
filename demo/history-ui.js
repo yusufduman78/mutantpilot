@@ -17,7 +17,7 @@
         [byId("scenario-download-b"), "history-b-100-percent.csv"],
     ];
     const slots = [];
-    let namedId = null;
+    let namedStudy = null;
     let revealed = false;
     const fold = () => data.folds.find(item => item.id === Number(foldInput.value));
     for (const item of data.folds) foldInput.add(new Option(String(item.id), item.id));
@@ -64,7 +64,7 @@
     }
 
     function saveDraft() {
-        const saved = session.write("history", { ...snapshot(), namedId });
+        const saved = session.write("history", { ...snapshot(), namedStudy });
         sessionStatus.hidden = saved;
         if (!saved) sessionStatus.textContent = "Browser storage is unavailable. Keep this page open to retain the current study.";
     }
@@ -92,7 +92,7 @@
             }
         }
         revealed = draft.revealed;
-        namedId = typeof draft.namedId === "string" ? draft.namedId : null;
+        namedStudy = session.namedStudy(draft);
     }
 
     function render() {
@@ -201,7 +201,7 @@
     }
 
     function loadScenario(scenario) {
-        namedId = null;
+        namedStudy = null;
         scenarioInput.value = scenario.id;
         updateScenarioDownloads();
         foldInput.value = scenario.fold;
@@ -243,12 +243,12 @@
     }
 
     const activeStudy = () => slots.some(slot => slot.history) ? {
-        kind: "history", namedId, snapshot: snapshot(),
+        kind: "history", namedStudy, snapshot: snapshot(),
     } : null;
     byId("export-report").onclick = () => window.downloadStudyReport(
         () => ({ ...activeStudy(), title: byId("library-title").value }), byId("report-status"));
-    window.mountStudySave(byId("named-study"), activeStudy, id => {
-        namedId = id;
+    window.mountStudySave(byId("named-study"), activeStudy, record => {
+        namedStudy = { id: record.id, updatedAt: record.updatedAt };
         saveDraft();
     });
 })();

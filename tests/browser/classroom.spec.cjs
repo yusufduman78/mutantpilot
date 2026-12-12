@@ -488,6 +488,38 @@ launcherTest("the loopback launcher serves all seven views through the workspace
     expect(errors).toEqual([]);
 });
 
+launcherTest("stale tabs keep the newer named study and can save a copy", async ({ page, origin }) => {
+    const errors = [];
+    const context = page.context();
+    await allowOnlyLauncher(context, origin, errors);
+    await page.goto(origin + "/");
+    await page.getByRole("link", { name: "Open fold 2 study" }).click();
+    await page.getByLabel("Study title").fill("Shared study");
+    await page.getByRole("button", { name: "Save named study" }).click();
+    await expect(page.locator(".library-save [role=status]")).toContainText("Shared study");
+
+    const newer = await context.newPage();
+    await newer.goto(origin + "/demo/library.html");
+    await newer.getByRole("button", { name: "Reopen" }).click();
+    await newer.getByRole("button", { name: "Reveal measurements" }).click();
+    await newer.getByRole("button", { name: "Save named study" }).click();
+    await expect(newer.locator(".library-save [role=status]")).toContainText("Shared study");
+
+    await page.getByRole("button", { name: "Save named study" }).click();
+    await expect(page.locator(".library-save [role=status]")).toContainText("This study changed since it was opened.");
+    await expect(page.locator("#outcome")).toHaveText("Test measurements are hidden.");
+    await page.getByLabel("Study title").fill("Older draft");
+    await page.getByRole("button", { name: "Save as copy" }).click();
+    await expect(page.locator(".library-save [role=status]")).toContainText("Older draft");
+
+    await page.getByRole("link", { name: "Saved studies", exact: true }).click();
+    const card = name => page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await expect(card("Shared study")).toContainText("Revealed");
+    await expect(card("Older draft")).toContainText("Sealed");
+    await expect(page.getByRole("article")).toHaveCount(2);
+    expect(errors).toEqual([]);
+});
+
 launcherTest("named histories survive a Chromium restart and comparisons require two reveals", async ({ origin }, testInfo) => {
     const profile = testInfo.outputPath("profile");
     const errors = [];
@@ -568,6 +600,7 @@ launcherTest("named histories survive a Chromium restart and comparisons require
         ]);
         page.once("dialog", dialog => dialog.accept());
         await copy.getByRole("button", { name: "Remove" }).click();
+        await expect(page.locator("#library-status")).toHaveText("Study removed.");
         await page.reload();
         await expect(page.getByRole("article")).toHaveCount(1);
         await expect(original).toContainText("Revealed");

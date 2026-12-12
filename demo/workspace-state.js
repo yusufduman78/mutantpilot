@@ -19,5 +19,10 @@ window.MUTANTPILOT_SESSION = (() => {
         }
     }
 
-    return { read, write };
+    function namedStudy(draft) {
+        if (typeof draft.namedStudy?.id === "string") return draft.namedStudy;
+        return typeof draft.namedId === "string" ? { id: draft.namedId } : null;
+    }
+
+    return { namedStudy, read, write };
 })();
