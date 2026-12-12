@@ -477,3 +477,17 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
   font-size: 0.8rem;
 }
 .comparison-label--shared { background: var(--mint); color: var(--deep-green); }
+
+.study-workspace { padding-bottom: 3rem; }
+.study-workspace section + section { margin-top: 1.75rem; }
+.study-workspace h2 { font: 600 1.6rem/1.15 var(--serif); }
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin-top: 0.875rem;
+}
+.workspace-grid article { display: grid; align-content: start; gap: 0.75rem; }
+.workspace-grid h3 { margin: 0; font-size: 1.125rem; }
+.workspace-grid p { color: var(--soft-ink); }
+.workspace-grid .button { justify-self: start; text-decoration: none; }

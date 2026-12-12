@@ -111,3 +111,23 @@ test("prepared scenario files match their in-app examples and documented results
         assert.equal(study.result(first).randomExpectedHits.toFixed(2), expected[scenario.id].random);
     }
 });
+
+test("history drafts restore eligible subsets and reject stale or invalid inputs", () => {
+    const fold = data.folds[0];
+    const subset = fold.trainingIds.slice(0, 8);
+    const draft = {
+        foldId: fold.id,
+        budget: 10,
+        datasetVersion: data.datasetVersion,
+        histories: [subset, null],
+        revealed: false,
+    };
+    const restored = history.restoreDraft(draft);
+    assert.equal(restored.fold.id, fold.id);
+    assert.deepEqual(json(restored.histories[0].map(row => row.id)), json(subset));
+    assert.equal(restored.histories[1], null);
+    assert.throws(() => history.restoreDraft({ ...draft, datasetVersion: "stale" }), /current archive/);
+    assert.throws(() => history.restoreDraft({ ...draft, histories: [[fold.rows[0].id], null] }), /invalid historical/);
+    assert.throws(() => history.restoreDraft({ ...draft, histories: [[subset[0], subset[0]], null] }), /invalid historical/);
+    assert.throws(() => history.restoreDraft({ ...draft, histories: [null, null], revealed: true }), /no|does not/);
+});

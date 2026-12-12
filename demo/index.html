@@ -10,20 +10,22 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
   <script src="study.js" defer></script>
+  <script src="workspace-state.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to controls</a>
   <header class="site-header">
     <div class="page-width header-inner">
-      <a class="wordmark" href="#main-content" aria-label="MutantPilot, selection demo">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Page sections">
-        <a href="history.html">New study</a>
+      <nav aria-label="Workspace">
+        <a href="workspace.html">Workspace</a>
+        <a href="history.html">History study</a>
         <a href="#setup-title">Selection</a>
-        <a href="#benchmark-title">Benchmark</a>
+        <a href="#benchmark-title">Reference benchmark</a>
         <a href="#methodology">Method</a>
       </nav>
     </div>
@@ -41,6 +43,8 @@
         <div><dt>Held-out folds</dt><dd>5</dd></div>
       </dl>
     </section>
+
+    <p id="workspace-session-status" class="notice" role="status" hidden></p>
 
     <div class="workbench">
       <section class="card setup" aria-labelledby="setup-title">
