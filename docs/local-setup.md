@@ -53,6 +53,6 @@ python3 -m venv .venv
 
 On Windows, create the environment with `py -3.13 -m venv .venv`. On macOS and Linux, install the dependencies with `.venv/bin/python -m pip install -r requirements-research.txt`. On Windows use `.venv\Scripts\python.exe -m pip install -r requirements-research.txt`.
 
-The [standalone runner](../scripts/run_avgfp_study.py) uses the [bundled template](../scripts/templates/avgfp-study.html) to write a separate HTML study from the checked-in archive. With the virtual environment active, run `python scripts/run_avgfp_study.py`. Open `avgfp-study.html` in a browser. Choose a new filename with `--output` for subsequent runs. The browser workspace exports its own reports without these dependencies.
+The [standalone runner](../scripts/run_avgfp_study.py) uses the [bundled template](../scripts/templates/avgfp-study.html) to write a separate HTML study from the checked-in archive. With the virtual environment active, run `python scripts/run_avgfp_study.py`. Use **Open a generated Python study** on the workspace home page, or open `avgfp-study.html` directly in a browser. Choose a new filename with `--output` for subsequent runs. The browser workspace exports its own reports without these dependencies.
 
 The archive also supports `python scripts/evaluate_avgfp_budget.py` without the research packages. Some full experiment reproduction commands require prior downloads for offline use. See [research reproduction](course-report.md#reproduce-the-results) for the commands and plotting dependencies.

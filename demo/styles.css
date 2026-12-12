@@ -571,3 +571,7 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
 .library-save p:empty { display: none; }
 .library-save a { align-self: center; }
 .library-toolbar { align-items: center; margin-block: 0.75rem; }
+
+.report-preview-field { margin-top: 1rem; }
+.report-preview-field input { max-width: 100%; }
+.report-preview { display: block; width: 100%; margin-top: 1rem; border: 1px solid var(--rule); border-radius: 0.5rem; }

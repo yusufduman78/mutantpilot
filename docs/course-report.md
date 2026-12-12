@@ -158,7 +158,7 @@ All classroom software deliverables are merged on `main` (`0f14a68`), run comple
   6. [Model benchmarks](../demo/benchmark.html) ([#26](https://github.com/yusufduman78/mutantpilot/pull/26)) — toggles between weighted Spearman and mean bright hits at 25 selections across both assays.
   7. [Model disagreements](../demo/disagreement.html) ([#34](https://github.com/yusufduman78/mutantpilot/issues/34)) — reproduces the 589 / 494 / 1 (`N121S`) rank-error breakdown and includes the **Compare fold 2 shortlists** spotlight.
 - **Portable offline HTML report export ([#35](https://github.com/yusufduman78/mutantpilot/issues/35)):** Both workspace pages and study-library cards export standalone, print-ready HTML handouts. Sealed exports intentionally omit held-out measurements and single-fold bright-hit outcomes; revealing and exporting again produces the instructor copy with outcomes.
-- **Standalone Python study runner ([#28](https://github.com/yusufduman78/mutantpilot/pull/28)):** `scripts/run_avgfp_study.py` verifies the pinned avGFP archive, fits RidgeCV, gradient boosting, and random forest on held-out positions for any fold (`1–5`) and budget (`5`, `10`, `25`), and writes a self-contained HTML study using `scripts/templates/avgfp-study.html`.
+- **Standalone Python study runner ([#28](https://github.com/yusufduman78/mutantpilot/pull/28)):** `scripts/run_avgfp_study.py` verifies the pinned avGFP archive, fits RidgeCV, gradient boosting, and random forest on the training folds, evaluates the held-out test fold (`1–5`) at the selected budget (`5`, `10`, or `25`), and writes a self-contained HTML study using `scripts/templates/avgfp-study.html`.
 
 ### Why single-fold demo shortlists differ from the aggregate benchmark
 

@@ -6,7 +6,7 @@ Use this guide with the [course report](course-report.md), the [editable present
 
 ## Set up the workspace
 
-From a clean checkout root, validate the 43 bundled workspace files first, then start the standard-library localhost server (no third-party packages or network access required):
+From a clean checkout root, validate the bundled workspace files first, then start the standard-library localhost server (no third-party packages or network access required):
 
 | Platform | Verify bundled assets | Launch local workspace |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Before stepping in front of the class, run through the four-step presenter route
 
 Start at **Workspace** (`demo/workspace.html`). Use the top navigation bar to move across all seven bundled pages:
 
-1. **Check coverage off-screen in [Dataset explorer](../demo/explorer.html):** Verify the 1,084 avGFP rows (233 positions) and 1,169 cgreGFP fold summaries (234 positions). Because the explorer shows archived avGFP outcomes, check it before projecting—or only project it after the class predicts the scenario outcomes.
+1. **Check coverage off-screen in [Dataset explorer](../demo/explorer.html):** Verify the 1,084 avGFP rows (233 positions) and five cgreGFP fold summaries covering 1,169 measurements (234 positions). Because the explorer shows archived avGFP outcomes, check it before projecting—or only project it after the class predicts the scenario outcomes.
 2. **Run the two prepared scenarios in [History study](../demo/history.html):** Follow the button-by-button steps below for **Fold 1 · 10 selections** and **Fold 2 · 25 selections**.
 3. **Demonstrate [Selection replay](../demo/index.html), [Saved studies](../demo/library.html), and offline HTML export:** Build a single-fold shortlist, click **Save named study**, open **Saved studies** to show durable reopening/comparison and JSON backup, and click **Export HTML report** to demonstrate the standalone offline handout. Use **Reference benchmark** to jump to the five-fold budget chart inside Selection replay.
 4. **Connect single-fold demos to the two-assay research in [Model benchmarks](../demo/benchmark.html) and [Model disagreements](../demo/disagreement.html):** Toggle weighted Spearman versus mean bright hits at 25 across avGFP and cgreGFP in Model benchmarks, then open Model disagreements and click **Compare fold 2 shortlists** to show how Pair mean leads on rank correlation (`0.2389` vs `0.0547`) while published ESM-1v recovers more bright hits in Fold 2 (`5.00` vs `3.00`, `n = 204`).
@@ -43,7 +43,7 @@ Check both runs against [demo/scenarios/README.md](../demo/scenarios/README.md#e
 
 ## Verify a headline result
 
-Run these commands from the repository root (substitute `python3` or `py -3` as needed). Every command below uses checked-in data and runs completely offline:
+Run these commands from the repository root (substitute `python3` or `py -3` as needed). Prepare the Chromium suite using the [browser test setup](../tests/browser/README.md). The verification commands then use checked-in data and run offline.
 
 ```sh
 git rev-parse HEAD
@@ -56,16 +56,17 @@ npm --prefix tests/browser test
 
 Expected headline checks:
 
-- `launch_workspace.py --check` verifies **43 bundled files** and entry page `demo/workspace.html`.
+- `launch_workspace.py --check` verifies the bundled files and entry page `demo/workspace.html`.
 - `evaluate_avgfp_budget.py` reports **15.550** bright hits across the five folds for the pair mean (**3.110** per fold), **14.000** for published ESM-1v (**2.800** per fold), and **12.800** for uniform random expectation (**2.560** per fold) at budget 25.
 - `tests/test_avgfp_study.cjs` verifies exact expected values for both prepared classroom scenarios and CSV upload parity.
 - `tests/test_disagreement.cjs` verifies the five-fold closer counts (**589** pair mean, **494** ESM-1v, **1** tie `N121S`) and Fold 2 shortlist inversion (`3.00` vs `5.00` bright hits).
 - `tests/test_course_presentation.py` validates the editable `.pptx` structure, slide/note completeness, embedded figures, and sync with the presentation outline using only the Python standard library.
-- `npm --prefix tests/browser test` runs **14 offline Chromium Playwright tests** across all seven workspace pages with zero external network requests. [Course report](course-report.md#overall-ranking-and-fixed-budget-recovery) · [Pinned input (`0f14a68`)](https://github.com/yusufduman78/mutantpilot/blob/0f14a6825c4ceafdf7e1f55918c4611166369fc8/results/gfp_rank_plot_inputs.csv)
+- `npm --prefix tests/browser test` runs the offline Chromium Playwright suite across all seven workspace pages with zero external network requests. [Course report](course-report.md#overall-ranking-and-fixed-budget-recovery) · [Pinned input (`0f14a68`)](https://github.com/yusufduman78/mutantpilot/blob/0f14a6825c4ceafdf7e1f55918c4611166369fc8/results/gfp_rank_plot_inputs.csv)
 
 | Verification record | Details |
 | --- | --- |
-| Software & demo baseline (`main`) | [`0f14a68`](https://github.com/yusufduman78/mutantpilot/commit/0f14a6825c4ceafdf7e1f55918c4611166369fc8) — Windows x64, Python 3.13.9, Node 24.13.0. Reproduced `3.110` vs `2.560` headline, passed 29 Python tests (25 baseline + 4 stdlib presentation/link checks), 26 Node tests, 14 offline Chromium Playwright E2E tests (69 total), and 43-asset launcher check. GitHub Actions CI green on Ubuntu and Windows. |
+| Software & demo baseline (`main`) | [`0f14a68`](https://github.com/yusufduman78/mutantpilot/commit/0f14a6825c4ceafdf7e1f55918c4611166369fc8) — Windows x64, Python 3.13.9, Node 24.13.0. Reproduced `3.110` vs `2.560` headline, passed 25 Python tests, 26 Node tests and 14 offline Chromium Playwright E2E tests, and 43-asset launcher check. GitHub Actions CI green on Ubuntu and Windows. |
+| Course deliverables verification | PR [#50](https://github.com/yusufduman78/mutantpilot/pull/50) added four presentation and link checks. The merged revision [`8e6bf31`](https://github.com/yusufduman78/mutantpilot/commit/8e6bf3141036f07686116e962a02bbfb50487359) passed the 29-test Python suite. |
 | Earlier macOS manual walkthrough | [`9f6f1a9`](https://github.com/yusufduman78/mutantpilot/commit/9f6f1a9290257c2c5f101ae8addc9c18ebc97383) — macOS 27.2.1, Apple silicon, Python 3.9.6, Node 26.8.1. Headline reproduced; both scenarios matched the guide in Chrome via localhost. |
 | Live teammate dry run (presentation laptop) | **Pending** — not yet completed on the presentation laptop. Record the teammate reviewer, tested commit, platform, timing, and observed scenario outcomes in [Issue #37](https://github.com/yusufduman78/mutantpilot/issues/37) before final submission. |
 
