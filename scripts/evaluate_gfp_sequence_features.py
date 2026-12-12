@@ -27,6 +27,8 @@ reports them against the committed table instead of overwriting it.
 from __future__ import annotations
 
 import argparse
+import hashlib
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -37,8 +39,9 @@ from sklearn.linear_model import RidgeCV
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from evaluate_avgfp_budget import SOURCE as ANALYSIS_TABLE, SOURCE_SHA256
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ANALYSIS_TABLE = REPO_ROOT / "results" / "gfp_rank_plot_inputs.csv"
 PREDICTIONS_TABLE = REPO_ROOT / "results" / "gfp_sequence_feature_predictions.csv"
 
 AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
@@ -170,7 +173,10 @@ def models() -> dict[str, object]:
 def load_table() -> pd.DataFrame:
     """Read the checked-in analysis table and parse its variant IDs."""
 
-    table = pd.read_csv(ANALYSIS_TABLE)
+    data = ANALYSIS_TABLE.read_bytes()
+    if hashlib.sha256(data).hexdigest() != SOURCE_SHA256:
+        raise ValueError("Expected the pinned avGFP held-out comparison table.")
+    table = pd.read_csv(BytesIO(data))
     parsed = table["mutant"].str.extract(r"^([A-Z])(\d+)([A-Z])$")
     if parsed.isna().any().any():
         raise ValueError("every variant ID must name one substitution")
@@ -191,23 +197,29 @@ def spearman(measured: pd.Series, predicted) -> float:
     return float(spearmanr(measured, predicted).statistic)
 
 
+def evaluate_fold(table: pd.DataFrame, fold: int) -> pd.DataFrame:
+    """Fit Emir's three estimators and return predictions for one archived fold."""
+
+    test = table[table["fold"] == fold]
+    train = table[table["fold"] != fold]
+    if test.empty or train.empty:
+        raise ValueError(f"fold {fold} must have training and test records")
+    if set(test["position"]) & set(train["position"]):
+        raise ValueError(f"fold {fold} shares positions with its training set")
+    x_train, x_test = features(train), features(test)
+    predictions = test[
+        ["mutant", "fold", "position", "measured_score", "pair_mean", "esm1v_score"]
+    ].copy()
+    for name, estimator in models().items():
+        estimator.fit(x_train, train["measured_score"])
+        predictions[name] = estimator.predict(x_test)
+    return predictions
+
+
 def evaluate(table: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Score every variant once, from a model that never saw its position."""
 
-    held_out = []
-    for fold in sorted(table["fold"].unique()):
-        test = table[table["fold"] == fold]
-        train = table[table["fold"] != fold]
-        if set(test["position"]) & set(train["position"]):
-            raise ValueError(f"fold {fold} shares positions with its training set")
-        x_train, x_test = features(train), features(test)
-        part = test[
-            ["mutant", "fold", "position", "measured_score", "pair_mean", "esm1v_score"]
-        ].copy()
-        for name, estimator in models().items():
-            estimator.fit(x_train, train["measured_score"])
-            part[name] = estimator.predict(x_test)
-        held_out.append(part)
+    held_out = [evaluate_fold(table, fold) for fold in sorted(table["fold"].unique())]
     predictions = pd.concat(held_out, ignore_index=True)
 
     methods = [*models(), "pair_mean", "esm1v_score"]

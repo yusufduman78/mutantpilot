@@ -13,13 +13,16 @@
   <a class="skip-link" href="#main-content">Skip to benchmarks</a>
   <header class="site-header">
     <div class="page-width header-inner">
-      <a class="wordmark" href="index.html" aria-label="MutantPilot home">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Demo pages">
-        <a href="index.html">Selection replay</a>
+      <nav aria-label="Workspace">
+        <a href="workspace.html">Workspace</a>
         <a href="history.html">New study</a>
+        <a href="library.html">Study library</a>
+        <a href="index.html">Selection replay</a>
+        <a href="index.html#benchmark-title">Reference benchmark</a>
         <a href="benchmark.html" aria-current="page">Model benchmarks</a>
       </nav>
     </div>
@@ -28,7 +31,7 @@
     <section class="intro" aria-labelledby="benchmark-title">
       <div class="intro-copy">
         <h1 id="benchmark-title">How did the models perform?</h1>
-        <p class="intro-description">Compare the published fluorescence measurements with the team’s archived predictions on held-out positions.</p>
+        <p class="intro-description">Compare how well the archived predictions ranked measured records and recovered bright hits on held-out positions.</p>
       </div>
       <dl class="assay-overview" aria-label="Benchmark overview">
         <div><dt>Measured records</dt><dd>2,253</dd></div>
@@ -62,15 +65,16 @@
       <section class="benchmark model-results" aria-labelledby="results-title">
         <h2 id="results-title">Overall rank agreement</h2>
         <p class="benchmark-caption" id="metric-note">Spearman correlation weighted by the number of test records in each fold.</p>
-        <p class="benchmark-budget" id="cohort-label" role="status"></p>
+        <p class="benchmark-budget" id="cohort-label"></p>
+        <p class="visually-hidden" id="benchmark-status" role="status" aria-atomic="true"></p>
         <p class="model-scale" id="chart-scale"></p>
         <ul class="benchmark-rows model-rows" id="model-results" aria-labelledby="results-title"></ul>
-        <noscript><p class="benchmark-caption">Enable JavaScript to switch between published benchmark results.</p></noscript>
+        <noscript><p class="benchmark-caption">Enable JavaScript to view the chart, or read the linked course report below.</p></noscript>
       </section>
     </div>
 
     <section class="methodology" aria-labelledby="method-title">
-      <h2 id="method-title">How to read it</h2>
+      <h2 id="method-title">Chart guide</h2>
       <p id="method-note"></p>
       <ul class="source-links">
         <li><a href="../docs/course-report.md#overall-ranking-and-fixed-budget-recovery">Course report and two-assay results</a></li>

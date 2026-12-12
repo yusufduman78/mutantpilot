@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · Study library</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="study.js"></script>
+  <script defer src="history.js"></script>
+  <script defer src="workspace-state.js"></script>
+  <script defer src="study-library.js"></script>
+  <script defer src="library-ui.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to studies</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav aria-label="Workspace">
+        <a href="workspace.html">Workspace</a>
+        <a href="history.html">New study</a>
+        <a href="library.html" aria-current="page">Study library</a>
+        <a href="index.html">Selection replay</a>
+        <a href="index.html#benchmark-title">Reference benchmark</a>
+        <a href="benchmark.html">Model benchmarks</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="page-width study-workspace" tabindex="-1">
+    <div class="intro"><div>
+      <h1>Study library</h1>
+      <p class="intro-description">Reopen and compare named studies saved in this browser.</p>
+    </div></div>
+    <section class="card" aria-labelledby="saved-title">
+      <h2 id="saved-title">Saved studies</h2>
+      <div class="library-toolbar">
+        <button class="button button-secondary" type="button" id="import-record">Import study JSON</button>
+        <input type="file" id="record-file" accept=".json,application/json" hidden>
+        <button class="button button-quiet" type="button" id="compare-records" disabled>Compare two studies</button>
+      </div>
+      <p id="library-status" role="status"></p>
+      <div id="library-records" class="workspace-grid"></div>
+    </section>
+    <section class="card" id="comparison" aria-labelledby="comparison-heading" hidden>
+      <h2 id="comparison-heading" tabindex="-1">Study comparison</h2>
+      <p id="comparison-summary"></p>
+      <ol id="comparison-results"></ol>
+    </section>
+  </main>
+</body>
+</html>

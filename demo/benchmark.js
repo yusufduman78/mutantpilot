@@ -38,7 +38,7 @@ const benchmarkMetrics = {
         note: "Mean number of bright records in a 25-record shortlist per test fold.",
         scale: 5,
         precision: 3,
-        explanation: "A bright hit belongs to the top 10% by measured fluorescence in its fold, with shared credit at ties. The random baseline is an expected value. The displayed axis zooms to the reported hit counts.",
+        explanation: "A bright hit is in the top 10% of its fold by measured fluorescence, rounded up to a whole record. Ties at the brightness and selection cutoffs share credit. Each fold counts equally. The random baseline is an expected value.",
     },
 };
 
@@ -58,7 +58,7 @@ function modelRow(method, metricKey, metric) {
     value.className = "benchmark-value";
     const score = method[metricKey];
     value.textContent = score?.toFixed(metric.precision) ?? "Not reported";
-    row.append(label, value);
+    row.append(label, " ", value);
 
     if (score !== undefined) {
         const track = document.createElement("span");
@@ -84,6 +84,8 @@ function renderBenchmark() {
     document.querySelector("#metric-note").textContent = metric.note;
     document.querySelector("#cohort-label").textContent =
         assayInput.value + " · " + assay.records.toLocaleString("en") + " measured records · five held-out-position folds (seed 42)";
+    document.querySelector("#benchmark-status").textContent =
+        assayInput.value + " · " + metric.title + ". Results updated.";
     document.querySelector("#chart-scale").textContent = "Bars show 0 to " + metric.scale;
     document.querySelector("#method-note").textContent = metric.explanation;
     document.querySelector("#av-source").hidden = assayInput.value !== "avGFP";

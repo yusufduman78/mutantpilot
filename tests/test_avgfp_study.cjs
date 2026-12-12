@@ -111,3 +111,68 @@ test("prepared scenario files match their in-app examples and documented results
         assert.equal(study.result(first).randomExpectedHits.toFixed(2), expected[scenario.id].random);
     }
 });
+
+test("history drafts restore eligible subsets and reject stale or invalid inputs", () => {
+    const fold = data.folds[0];
+    const subset = fold.trainingIds.slice(0, 8);
+    const draft = {
+        foldId: fold.id,
+        budget: 10,
+        datasetVersion: data.datasetVersion,
+        histories: [subset, null],
+        revealed: false,
+    };
+    const restored = history.restoreDraft(draft);
+    assert.equal(restored.fold.id, fold.id);
+    assert.deepEqual(json(restored.histories[0].map(row => row.id)), json(subset));
+    assert.equal(restored.histories[1], null);
+    assert.throws(() => history.restoreDraft({ ...draft, datasetVersion: "stale" }), /current archive/);
+    assert.throws(() => history.restoreDraft({ ...draft, histories: [[fold.rows[0].id], null] }), /invalid historical/);
+    assert.throws(() => history.restoreDraft({ ...draft, histories: [[subset[0], subset[0]], null] }), /invalid historical/);
+    assert.throws(() => history.restoreDraft({ ...draft, histories: [null, null], revealed: true }), /no|does not/);
+});
+
+test("study library recovers named drafts and protects existing records on failed import or write", () => {
+    let raw = null;
+    let failWrites = false;
+    window.crypto = require("node:crypto").webcrypto;
+    window.localStorage = {
+        getItem: () => raw,
+        setItem: (_, value) => {
+            if (failWrites) throw new Error("quota");
+            raw = value;
+        },
+    };
+    runInNewContext(readFileSync(join(__dirname, "..", "demo", "study-library.js"), "utf8"), { window });
+    const library = window.MUTANTPILOT_LIBRARY;
+    const legacy = json(study.save(data, study.select(data, settings), false));
+    const replay = library.importRecord(legacy, "legacy.json");
+    assert.equal(replay.title, "legacy");
+    assert.equal(library.details(replay.kind, replay.snapshot).results.length, 0);
+    assert.throws(() => library.importRecord(legacy, "duplicate.json"), /identical replay/);
+
+    const firstFold = data.folds[0];
+    const draft = {
+        foldId: firstFold.id,
+        datasetVersion: data.datasetVersion,
+        budget: 10,
+        histories: [firstFold.trainingIds.slice(0, 4), null],
+        labels: ["A.csv", ""],
+        revealed: false,
+    };
+    const custom = library.save("Custom study", "history", { ...draft, hiddenOutcome: 12 });
+    const backup = json(custom);
+    assert.deepEqual(backup.snapshot.histories, json(draft.histories));
+    assert.equal("hiddenOutcome" in backup.snapshot, false);
+    assert.throws(() => library.importRecord(backup, "copy.json"), /same record|already in the library/);
+    assert.throws(() => library.importRecord({ ...backup, version: 2 }, "bad.json"), /unsupported/);
+    const prior = raw;
+    failWrites = true;
+    assert.throws(() => library.save("Renamed", "history", draft, custom.id), /Existing records were kept/);
+    assert.equal(raw, prior);
+    failWrites = false;
+    const revealed = library.save("Renamed", "history", { ...draft, revealed: true }, custom.id);
+    assert.equal(revealed.id, custom.id);
+    assert.equal(library.details(revealed.kind, revealed.snapshot).results.length, 2);
+    assert.equal(library.list().length, 2);
+});
