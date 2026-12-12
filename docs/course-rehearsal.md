@@ -2,68 +2,91 @@
 
 CENG461 Bioinformatics · Fall 2026 · Group 16
 
-Use this guide with the [course report](course-report.md) and the [presentation outline](course-presentation-outline.md). The demo replays historical avGFP measurements. Its scope is a single held-out fold per scenario.
+Use this guide with the [course report](course-report.md), the [editable presentation deck (.pptx)](MutantPilot-CENG461-Presentation.pptx), and the [presentation outline](course-presentation-outline.md). Evidence and verification commands are frozen against merged `main` revision [`0f14a68`](https://github.com/yusufduman78/mutantpilot/tree/0f14a6825c4ceafdf7e1f55918c4611166369fc8). The browser workspace replays historical GFP measurements offline; each single-fold scenario evaluates one held-out avGFP fold at a time.
 
-## Set up the demo
+## Set up the workspace
 
-From a clean checkout, open `demo/index.html` directly in a modern browser. Keep the whole `demo/` directory together. The replay and bundled CSVs work offline. Before presenting, open **New study** and load both scenarios once.
+From a clean checkout root, validate the 43 bundled workspace files first, then start the standard-library localhost server (no third-party packages or network access required):
 
-To serve the pages locally if the browser blocks local files, run this command from the repository root and open `http://127.0.0.1:8000/demo/`.
+| Platform | Verify bundled assets | Launch local workspace |
+| --- | --- | --- |
+| macOS or Linux | `python3 scripts/launch_workspace.py --check` | `python3 scripts/launch_workspace.py` |
+| Windows | `py -3 scripts/launch_workspace.py --check` | `py -3 scripts/launch_workspace.py` |
 
-```sh
-python3 -m http.server --bind 127.0.0.1 8000
-```
+Open `http://127.0.0.1:8000/` in Chrome, Firefox, Edge, or Safari; the launcher redirects to `http://127.0.0.1:8000/demo/workspace.html`. Keep the terminal open during the presentation and press `Ctrl+C` when finished. If port `8000` is busy, add `--port 0` (automatic free port) or `--port 8001`. Keep the entire `demo/` directory intact and stay in the same browser tab/origin so session drafts and saved studies persist consistently. You can also open `demo/workspace.html` directly from disk if needed, though local-file browser storage varies by browser. [Full setup and troubleshooting](local-setup.md)
 
-Use the **Benchmark** link on the selection-replay page to reach the **Budget benchmark** and its five-fold avGFP summary. Open the [two-assay report table](course-report.md#overall-ranking-and-fixed-budget-recovery) beforehand for the cross-assay comparison.
+Before stepping in front of the class, run through the four-step presenter route once and pre-export both offline HTML fallback reports (sealed and revealed) so you have zero-server handouts ready.
+
+## Four-step, seven-page presenter route
+
+Start at **Workspace** (`demo/workspace.html`). Use the top navigation bar to move across all seven bundled pages:
+
+1. **Check coverage off-screen in [Dataset explorer](../demo/explorer.html):** Verify the 1,084 avGFP rows (233 positions) and 1,169 cgreGFP fold summaries (234 positions). Because the explorer shows archived avGFP outcomes, check it before projecting—or only project it after the class predicts the scenario outcomes.
+2. **Run the two prepared scenarios in [History study](../demo/history.html):** Follow the button-by-button steps below for **Fold 1 · 10 selections** and **Fold 2 · 25 selections**.
+3. **Demonstrate [Selection replay](../demo/index.html), [Saved studies](../demo/library.html), and offline HTML export:** Build a single-fold shortlist, click **Save named study**, open **Saved studies** to show durable reopening/comparison and JSON backup, and click **Export HTML report** to demonstrate the standalone offline handout. Use **Reference benchmark** to jump to the five-fold budget chart inside Selection replay.
+4. **Connect single-fold demos to the two-assay research in [Model benchmarks](../demo/benchmark.html) and [Model disagreements](../demo/disagreement.html):** Toggle weighted Spearman versus mean bright hits at 25 across avGFP and cgreGFP in Model benchmarks, then open Model disagreements and click **Compare fold 2 shortlists** to show how Pair mean leads on rank correlation (`0.2389` vs `0.0547`) while published ESM-1v recovers more bright hits in Fold 2 (`5.00` vs `3.00`, `n = 204`).
 
 ## Run the two scenarios
 
-1. Open **New study**. Select **Fold 1 · 10 selections** and click **Load scenario**. Ask the audience to compare the overlap while **Test measurements are hidden**. Both histories use the same held-out positions. History A uses 84 measurements and History B uses 840.
-2. Click **Reveal measurements**. With zero selections shared, A recovers zero bright records and B recovers one. A random list would average 1.02 in this fold at budget 10.
-3. Select **Fold 2 · 25 selections** and click **Load scenario**. History A uses 88 measurements and History B uses 880. Three selections appear in both lists.
-4. Reveal the results again. A recovers two bright records and B recovers three. The matched random expectation is 2.57. This scenario illustrates a difference between the two histories under these specific settings.
-5. If time allows, repeat one scenario with its two CSVs. Set its fold and budget first, then upload the matching files to History A and History B. The overlap and reveal results should match the preset.
+1. From **Workspace**, click **Open fold 1 study** (or open **History study**, choose **Fold 1 · 10 selections**, and click **Load scenario**). Confirm **Test measurements are hidden**. Both histories evaluate the same held-out positions; History A uses 84 past measurements (10% training pool) and History B uses 840 (100% training pool). Ask the audience how many of the 10 selections overlap.
+2. Click **Reveal measurements**. With **0 of 10** selections shared, History A recovers **0** bright records and History B recovers **1**. A uniform random shortlist averages **1.02** bright hits in this fold at budget 10.
+3. Return to **Workspace** and click **Open fold 2 study** (or choose **Fold 2 · 25 selections** and click **Load scenario**). History A uses 88 measurements and History B uses 880. **3 of 25** selections appear in both shortlists.
+4. Click **Reveal measurements**. History A recovers **2** bright records and History B recovers **3**, compared with a matched random expectation of **2.57**. Note that this illustrates one held-out fold with ID-based tie-breaking rather than the five-fold tie-averaged benchmark average.
+5. If time allows, demonstrate CSV upload: set the fold and budget first, upload the matching `history-a-10-percent.csv` and `history-b-100-percent.csv` files from `demo/scenarios/`, and confirm the shortlist overlap and revealed outcomes match the preset exactly.
 
-Use the [scenario file list and expected results](../demo/scenarios/README.md) to check both runs.
+Check both runs against [demo/scenarios/README.md](../demo/scenarios/README.md#expected-results).
 
-For an offline fallback, choose **Export HTML report** before revealing each scenario to keep a sealed handout. Export again after reveal for the instructor’s copy with outcomes. Open either downloaded file directly in a browser or print it before the presentation. [Workspace report instructions](../demo/README.md#export-an-offline-html-report)
+### Offline fallback handouts
+
+- **Workspace portable HTML report (Issue [#35](https://github.com/yusufduman78/mutantpilot/issues/35)):** Click **Export HTML report** *before* revealing each scenario to save a sealed class handout (held-out measurements and single-fold outcomes are excluded from the HTML file itself). Reveal the study and export again for the instructor copy with outcomes. Either standalone `.html` file opens directly in any browser without Python or network access and prints cleanly to PDF or paper. [Export instructions](../demo/README.md#export-an-offline-html-report)
+- **Standalone Python study runner (PR [#28](https://github.com/yusufduman78/mutantpilot/pull/28)):** With the optional pinned environment (`requirements-research.txt`), `python scripts/run_avgfp_study.py --fold 1 --budget 25 --output avgfp-study.html` generates a standalone multi-model HTML study (RidgeCV, gradient boosting, random forest) directly from the checked-in avGFP archive.
 
 ## Verify a headline result
 
-Run these commands at the repository root. The commands use checked-in data.
+Run these commands from the repository root (substitute `python3` or `py -3` as needed). Every command below uses checked-in data and runs completely offline:
 
 ```sh
 git rev-parse HEAD
-python3 scripts/evaluate_avgfp_budget.py
-python3 -m unittest discover -s tests -v
-node --test tests/test_avgfp_study.cjs
+python scripts/launch_workspace.py --check
+python scripts/evaluate_avgfp_budget.py
+python -m unittest discover -s tests -v
+node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs
+npm --prefix tests/browser test
 ```
 
-At budget 25, the Python script reports 15.550 hits for the pair mean and a random expectation of 12.800 across five folds. Dividing by five gives the report's 3.110 and 2.560 mean hits per fold. The Node test named **prepared scenario files match their in-app examples and documented results** checks the exact values for both classroom scenarios. [Course report](course-report.md#overall-ranking-and-fixed-budget-recovery) · [Pinned input](https://github.com/yusufduman78/mutantpilot/blob/9f6f1a9290257c2c5f101ae8addc9c18ebc97383/results/gfp_rank_plot_inputs.csv)
+Expected headline checks:
 
-| Verification item | Record |
+- `launch_workspace.py --check` verifies **43 bundled files** and entry page `demo/workspace.html`.
+- `evaluate_avgfp_budget.py` reports **15.550** bright hits across the five folds for the pair mean (**3.110** per fold), **14.000** for published ESM-1v (**2.800** per fold), and **12.800** for uniform random expectation (**2.560** per fold) at budget 25.
+- `tests/test_avgfp_study.cjs` verifies exact expected values for both prepared classroom scenarios and CSV upload parity.
+- `tests/test_disagreement.cjs` verifies the five-fold closer counts (**589** pair mean, **494** ESM-1v, **1** tie `N121S`) and Fold 2 shortlist inversion (`3.00` vs `5.00` bright hits).
+- `tests/test_course_presentation.py` validates the editable `.pptx` structure, slide/note completeness, embedded figures, and sync with the presentation outline using only the Python standard library.
+- `npm --prefix tests/browser test` runs **14 offline Chromium Playwright tests** across all seven workspace pages with zero external network requests. [Course report](course-report.md#overall-ranking-and-fixed-budget-recovery) · [Pinned input (`0f14a68`)](https://github.com/yusufduman78/mutantpilot/blob/0f14a6825c4ceafdf7e1f55918c4611166369fc8/results/gfp_rank_plot_inputs.csv)
+
+| Verification record | Details |
 | --- | --- |
-| Source revision | [`9f6f1a9`](https://github.com/yusufduman78/mutantpilot/commit/9f6f1a9290257c2c5f101ae8addc9c18ebc97383) |
-| Platform | macOS 27.2.1, Apple silicon, Python 3.9.6, Node 26.8.1 |
-| Result | Headline reproduced, five Python tests and eight Node tests passed. Both scenarios matched the guide in Chrome via localhost. |
-| Teammate rehearsal | Record the reviewer, tested commit, platform and observed outcomes in [#37](https://github.com/yusufduman78/mutantpilot/issues/37) |
+| Software & demo baseline (`main`) | [`0f14a68`](https://github.com/yusufduman78/mutantpilot/commit/0f14a6825c4ceafdf7e1f55918c4611166369fc8) — Windows x64, Python 3.13.9, Node 24.13.0. Reproduced `3.110` vs `2.560` headline, passed 29 Python tests (25 baseline + 4 stdlib presentation/link checks), 26 Node tests, 14 offline Chromium Playwright E2E tests (69 total), and 43-asset launcher check. GitHub Actions CI green on Ubuntu and Windows. |
+| Earlier macOS manual walkthrough | [`9f6f1a9`](https://github.com/yusufduman78/mutantpilot/commit/9f6f1a9290257c2c5f101ae8addc9c18ebc97383) — macOS 27.2.1, Apple silicon, Python 3.9.6, Node 26.8.1. Headline reproduced; both scenarios matched the guide in Chrome via localhost. |
+| Live teammate dry run (presentation laptop) | **Pending** — not yet completed on the presentation laptop. Record the teammate reviewer, tested commit, platform, timing, and observed scenario outcomes in [Issue #37](https://github.com/yusufduman78/mutantpilot/issues/37) before final submission. |
 
 ## Questions to rehearse
 
 | Question | Answer |
 | --- | --- |
-| How did you keep related substitutions out of training? | All substitutions at a position stay in the same fold. During each test, model fitting uses only the other four folds. The accepted scope records possible overlap with published ESM-1v pretraining as unquantified. |
-| What is a bright hit? | A selected record in the top 10% of that fold's measured fluorescence. The number of bright slots rounds up. Where several records tie at the measured cutoff, they share the remaining bright credit. |
-| How do you break a tie in prediction? | The replay sorts equal prediction scores by ID. The benchmark gives tied predictions uniform weight at the cutoff. A displayed shortlist may therefore differ from the tie-averaged benchmark. |
-| What does the random figure mean? | For a fixed fold, the expectation is budget × bright slots ÷ test records. It is an expected value for uniform selection. |
-| Why does a better Spearman result sometimes recover fewer bright records? | Spearman reflects the full ranking. The fixed-budget metric only sees the selected part. Across 30 avGFP repeats, the adjustment improved rank agreement 29 times and improved recovery 11 times. |
-| What counts as an independent observation? | The established panels have 1,084 and 1,169 measured substitutions. Thirty repeated splits reuse those same measurements. Fifty training-history draws per partial coverage level also reuse the test folds. |
-| What practical conclusion is supported? | We can compare retrospective recovery at a fixed budget on these measured GFP panels. Prospective laboratory performance and time or cost savings would require separate evidence. |
+| How did you keep related substitutions out of training? | All substitutions at a protein position stay in the same fold. Each fold trains only on the other four folds (zero position leakage). Possible overlap with published ESM-1v pretraining corpora is explicitly noted as unquantified. |
+| What is a bright hit? | A selected variant in the top 10% of that test fold's measured fluorescence, with the bright-group size rounded up (`ceil(n / 10)`). Records tied at the measured brightness cutoff share the remaining bright credit fractionally. |
+| Why can a single-fold demo shortlist differ from the five-fold benchmark? | The single-fold replay resolves equal prediction scores deterministically by variant ID on one fold. The multi-fold benchmark averages across all five folds with uniform tie-averaging at the prediction cutoff. |
+| What does the random figure mean? | For a fixed fold, expected random bright hits equal `budget × bright_slots / fold_size`. It is the exact expectation of choosing a shortlist uniformly at random without replacement. |
+| Why does a better Spearman result sometimes recover fewer bright records? | Spearman reflects ordering across the entire held-out fold, whereas fixed-budget recovery sees only the top 25 selections. Across 30 avGFP repeats, the ESM-1v adjustment improved Spearman 29 times (`median +0.0084`) and bright-hit recovery 11 times (`median −0.100`). In Fold 2 (`n = 204`), Pair mean beats ESM-1v on Spearman (`0.2389` vs `0.0547`) while ESM-1v recovers `5` bright hits vs `3`. |
+| What counts as an independent observation? | The established panels contain 1,084 avGFP and 1,169 cgreGFP single substitutions. Both the 30 repeated position splits and the 50 partial-history draws reuse these same archival measurements and therefore quantify empirical split and training-subset sensitivity, not independent proteins. |
+| What practical conclusion is supported? | We can compare retrospective prioritization at a fixed shortlist budget on these two measured GFP panels. Prospective wet-lab hit rates, screening time saved, or cost reductions require separate prospective laboratory evidence. |
 
-Sources for the answers are the [accepted scope](decisions/gfp-reporter-assay.md), [evaluation protocol](course-report.md#overall-ranking-and-fixed-budget-recovery) and [training-history comparison](course-report.md#recovery-with-fewer-training-measurements).
+Sources for these answers are the [accepted scope](decisions/gfp-reporter-assay.md), [evaluation protocol](course-report.md#overall-ranking-and-fixed-budget-recovery), [archived sensitivity note](research/gfp-archived-sensitivity.md), and [training-history comparison](course-report.md#recovery-with-fewer-training-measurements).
 
 ## Before submission
 
-- Confirm presentation length, file format and any rubric with the course materials.
-- Freeze the report and demo against a tested commit after the relevant changes merge. Check the live states of [PR #26](https://github.com/yusufduman78/mutantpilot/pull/26), [PR #28](https://github.com/yusufduman78/mutantpilot/pull/28), [#33](https://github.com/yusufduman78/mutantpilot/issues/33), [#34](https://github.com/yusufduman78/mutantpilot/issues/34), [#35](https://github.com/yusufduman78/mutantpilot/issues/35) and [#36](https://github.com/yusufduman78/mutantpilot/issues/36). PRs #26 and #28 were open at the time of this rehearsal draft.
-- Ask a teammate to verify both scenarios on the presentation computer and record the outcome in #37.
+- [x] Merge and verify classroom software deliverables on `main` (`0f14a68`): [PR #26](https://github.com/yusufduman78/mutantpilot/pull/26) (Model benchmarks), [PR #28](https://github.com/yusufduman78/mutantpilot/pull/28) (Standalone study runner), [#32](https://github.com/yusufduman78/mutantpilot/issues/32) (Dataset explorer), [#33](https://github.com/yusufduman78/mutantpilot/issues/33) (Archived sensitivity), [#34](https://github.com/yusufduman78/mutantpilot/issues/34) (Model disagreements), [#35](https://github.com/yusufduman78/mutantpilot/issues/35) (Portable HTML export), and [#36](https://github.com/yusufduman78/mutantpilot/issues/36) (Localhost launcher).
+- [x] Freeze the [course report](course-report.md), [editable PowerPoint deck](MutantPilot-CENG461-Presentation.pptx), [presentation outline](course-presentation-outline.md), and [README](../README.md) links against `0f14a68`.
+- [ ] Confirm course presentation time limit, required file formats, and grading rubric against official CENG461 instructor materials.
+- [ ] Run a live teammate rehearsal (clean checkout, `launch_workspace.py`, both scenarios, and `.pptx` slide check) on the actual presentation laptop and record the reviewer, commit, platform, and outcomes in [Issue #37](https://github.com/yusufduman78/mutantpilot/issues/37).
+- [ ] Confirm the [team contributions](course-report.md#team-contributions) wording with all three authors and submit through the course portal.
