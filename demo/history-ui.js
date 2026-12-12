@@ -17,6 +17,7 @@
         [byId("scenario-download-b"), "history-b-100-percent.csv"],
     ];
     const slots = [];
+    let namedId = null;
     let revealed = false;
     const fold = () => data.folds.find(item => item.id === Number(foldInput.value));
     for (const item of data.folds) foldInput.add(new Option(String(item.id), item.id));
@@ -50,8 +51,8 @@
         slot.status.textContent = slot.label + " · " + slot.history.length + " past measurements";
     }
 
-    function saveDraft() {
-        const saved = session.write("history", {
+    function snapshot() {
+        return {
             datasetVersion: data.datasetVersion,
             foldId: fold().id,
             budget: Number(budgetInput.value),
@@ -59,7 +60,11 @@
             histories: slots.map(slot => slot.history?.map(row => row.id) ?? null),
             labels: slots.map(slot => slot.label),
             revealed,
-        });
+        };
+    }
+
+    function saveDraft() {
+        const saved = session.write("history", { ...snapshot(), namedId });
         sessionStatus.hidden = saved;
         if (!saved) sessionStatus.textContent = "Browser storage is unavailable. Keep this page open to retain the current study.";
     }
@@ -87,6 +92,7 @@
             }
         }
         revealed = draft.revealed;
+        namedId = typeof draft.namedId === "string" ? draft.namedId : null;
     }
 
     function render() {
@@ -195,6 +201,7 @@
     }
 
     function loadScenario(scenario) {
+        namedId = null;
         scenarioInput.value = scenario.id;
         updateScenarioDownloads();
         foldInput.value = scenario.fold;
@@ -234,4 +241,11 @@
         restoreDraft();
         render();
     }
+
+    window.mountStudySave(byId("named-study"), () => slots.some(slot => slot.history) ? {
+        kind: "history", namedId, snapshot: snapshot(),
+    } : null, id => {
+        namedId = id;
+        saveDraft();
+    });
 })();

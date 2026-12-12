@@ -491,3 +491,24 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
 .workspace-grid h3 { margin: 0; font-size: 1.125rem; }
 .workspace-grid p { color: var(--soft-ink); }
 .workspace-grid .button { justify-self: start; text-decoration: none; }
+
+.named-study { margin-block: 1rem; }
+.library-save, .library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+.library-save input {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+.library-save p { flex-basis: 100%; }
+.library-save p:empty { display: none; }
+.library-save a { align-self: center; }
+.library-toolbar { align-items: center; margin-block: 0.75rem; }
