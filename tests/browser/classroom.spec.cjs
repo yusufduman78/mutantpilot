@@ -18,7 +18,7 @@ function csvPath(scenario, side) {
 
 async function openNewStudy(page) {
     await page.goto(entry);
-    await page.getByRole("link", { name: "New study", exact: true }).click();
+    await page.getByRole("link", { name: "History study", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
 }
 
@@ -186,11 +186,67 @@ async function activateByKeyboard(page, target) {
 test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(entry);
-    await activateByKeyboard(page, page.getByRole("link", { name: "New study", exact: true }));
+    await activateByKeyboard(page, page.getByRole("link", { name: "History study", exact: true }));
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
     await activateByKeyboard(page, page.getByRole("button", { name: "Load scenario" }));
     await assertSealedComparison(page, scenarios[0]);
     await activateByKeyboard(page, page.getByRole("button", { name: "Reveal measurements" }));
     await assertRevealedComparison(page, scenarios[0]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("the workspace header is consistent and marks only the current page", async ({ page }) => {
+    const pages = ["workspace.html", "history.html", "library.html", "index.html", "benchmark.html"];
+    let expectedLinks;
+    for (const file of pages) {
+        await page.goto(pathToFileURL(path.join(demo, file)).href);
+        const header = page.getByRole("banner");
+        await expect(header.locator(".wordmark")).toHaveAttribute("href", "workspace.html");
+        const nav = header.getByRole("navigation", { name: "Workspace" });
+        await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href", file);
+        await expect(nav.getByRole("link", { name: "Model benchmarks" })).toHaveAttribute("href", "benchmark.html");
+        const links = await nav.getByRole("link").evaluateAll(items =>
+            items.map(item => [item.getAttribute("href"), item.textContent]));
+        expectedLinks ??= links;
+        expect(links).toEqual(expectedLinks);
+        expect(links.map(([href]) => href)).toEqual(expect.arrayContaining([...pages, "index.html#benchmark-title"]));
+    }
+});
+
+test("model benchmarks work offline with the keyboard on both assays", async ({ page }) => {
+    const network = [];
+    page.on("request", request => {
+        if (/^https?:/.test(request.url())) network.push(request.url());
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
+    const review = page.getByRole("region", { name: "Review the results" });
+    await activateByKeyboard(page, review.getByRole("link", { name: /model benchmarks/i }));
+    const rows = page.locator("#model-results li");
+    await expect(rows).toHaveText([
+        "Random forest 0.3174", "RidgeCV 0.2888", "Gradient boosting 0.2829",
+        "Pair mean + ESM-1v 0.2392", "Amino-acid pair mean 0.2228", "Published ESM-1v 0.0512",
+    ]);
+    const assay = page.getByLabel("Fluorescence assay");
+    const metric = page.getByLabel("What to measure");
+    await activateByKeyboard(page, page.getByRole("link", { name: "Skip to benchmarks" }));
+    await page.keyboard.press("Tab");
+    await expect(assay).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(metric).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(rows).toHaveText([
+        "Random forest 4.000", "Amino-acid pair mean 3.110", "Pair mean + ESM-1v 3.000",
+        "Published ESM-1v 2.800", "Random choice (expected) 2.560", "RidgeCV Not reported", "Gradient boosting Not reported",
+    ]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("ArrowDown");
+    await expect(rows).toHaveText([
+        "Amino-acid pair mean 3.800", "Pair mean + ESM-1v 3.800", "Published ESM-1v 3.200", "Random choice (expected) 2.566",
+    ]);
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowUp");
+    await expect(rows).toHaveText(["Pair mean + ESM-1v 0.4010", "Amino-acid pair mean 0.3969", "Published ESM-1v 0.0012"]);
+    expect(network).toEqual([]);
 });
