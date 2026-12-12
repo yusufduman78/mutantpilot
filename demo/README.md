@@ -1,8 +1,18 @@
-# MutantPilot selection replay
+# MutantPilot study workspace
 
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the local workspace](http://127.0.0.1:8000/demo/workspace.html) and pick either prepared study. Use **Reference benchmark** to look at results averaged across five folds, then **History study** to return to the same study in that tab.
+From the repository root, run `python scripts/launch_workspace.py`. Open [the local workspace](http://127.0.0.1:8000/) and pick either prepared study. Use **Reference benchmark** to see average bright hits for a chosen avGFP selection budget across five folds. **New study** returns to the history comparison in the same tab.
+
+## Model benchmarks
+
+Open [Model benchmarks](benchmark.html) from **Review the results** or the workspace navigation. The page also runs directly from disk without a server or internet connection. Switch between weighted Spearman rank agreement and mean bright hits at 25 selections on the original five folds (seed 42).
+
+Both assays include the pair mean, the ESM-1v adjustment and published ESM-1v scores. The avGFP chart also shows RidgeCV, gradient boosting and random forest. The archive reports hit counts for only the forest among those three, so the other two show **Not reported**. The random expectation appears only for hits. See the [course report](../docs/course-report.md#overall-ranking-and-fixed-budget-recovery) and [avGFP comparison](../docs/research/2026-12-06-gfp-sequence-feature-baseline.md).
+
+## Study library
 
 The active state is saved per browser tab. Keep the tab open during the walkthrough. Use **Save named study** for a durable record in the study library and **Save as copy** to create another record. To update a named study, reopen it from the library and save again. Revealing the current study does not update the recorded reveal state until you save it. Export a JSON backup before deleting browser site data or switching browsers or local server ports. The library stores data in browser local storage under the local workspace URL. Import existing v1 replay JSON or a library export from **Study library**. You can still open `demo/index.html` directly from disk, where browser storage behavior depends on the browser.
+
+## Selection replay
 
 The bundled archive contains 1,084 previously measured avGFP single substitutions. Choose a fold, method, and budget, then build the shortlist. For the pair mean, choose the fraction of training measurements available in that fold. The 10%, 25%, and 50% choices use the recorded seed-1000 trial from the learning curve. Published ESM-1v scores use the archived scores directly. [Learning-curve results](../docs/course-report.md#recovery-with-fewer-training-measurements)
 
@@ -13,6 +23,8 @@ The shortlist breaks equal prediction scores in order of variant ID and uses fra
 Regenerate the fixed browser data from the checked-in avGFP table with `python3 scripts/export_avgfp_demo_data.py`.
 
 Run `node --test tests/test_avgfp_study.cjs` from the repository root to check study round trips, training subset isolation, and rejection of inconsistent saved files.
+
+## Compare histories
 
 Choose **New study** to compare two CSV histories on the same held-out avGFP fold and budget. Use **Load scenario** to start with a prepared comparison. The [scenario folder](scenarios/README.md) contains upload-ready CSVs, settings and expected results. **Load both examples** uses the recorded 10% and 100% training subsets. Each panel can download its example CSV for the selected fold. Keep any subset of its archived records, upload the file, and inspect the preview. The importer checks each ID and measurement against eligible training records. Changing folds clears both histories.
 
