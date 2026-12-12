@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
         [...Object.values(row.pair), row.esm, row.random])));
     const session = window.MUTANTPILOT_SESSION;
     const sessionStatus = document.querySelector("#workspace-session-status");
+    let namedId = null;
     let selection = null;
     let revealed = false;
 
@@ -70,6 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function saveDraft() {
         const saved = session.write("replay", {
             datasetVersion: data.datasetVersion,
+            namedId,
             settings: settings(),
             snapshot: selection ? studies.save(data, selection, revealed) : null,
         });
@@ -87,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch {
             return false;
         }
+        namedId = typeof draft.namedId === "string" ? draft.namedId : null;
         if (restored) {
             openSelection(restored);
         } else {
@@ -247,7 +250,9 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const text = await file.text();
             if (file !== studyFile.files[0]) return;
-            openSelection(studies.restore(data, JSON.parse(text)));
+            const restored = studies.restore(data, JSON.parse(text));
+            namedId = null;
+            openSelection(restored);
             studyStatus.textContent = revealed ? "Opened the saved study and result." : "Opened the sealed study.";
         } catch (error) {
             if (file === studyFile.files[0]) {
@@ -259,4 +264,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!restoreDraft()) buildShortlist();
+    window.mountStudySave(document.querySelector("#named-study"), () => selection ? {
+        kind: "replay", namedId, snapshot: studies.save(data, selection, revealed),
+    } : null, id => {
+        namedId = id;
+        saveDraft();
+    });
 });

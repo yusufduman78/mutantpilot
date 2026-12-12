@@ -5,7 +5,10 @@
 <link rel="stylesheet" href="styles.css"><link rel="icon" href="data:,">
 <script defer src="data.js"></script><script defer src="study.js"></script>
 <script defer src="history.js"></script><script defer src="scenarios/catalog.js"></script>
-<script defer src="workspace-state.js"></script><script defer src="history-ui.js"></script>
+<script defer src="workspace-state.js"></script>
+<script defer src="study-library.js"></script>
+<script defer src="library-controls.js"></script>
+<script defer src="history-ui.js"></script>
 </head><body>
 <a class="skip-link" href="#main-content">Skip to study</a>
 <header class="site-header">
@@ -43,6 +46,7 @@
 <button class="button button-secondary" id="examples">Load both examples</button></div>
 <p>Upload a CSV with columns <code>variant,measured</code> from the bundled avGFP archive. For a prepared scenario, download its files above and use the fold and budget in its name. Files stay in your browser.</p></section>
 <div class="history-grid" id="histories"></div>
+<section class="card named-study" id="named-study" aria-label="Save a named study"></section>
 <section class="card"><h2>Compare selections</h2><p id="overlap">Load two histories to compare which records they select.</p>
 <button class="button button-primary" id="reveal" disabled>Reveal measurements</button>
 <p id="outcome" role="status"></p><p class="field-hint">Bright means the top 10% of measurements within this test fold. Records tied at the brightness cutoff share credit.</p></section>

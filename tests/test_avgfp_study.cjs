@@ -131,3 +131,48 @@ test("history drafts restore eligible subsets and reject stale or invalid inputs
     assert.throws(() => history.restoreDraft({ ...draft, histories: [[subset[0], subset[0]], null] }), /invalid historical/);
     assert.throws(() => history.restoreDraft({ ...draft, histories: [null, null], revealed: true }), /no|does not/);
 });
+
+test("study library recovers named drafts and protects existing records on failed import or write", () => {
+    let raw = null;
+    let failWrites = false;
+    window.crypto = require("node:crypto").webcrypto;
+    window.localStorage = {
+        getItem: () => raw,
+        setItem: (_, value) => {
+            if (failWrites) throw new Error("quota");
+            raw = value;
+        },
+    };
+    runInNewContext(readFileSync(join(__dirname, "..", "demo", "study-library.js"), "utf8"), { window });
+    const library = window.MUTANTPILOT_LIBRARY;
+    const legacy = json(study.save(data, study.select(data, settings), false));
+    const replay = library.importRecord(legacy, "legacy.json");
+    assert.equal(replay.title, "legacy");
+    assert.equal(library.details(replay.kind, replay.snapshot).results.length, 0);
+    assert.throws(() => library.importRecord(legacy, "duplicate.json"), /identical replay/);
+
+    const firstFold = data.folds[0];
+    const draft = {
+        foldId: firstFold.id,
+        datasetVersion: data.datasetVersion,
+        budget: 10,
+        histories: [firstFold.trainingIds.slice(0, 4), null],
+        labels: ["A.csv", ""],
+        revealed: false,
+    };
+    const custom = library.save("Custom study", "history", { ...draft, hiddenOutcome: 12 });
+    const backup = json(custom);
+    assert.deepEqual(backup.snapshot.histories, json(draft.histories));
+    assert.equal("hiddenOutcome" in backup.snapshot, false);
+    assert.throws(() => library.importRecord(backup, "copy.json"), /same record|already in the library/);
+    assert.throws(() => library.importRecord({ ...backup, version: 2 }, "bad.json"), /unsupported/);
+    const prior = raw;
+    failWrites = true;
+    assert.throws(() => library.save("Renamed", "history", draft, custom.id), /Existing records were kept/);
+    assert.equal(raw, prior);
+    failWrites = false;
+    const revealed = library.save("Renamed", "history", { ...draft, revealed: true }, custom.id);
+    assert.equal(revealed.id, custom.id);
+    assert.equal(library.details(revealed.kind, revealed.snapshot).results.length, 2);
+    assert.equal(library.list().length, 2);
+});
