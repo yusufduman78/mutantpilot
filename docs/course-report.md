@@ -1,8 +1,14 @@
-# MutantPilot course report draft
+# MutantPilot: Machine Learning-Based Protein Mutation Effect Prediction and Candidate Prioritization
 
 CENG461 Bioinformatics · Fall 2026 · Group 16
 
 Yusuf Duman, Ahmet Emir Coşkun, and İshak Bedir Yorgancı
+
+Working course report. [Presentation outline](course-presentation-outline.md) · [Rehearsal and verification guide](course-rehearsal.md)
+
+## Abstract
+
+We evaluated retrospective prioritization on 1,084 avGFP and 1,169 cgreGFP substitutions with published fluorescence measurements. We withheld whole positions and assessed agreement with the full measured ranking and recovery of bright records at 25 selections per test fold. The simple amino-acid pair mean recovered an average of 3.110 bright avGFP records per fold in the original split, compared with a random expectation of 2.560. Adding an ESM-1v adjustment improved full-ranking agreement in 29 of 30 avGFP re-splits and improved fixed-budget recovery in 11. The two measures answer different questions and can favor different methods. The comparison concerns these measured panels and the evaluation protocol described below. [Accepted assay scope](decisions/gfp-reporter-assay.md) · [Fold-level results](../results/gfp_rank_vs_recovery.csv)
 
 ## Research question
 
@@ -55,7 +61,7 @@ The table shows the original split (seed 42). To measure sensitivity to the choi
 
 ![Changes in Spearman correlation and mean bright hits across position splits. Positive rank changes often accompany negative hit changes in avGFP.](../results/gfp_rank_vs_recovery.png)
 
-Each point represents one five-fold split. Positive values favor the adjusted pair mean. The [fold-level results](../results/gfp_rank_vs_recovery.csv) contain 310 records, including the random expectation and fitted ESM-1v coefficient. The mean Spearman gain across repeats was 0.0092 for avGFP and 0.0006 for cgreGFP.
+Each point represents one five-fold split. Positive values favor the adjusted pair mean. The fold-level table contains 310 records, including the random expectation and fitted ESM-1v coefficient. The mean Spearman gain across repeats was 0.0092 for avGFP and 0.0006 for cgreGFP. [Fold-level results at the verified revision](https://github.com/yusufduman78/mutantpilot/blob/9f6f1a9290257c2c5f101ae8addc9c18ebc97383/results/gfp_rank_vs_recovery.csv)
 
 ## What local sequence context adds on avGFP
 
@@ -110,7 +116,19 @@ With a fixed budget, the value of the ESM-1v adjustment depended on the assay an
 
 The 30 repeats reuse the same measurements, so their ranges and counts describe split sensitivity. Independent replication would require measurements from another assay. The pair and adjusted methods each learn from measurements of the assay being evaluated. Results concern previously measured single substitutions in these two reporter assays. Possible overlap with ESM-1v pretraining and uncertainty in individual published measurements were unquantified.
 
+## Classroom replay
+
+The replay compares two training histories within one archived avGFP fold at a time. Each list uses an ID-based tie-break for equal predictions. The research tables average prediction ties at the cutoff and summarize multiple folds. The prepared scenario results and the research averages therefore describe different evaluation units. [Demo guide](../demo/README.md) · [Prepared scenarios](../demo/scenarios/README.md)
+
+The broader prototype informed the project discussion. The results here come from the accepted avGFP and cgreGFP scope and the merged evaluation artifacts. Model benchmark browsing and standalone study generation have separate review records. [Prototype PR #8](https://github.com/yusufduman78/mutantpilot/pull/8) · [Benchmark PR #26](https://github.com/yusufduman78/mutantpilot/pull/26) · [Study runner PR #28](https://github.com/yusufduman78/mutantpilot/pull/28)
+
+## Team contributions
+
+Yusuf Duman worked on the initial benchmark comparisons, report and archived-study replay. Ahmet Emir Coşkun implemented the sequence-feature baseline and documented its environment. İshak Bedir Yorgancı submitted the two-assay ranking and fixed-budget evaluations and the training-size comparison. These entries describe the contributions visible in the linked pull requests and are ready for team confirmation. [Sequence-feature PR #14](https://github.com/yusufduman78/mutantpilot/pull/14) · [Two-assay evaluation PR #15](https://github.com/yusufduman78/mutantpilot/pull/15) · [Training-size PR #21](https://github.com/yusufduman78/mutantpilot/pull/21) · [Replay PR #24](https://github.com/yusufduman78/mutantpilot/pull/24)
+
 ## Reproduce the results
+
+For an offline check of the main fixed-budget comparison and the two classroom scenarios, use the commands and expected results in the [rehearsal and verification guide](course-rehearsal.md#verify-a-headline-result).
 
 Run these commands from the repository root. Use `python` in place of `python3` if that is how Python is installed on your system. The avGFP scripts verify the pinned data and score hashes. The two-assay script uses the checked-in, hash-verified avGFP table and retrieves the pinned cgreGFP archive members. Matplotlib 3.9.4 was used to render the figures.
 
@@ -138,3 +156,10 @@ python3 scripts/evaluate_avgfp_context.py
 ```
 
 Teammate reproduction and feedback are tracked in [issue #7](https://github.com/yusufduman78/mutantpilot/issues/7).
+
+
+## References
+
+- Sarkisyan et al. *Local fitness landscape of the green fluorescent protein*. Nature, 2016. [Experiment and publication](https://doi.org/10.1038/nature17995)
+- Somermeyer et al. *Heterogeneity of the GFP fitness landscape and data-driven protein design*. eLife, 2022. [Experiment and publication](https://doi.org/10.7554/eLife.75842)
+- ProteinGym and ProteinNPT archives. The data release, score archive, checksums and license references are recorded with the analysis. [Assay provenance and references](decisions/gfp-reporter-assay.md)
