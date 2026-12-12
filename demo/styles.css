@@ -574,4 +574,4 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
 
 .report-preview-field { margin-top: 1rem; }
 .report-preview-field input { max-width: 100%; }
-.report-preview { display: block; width: 100%; min-height: 36rem; margin-top: 1rem; border: 1px solid var(--rule); border-radius: 0.5rem; }
+.report-preview { display: block; width: 100%; margin-top: 1rem; border: 1px solid var(--rule); border-radius: 0.5rem; }

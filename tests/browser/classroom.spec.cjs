@@ -597,7 +597,7 @@ test("an archived Python study can be generated and opened offline from the work
     await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
     const picker = page.getByLabel("Choose an avGFP study report");
     await picker.setInputFiles(output);
-    const frame = page.frameLocator("#generated-report-preview");
+    const frame = page.locator("#generated-report-host");
     await expect(frame.getByRole("heading", { name: "avGFP study, fold 1" })).toBeVisible();
     await expect(frame.getByText("840 records · 186 positions")).toBeVisible();
     await expect(frame.getByText("244 records · 47 positions")).toBeVisible();

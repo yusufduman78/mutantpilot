@@ -32,20 +32,18 @@
             throw new Error("Choose an HTML report produced by the standalone avGFP study command.");
         }
 
-        const clean = document.createElement("template");
-        copyReport(main, clean.content);
-        const header = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Generated avGFP report</title>
-<style>
-body { margin: 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #172d25; overflow-wrap: anywhere; }
+        const clean = document.createDocumentFragment();
+        const style = document.createElement("style");
+        style.textContent = `
+:host { display: block; padding: 1rem; color: #172d25; overflow-wrap: anywhere; }
 h1, h2 { font-family: Georgia, serif; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: start; padding: .35rem; border-bottom: 1px solid #dce2d8; }
 summary { cursor: pointer; padding-block: .75rem; font-weight: bold; }
-</style></head><body>`;
-        return header + clean.innerHTML + "</body></html>";
+`;
+        clean.append(style);
+        copyReport(main, clean);
+        return clean;
     }
 
     fileInput.addEventListener("change", async () => {
@@ -56,13 +54,9 @@ summary { cursor: pointer; padding-block: .75rem; font-weight: bold; }
             const html = await file.text();
             if (file !== fileInput.files[0]) return;
             const report = preview(html);
-            const frame = document.createElement("iframe");
-            frame.className = "report-preview";
-            frame.id = "generated-report-preview";
-            frame.title = "Generated avGFP study report";
-            frame.setAttribute("sandbox", "");
-            frame.srcdoc = report;
-            host.replaceChildren(frame);
+            const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
+            root.replaceChildren(report);
+            host.hidden = false;
             status.textContent = `Opened “${file.name}”.`;
         } catch (error) {
             if (file === fileInput.files[0]) status.textContent = error.message;
