@@ -17,14 +17,18 @@
   <a class="skip-link" href="#main">Skip to dataset explorer</a>
   <header class="site-header">
     <div class="page-width header-inner">
-      <a class="wordmark" href="index.html" aria-label="MutantPilot, selection demo">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Demo pages">
-        <a href="index.html">Selection demo</a>
-        <a href="history.html">New study</a>
+      <nav aria-label="Workspace">
+        <a href="workspace.html">Workspace</a>
+        <a href="history.html">History study</a>
+        <a href="library.html">Saved studies</a>
+        <a href="index.html">Selection replay</a>
         <a href="explorer.html" aria-current="page">Dataset explorer</a>
+        <a href="index.html#benchmark-title">Reference benchmark</a>
+        <a href="benchmark.html">Model benchmarks</a>
       </nav>
     </div>
   </header>
@@ -33,7 +37,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy">
         <h1 id="page-title">Explore GFP measurements</h1>
-        <p class="intro-description">Browse 2,253 published measurements across two assays. The avGFP table reveals recorded outcomes, so use it after a sealed replay if you want to keep the results a surprise.</p>
+        <p class="intro-description">Explore 2,253 archived measurements across two assays. Several measurements can share a position. The avGFP table shows historical outcomes even when your classroom study is sealed. Viewing it leaves the study unchanged.</p>
       </div>
     </section>
 
@@ -55,7 +59,10 @@
       </dl>
       <div id="avgfp-source">
         <p>ProteinGym v0.1, revision <code>4a4a77b</code>, supplies a continuous fluorescence score derived from published log-brightness measurements. The source audit kept 1,084 single-substitution records and excluded 50,630 records with multiple substitutions.</p>
-        <p class="source-links"><a href="../docs/research/2026-12-02-gfp-measured-baselines.md">avGFP audit, release and score matching</a></p>
+        <p class="source-links">
+          <a href="../docs/research/2026-12-02-gfp-measured-baselines.md">avGFP audit, release and score matching</a>
+          <a href="../results/gfp_rank_plot_inputs.csv">Measurements and folds (CSV)</a>
+        </p>
       </div>
       <div id="cgregfp-source" hidden>
         <p>The ProteinNPT archive supplies the curated cgreGFP fluorescence score for the 1,169 measured single substitutions in its pinned member. ProteinGym v1.1 supplies the matched ESM-1v scores. cgreGFP uses its own score scale.</p>

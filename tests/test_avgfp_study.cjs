@@ -60,13 +60,31 @@ test("explorer rejects missing, malformed and incomplete archived measurements",
     const original = record.measured;
     for (const invalid of [Infinity, null, "2.0", 1e200]) {
         record.measured = invalid;
-        assert.throws(() => explorer.readAvGfp(archive), /invalid or duplicate measurement/);
+        assert.throws(() => explorer.readAvGfp(archive), /invalid measurement/);
     }
     record.measured = original;
     archive.folds[0].rows.push(record);
-    assert.throws(() => explorer.readAvGfp(archive), /duplicate measurement/);
+    assert.throws(() => explorer.readAvGfp(archive), /duplicate variant ID/);
     archive.folds[0].rows.splice(-2);
     assert.throws(() => explorer.readAvGfp(archive), /incomplete/);
+});
+
+test("explorer rejects malformed IDs, missing scores and positions split between folds", () => {
+    const archive = json(data);
+    const [first, second] = archive.folds;
+    const record = first.rows[0];
+    first.rows[0] = { ...record, id: "bad" };
+    assert.throws(() => explorer.readAvGfp(archive), /invalid variant ID/);
+    first.rows[0] = { ...record, esm: null };
+    assert.throws(() => explorer.readAvGfp(archive), /invalid ESM-1v score/);
+    first.rows[0] = record;
+
+    // Move a unique ID while keeping another measurement at its position in fold 1.
+    const index = first.rows.findIndex((row, i) =>
+        first.rows.some((other, j) => i !== j && row.id.slice(1, -1) === other.id.slice(1, -1)));
+    assert.notEqual(index, -1);
+    second.rows.push(...first.rows.splice(index, 1));
+    assert.throws(() => explorer.readAvGfp(archive), /more than one test fold/);
 });
 
 test("fractional training never includes held-out positions", () => {

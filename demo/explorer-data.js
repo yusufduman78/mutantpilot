@@ -30,15 +30,23 @@ window.GFP_EXPLORER = (() => {
             folds.add(id);
             for (const row of fold.rows) {
                 const match = typeof row?.id === "string" && /^[A-Z]([1-9]\d*)[A-Z]$/.exec(row.id);
-                const bin = Math.floor(row?.measured * BINS_PER_UNIT);
-                if (!match || !Number.isFinite(row.measured) || !Number.isFinite(row.esm)
-                    || bin < FIRST_BIN || bin > LAST_BIN || variants.has(row.id)) {
-                    throw new Error("The archive has an invalid or duplicate measurement.");
+                if (!match || !Number.isSafeInteger(Number(match[1]))) {
+                    throw new Error("The avGFP archive has an invalid variant ID in fold " + id + ".");
+                }
+                if (variants.has(row.id)) {
+                    throw new Error("The avGFP archive has a duplicate variant ID: " + row.id + ".");
+                }
+                if (!Number.isFinite(row.measured) || row.measured < FIRST_BIN / BINS_PER_UNIT
+                    || row.measured >= (LAST_BIN + 1) / BINS_PER_UNIT) {
+                    throw new Error("The avGFP archive has an invalid measurement for " + row.id + ".");
+                }
+                if (!Number.isFinite(row.esm)) {
+                    throw new Error("The avGFP archive has an invalid ESM-1v score for " + row.id + ".");
                 }
                 const position = Number(match[1]);
-                if (!Number.isSafeInteger(position)
-                    || (positionFolds.has(position) && positionFolds.get(position) !== id)) {
-                    throw new Error("The archive has a position in more than one test fold or an invalid position.");
+                if (positionFolds.has(position) && positionFolds.get(position) !== id) {
+                    throw new Error("The avGFP archive assigns position " + position
+                        + " to more than one test fold (" + positionFolds.get(position) + " and " + id + ").");
                 }
                 variants.add(row.id);
                 positionFolds.set(position, id);
