@@ -25,7 +25,7 @@ From the repository root, launch the offline seven-page workspace using only the
 - **macOS or Linux:** `python3 scripts/launch_workspace.py`
 - **Windows:** `py -3 scripts/launch_workspace.py`
 
-Open [the local workspace](http://127.0.0.1:8000/demo/workspace.html) (add `--check` to verify all 43 bundled files before presenting). Keep the walkthrough in the same browser tab to retain active session state. [Local setup, checks, and troubleshooting](docs/local-setup.md) · [Workspace guide](demo/README.md) · [Prepared scenarios](demo/scenarios/README.md)
+Open [the local workspace](http://127.0.0.1:8000/demo/workspace.html) (add `--check` to verify the bundled files before presenting). Keep the walkthrough in the same browser tab to retain active session state. [Local setup, checks, and troubleshooting](docs/local-setup.md) · [Workspace guide](demo/README.md) · [Prepared scenarios](demo/scenarios/README.md)
 
 The seven bundled offline pages also open directly in a local browser: [Workspace](demo/workspace.html) · [Dataset explorer](demo/explorer.html) · [History study](demo/history.html) · [Selection replay](demo/index.html) · [Saved studies](demo/library.html) · [Model benchmarks](demo/benchmark.html) · [Model disagreements](demo/disagreement.html). Save studies as JSON to resume later or click **Export HTML report** for a standalone offline handout.
 
@@ -37,7 +37,7 @@ Install the [pinned research dependencies](requirements-research.txt) in a Pytho
 python scripts/run_avgfp_study.py --fold 1 --budget 25 --output avgfp-study.html
 ```
 
-The script verifies the measured avGFP archive, fits RidgeCV, gradient boosting, and random forest on held-out positions, evaluates the test fold (`1–5`) at budget `5`, `10`, or `25`, and writes a standalone HTML report. Choose a new output filename for each run.
+The script verifies the measured avGFP archive, fits RidgeCV, gradient boosting, and random forest on the other positions, evaluates the held-out test fold (`1–5`) at budget `5`, `10`, or `25`, and writes a standalone HTML report. Choose a new output filename for each run. Use **Open a generated Python study** on the workspace home page to read the report.
 
 ## Working on the project
 

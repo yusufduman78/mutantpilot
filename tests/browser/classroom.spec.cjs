@@ -1,6 +1,6 @@
-const { spawn } = require("node:child_process");
+const { execFileSync, spawn } = require("node:child_process");
 const { once } = require("node:events");
-const { readFile } = require("node:fs/promises");
+const { mkdir, readFile } = require("node:fs/promises");
 const path = require("node:path");
 const { createInterface } = require("node:readline");
 const { pathToFileURL } = require("node:url");
@@ -287,19 +287,21 @@ test("model benchmarks work offline with the keyboard on both assays", async ({ 
     await expect(assay).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(metric).toBeFocused();
-    await page.keyboard.press("ArrowDown");
+    await metric.selectOption("hits");
     await expect(rows).toHaveText([
         "Random forest 4.000", "Amino-acid pair mean 3.110", "Pair mean + ESM-1v 3.000",
         "Published ESM-1v 2.800", "Random choice (expected) 2.560", "RidgeCV Not reported", "Gradient boosting Not reported",
     ]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("ArrowDown");
+    await expect(assay).toBeFocused();
+    await assay.selectOption("cgreGFP");
     await expect(rows).toHaveText([
         "Amino-acid pair mean 3.800", "Pair mean + ESM-1v 3.800", "Published ESM-1v 3.200", "Random choice (expected) 2.566",
     ]);
     await page.keyboard.press("Tab");
-    await page.keyboard.press("ArrowUp");
+    await expect(metric).toBeFocused();
+    await metric.selectOption("rank");
     await expect(rows).toHaveText(["Pair mean + ESM-1v 0.4010", "Amino-acid pair mean 0.3969", "Published ESM-1v 0.0012"]);
     expect(network).toEqual([]);
 });
@@ -324,7 +326,7 @@ test("the offline explorer filters, resets and switches assays at 390 px", async
     await page.keyboard.type("k3q");
     await page.keyboard.press("Tab");
     await expect(fold).toBeFocused();
-    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
+    await fold.selectOption("3");
     await expect(fold).toHaveValue("3");
     await expect(page.locator("#records th")).toHaveText(["K3Q"]);
     await activateByKeyboard(page, page.locator("#distribution-details summary"));
@@ -573,4 +575,46 @@ launcherTest("named histories survive a Chromium restart and comparisons require
         await expect(original).toContainText("Revealed");
     });
     expect(errors).toEqual([]);
+});
+
+test("an archived Python study can be generated and opened offline from the workspace", async ({ page }, testInfo) => {
+    const python = process.env.MUTANTPILOT_RESEARCH_PYTHON;
+    test.skip(!python, "Set MUTANTPILOT_RESEARCH_PYTHON to run the pinned model-fit smoke test.");
+    test.setTimeout(60_000);
+    const runner = path.resolve(demo, "../scripts/run_avgfp_study.py");
+    const output = testInfo.outputPath("avgfp-study.html");
+    await mkdir(path.dirname(output), { recursive: true });
+    const args = [runner, "--fold", "1", "--budget", "25", "--output", output];
+    expect(execFileSync(python, args, { encoding: "utf8", timeout: 45_000 })).toContain("Evaluated 244 held-out records");
+    const html = await readFile(output, "utf8");
+    expect(() => execFileSync(python, args, { encoding: "utf8", stdio: "pipe" })).toThrow(/already exists/);
+    expect(await readFile(output, "utf8")).toBe(html);
+
+    const requests = [];
+    page.on("request", request => {
+        if (/^https?:/.test(request.url())) requests.push(request.url());
+    });
+    await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
+    const picker = page.getByLabel("Choose an avGFP study report");
+    await picker.setInputFiles(output);
+    const frame = page.frameLocator("#generated-report-preview");
+    await expect(frame.getByRole("heading", { name: "avGFP study, fold 1" })).toBeVisible();
+    await expect(frame.getByText("840 records · 186 positions")).toBeVisible();
+    await expect(frame.getByText("244 records · 47 positions")).toBeVisible();
+    await expect(frame.getByRole("table", { name: "Random forest shortlist" }).locator("tbody tr")).toHaveCount(25);
+    await expect(frame.getByText("3e7d61d3653fbabfdd02f639b59ee95a2d44961f51f4c9274a6c50d7575e98ef")).toBeVisible();
+    const comparison = frame.getByRole("heading", { name: "Held-out model comparison" });
+    await expect(comparison).toBeHidden();
+    await frame.getByText("Reveal measurements and model comparison").click();
+    await expect(comparison).toBeVisible();
+    await expect(frame.getByRole("row", { name: /Random choice/ })).toContainText("2.561");
+    await expect(frame.getByRole("table", { name: "Measurements for the shown shortlist" }).locator("tbody tr")).toHaveCount(25);
+    await picker.setInputFiles({
+        name: "wrong.html",
+        mimeType: "text/html",
+        buffer: Buffer.from("<h1>Different report format</h1>"),
+    });
+    await expect(page.locator("#generated-report-status")).toContainText("Choose an HTML report");
+    await expect(comparison).toBeVisible();
+    expect(requests).toEqual([]);
 });

@@ -6,6 +6,7 @@
   <title>MutantPilot · Study workspace</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <script src="report-preview.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studies</a>
@@ -91,6 +92,16 @@
           <a class="button button-quiet" href="disagreement.html">Compare predictions</a>
         </article>
       </div>
+    </section>
+    <section class="card" aria-labelledby="generated-report-title">
+      <h2 id="generated-report-title">Open a generated Python study</h2>
+      <p>Preview the HTML produced by the standalone avGFP command and reveal its recorded comparison when ready.</p>
+      <div class="form-field report-preview-field">
+        <label for="generated-report">Choose an avGFP study report</label>
+        <input id="generated-report" type="file" accept=".html,.htm,text/html">
+      </div>
+      <p id="generated-report-status" role="status"></p>
+      <div id="generated-report-host"></div>
     </section>
   </main>
 </body>

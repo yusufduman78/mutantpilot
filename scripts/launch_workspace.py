@@ -35,6 +35,7 @@ REQUIRED_ASSETS = (
 )
 WORKSPACE_ASSETS = (
     WORKSPACE_ENTRY,
+    "demo/report-preview.js",
     "demo/workspace-state.js",
     "demo/benchmark.html",
     "demo/benchmark.js",
