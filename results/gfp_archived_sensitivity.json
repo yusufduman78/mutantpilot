@@ -1,0 +1,286 @@
+{
+  "selection_budget": 25,
+  "folds_per_observation": 5,
+  "original_split_seed": 42,
+  "repeated_split_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129
+  ],
+  "partial_history_seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019,
+    1020,
+    1021,
+    1022,
+    1023,
+    1024,
+    1025,
+    1026,
+    1027,
+    1028,
+    1029,
+    1030,
+    1031,
+    1032,
+    1033,
+    1034,
+    1035,
+    1036,
+    1037,
+    1038,
+    1039,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1049
+  ],
+  "sources": {
+    "paired_changes": "results/gfp_rank_vs_recovery.csv",
+    "training_size": {
+      "avGFP": "results/avgfp_training_size.csv",
+      "cgreGFP": "results/cgregfp_training_size.csv"
+    }
+  },
+  "paired_changes": {
+    "avGFP": {
+      "spearman": {
+        "unit": "change in weighted Spearman correlation",
+        "original": 0.01643634627,
+        "repeats": {
+          "n": 30,
+          "reference": 0,
+          "mean": 0.009221691981,
+          "median": 0.008384969771,
+          "min": -0.002193867625,
+          "q1": 0.004876836691,
+          "q3": 0.012067208744,
+          "max": 0.02200110619,
+          "higher": 29,
+          "tied": 0,
+          "lower": 1
+        }
+      },
+      "hits": {
+        "unit": "change in mean bright hits per fold at 25 selections",
+        "original": -0.11,
+        "repeats": {
+          "n": 30,
+          "reference": 0,
+          "mean": -0.106587301587,
+          "median": -0.1,
+          "min": -0.8,
+          "q1": -0.4,
+          "q3": 0.1875,
+          "max": 0.8,
+          "higher": 11,
+          "tied": 0,
+          "lower": 19
+        }
+      }
+    },
+    "cgreGFP": {
+      "spearman": {
+        "unit": "change in weighted Spearman correlation",
+        "original": 0.004059359593,
+        "repeats": {
+          "n": 30,
+          "reference": 0,
+          "mean": 0.000581921464,
+          "median": 0.000935244098,
+          "min": -0.007673362638,
+          "q1": -0.000263608771,
+          "q3": 0.002128238846,
+          "max": 0.004577900271,
+          "higher": 22,
+          "tied": 0,
+          "lower": 8
+        }
+      },
+      "hits": {
+        "unit": "change in mean bright hits per fold at 25 selections",
+        "original": 0.0,
+        "repeats": {
+          "n": 30,
+          "reference": 0,
+          "mean": 0.17637037037,
+          "median": 0.2,
+          "min": -0.48,
+          "q1": -0.033333333333,
+          "q3": 0.3425,
+          "max": 0.633333333333,
+          "higher": 22,
+          "tied": 0,
+          "lower": 8
+        }
+      }
+    }
+  },
+  "training_size": {
+    "avGFP": {
+      "unit": "mean bright hits per fold at 25 selections",
+      "fractions": {
+        "10": {
+          "n": 50,
+          "reference": 2.560083252507,
+          "mean": 2.416179578297,
+          "median": 2.215630252101,
+          "min": 0.993939393939,
+          "q1": 1.952272727273,
+          "q3": 2.782216386555,
+          "max": 3.984615384615,
+          "higher": 19,
+          "tied": 0,
+          "lower": 31
+        },
+        "25": {
+          "n": 50,
+          "reference": 2.560083252507,
+          "mean": 2.568441891442,
+          "median": 2.5,
+          "min": 1.4,
+          "q1": 2.14,
+          "q3": 2.975,
+          "max": 4.246666666667,
+          "higher": 24,
+          "tied": 0,
+          "lower": 26
+        },
+        "50": {
+          "n": 50,
+          "reference": 2.560083252507,
+          "mean": 2.756666666667,
+          "median": 2.766666666667,
+          "min": 1.516666666667,
+          "q1": 2.316666666667,
+          "q3": 3.225,
+          "max": 4.0,
+          "higher": 28,
+          "tied": 0,
+          "lower": 22
+        },
+        "100": {
+          "n": 1,
+          "reference": 2.560083252507,
+          "mean": 3.11,
+          "median": 3.11,
+          "min": 3.11,
+          "q1": null,
+          "q3": null,
+          "max": 3.11,
+          "higher": 1,
+          "tied": 0,
+          "lower": 0
+        }
+      }
+    },
+    "cgreGFP": {
+      "unit": "mean bright hits per fold at 25 selections",
+      "fractions": {
+        "10": {
+          "n": 50,
+          "reference": 2.56615534266,
+          "mean": 3.803179328465,
+          "median": 3.779473684211,
+          "min": 1.2,
+          "q1": 3.303960803689,
+          "q3": 4.45,
+          "max": 5.533333333333,
+          "higher": 46,
+          "tied": 0,
+          "lower": 4
+        },
+        "25": {
+          "n": 50,
+          "reference": 2.56615534266,
+          "mean": 4.0048,
+          "median": 3.835,
+          "min": 2.566666666667,
+          "q1": 3.406666666667,
+          "q3": 4.375,
+          "max": 6.34,
+          "higher": 50,
+          "tied": 0,
+          "lower": 0
+        },
+        "50": {
+          "n": 50,
+          "reference": 2.56615534266,
+          "mean": 4.037333333333,
+          "median": 4.0,
+          "min": 2.786666666667,
+          "q1": 3.67,
+          "q3": 4.449166666667,
+          "max": 5.12,
+          "higher": 50,
+          "tied": 0,
+          "lower": 0
+        },
+        "100": {
+          "n": 1,
+          "reference": 2.56615534266,
+          "mean": 3.8,
+          "median": 3.8,
+          "min": 3.8,
+          "q1": null,
+          "q3": null,
+          "max": 3.8,
+          "higher": 1,
+          "tied": 0,
+          "lower": 0
+        }
+      }
+    }
+  }
+}

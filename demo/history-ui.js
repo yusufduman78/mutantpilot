@@ -4,6 +4,8 @@
     const data = window.AVGFP_DEMO;
     const history = window.AVGFP_HISTORY;
     const byId = id => document.getElementById(id);
+    const session = window.MUTANTPILOT_SESSION;
+    const sessionStatus = byId("workspace-session-status");
     const foldInput = byId("fold");
     const budgetInput = byId("budget");
     const reveal = byId("reveal");
@@ -15,6 +17,7 @@
         [byId("scenario-download-b"), "history-b-100-percent.csv"],
     ];
     const slots = [];
+    let namedId = null;
     let revealed = false;
     const fold = () => data.folds.find(item => item.id === Number(foldInput.value));
     for (const item of data.folds) foldInput.add(new Option(String(item.id), item.id));
@@ -32,17 +35,68 @@
     function reset(slot) {
         slot.revision++;
         slot.history = null;
+        slot.label = "";
         slot.status.textContent = "Choose a CSV or load the examples above.";
         revealed = false;
     }
 
     function load(slot, csv, label) {
         slot.history = history.parse(fold(), csv);
-        slot.status.textContent = label + " · " + slot.history.length + " past measurements";
+        slot.label = label;
+        showHistoryStatus(slot);
         revealed = false;
     }
 
+    function showHistoryStatus(slot) {
+        slot.status.textContent = slot.label + " · " + slot.history.length + " past measurements";
+    }
+
+    function snapshot() {
+        return {
+            datasetVersion: data.datasetVersion,
+            foldId: fold().id,
+            budget: Number(budgetInput.value),
+            scenarioId: scenarioInput.value,
+            histories: slots.map(slot => slot.history?.map(row => row.id) ?? null),
+            labels: slots.map(slot => slot.label),
+            revealed,
+        };
+    }
+
+    function saveDraft() {
+        const saved = session.write("history", { ...snapshot(), namedId });
+        sessionStatus.hidden = saved;
+        if (!saved) sessionStatus.textContent = "Browser storage is unavailable. Keep this page open to retain the current study.";
+    }
+
+    function restoreDraft() {
+        const draft = session.read("history");
+        if (!draft) return;
+        let restored;
+        try {
+            restored = history.restoreDraft(draft);
+        } catch {
+            return;
+        }
+        foldInput.value = restored.fold.id;
+        budgetInput.value = draft.budget;
+        if (scenarios.some(item => item.id === draft.scenarioId)) {
+            scenarioInput.value = draft.scenarioId;
+            updateScenarioDownloads();
+        }
+        for (const [index, slot] of slots.entries()) {
+            slot.history = restored.histories[index];
+            if (slot.history) {
+                slot.label = typeof draft.labels?.[index] === "string" ? draft.labels[index] : "Restored history";
+                showHistoryStatus(slot);
+            }
+        }
+        revealed = draft.revealed;
+        namedId = typeof draft.namedId === "string" ? draft.namedId : null;
+    }
+
     function render() {
+        saveDraft();
         const budget = Number(budgetInput.value);
         const selections = slots.map(slot => slot.history ? history.select(fold(), slot.history, budget) : null);
         const [a, b] = selections;
@@ -146,12 +200,18 @@
         render();
     }
 
-    byId("load-scenario").onclick = () => {
-        const scenario = scenarios.find(item => item.id === scenarioInput.value);
+    function loadScenario(scenario) {
+        namedId = null;
+        scenarioInput.value = scenario.id;
+        updateScenarioDownloads();
         foldInput.value = scenario.fold;
         budgetInput.value = scenario.budget;
         loadExampleHistories();
         scenarioStatus.textContent = "Loaded both histories for " + scenario.label + ".";
+    }
+
+    byId("load-scenario").onclick = () => {
+        loadScenario(scenarios.find(item => item.id === scenarioInput.value));
     };
     byId("examples").onclick = () => {
         scenarioStatus.textContent = "";
@@ -171,5 +231,21 @@
         render();
     };
     reveal.onclick = () => { revealed = true; render(); };
-    render();
+
+    const preset = new URLSearchParams(window.location.search).get("scenario");
+    const requestedScenario = scenarios.find(item => item.id === preset);
+    if (requestedScenario) {
+        window.history.replaceState(null, "", new URL("history.html", window.location.href).href);
+        loadScenario(requestedScenario);
+    } else {
+        restoreDraft();
+        render();
+    }
+
+    window.mountStudySave(byId("named-study"), () => slots.some(slot => slot.history) ? {
+        kind: "history", namedId, snapshot: snapshot(),
+    } : null, id => {
+        namedId = id;
+        saveDraft();
+    });
 })();

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · avGFP study · Fold $fold</title>
+  <style>
+    :root { color-scheme: light; background: #f6f5ed; color: #172d25; font: 1rem/1.55 system-ui, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(52rem, calc(100% - 2rem)); margin: 2.5rem auto 4rem; }
+    header, section, details { margin-bottom: 1rem; }
+    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.15; }
+    h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); margin: 0.25em 0; letter-spacing: -0.03em; }
+    h2, h3 { margin-top: 0; }
+    .kicker { color: #245940; font-weight: 700; }
+    .panel { padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d6ca; border-radius: 0.85rem; background: #fffefa; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; }
+    dt { color: #465b52; font-size: 0.9rem; }
+    dd { margin: 0.2em 0 0; font-weight: 700; }
+    summary { display: list-item; cursor: pointer; min-height: 44px; font-weight: 700; align-content: center; }
+    summary:focus-visible { outline: 2px solid #245940; outline-offset: 4px; }
+    .results { margin-top: 1rem; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.55rem 0.4rem; border-bottom: 1px solid #dce2d8; text-align: start; }
+    thead { background: #e8f3e8; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="kicker">MutantPilot · Retrospective study</p>
+      <h1>avGFP study, fold $fold</h1>
+      <p>Three models were fitted from the pinned fluorescence archive with all positions in fold $fold held out for evaluation.</p>
+    </header>
+    <section class="panel" aria-labelledby="study-setup">
+      <h2 id="study-setup">Study setup</h2>
+      <dl class="facts">
+        <div><dt>Training</dt><dd>$train_records records · $train_positions positions</dd></div>
+        <div><dt>Held-out test</dt><dd>$test_records records · $test_positions positions</dd></div>
+        <div><dt>Selection budget</dt><dd>$budget records</dd></div>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="shortlist-title">
+      <h2 id="shortlist-title">Random forest shortlist</h2>
+      <p>These are already measured test records, ordered by scores from this run. Records tied on prediction are ordered by ID.</p>
+      <div class="table-wrap">
+        <table aria-labelledby="shortlist-title">
+          <thead><tr><th scope="col">Rank</th><th scope="col">Record</th><th scope="col">Predicted score</th></tr></thead>
+          <tbody>$shortlist</tbody>
+        </table>
+      </div>
+    </section>
+    <details class="panel">
+      <summary>Reveal measurements and model comparison</summary>
+      <div class="results">
+        <h2 id="metric-title">Held-out model comparison</h2>
+        <div class="table-wrap">
+          <table aria-labelledby="metric-title">
+            <thead><tr><th scope="col">Method</th><th scope="col">Spearman</th><th scope="col">Expected bright hits</th></tr></thead>
+            <tbody>$metrics</tbody>
+          </table>
+        </div>
+        <p>The bright group has $bright_slots slots, the top 10% rounded up. Records tied on measured fluorescence share bright credit. Expected hits average over prediction ties at the selection cutoff. The random row is an expectation for a uniform random list of $budget records.</p>
+        <h2 id="reveal-title">Measurements for the shown shortlist</h2>
+        <p>This displayed list scored <strong>$observed_hits</strong> bright hits. Its ID-based prediction tie-break can give a different result from the tie-averaged comparison above.</p>
+        <div class="table-wrap">
+          <table aria-labelledby="reveal-title">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Record</th><th scope="col">Measured score</th><th scope="col">Bright credit</th></tr></thead>
+            <tbody>$measured</tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+    <section aria-labelledby="provenance-title">
+      <h2 id="provenance-title">Provenance</h2>
+      <p>Sarkisyan avGFP archive · <code>results/gfp_rank_plot_inputs.csv</code></p>
+      <p>SHA-256 <code>$fingerprint</code></p>
+      <p>$environment</p>
+    </section>
+  </main>
+</body>
+</html>
