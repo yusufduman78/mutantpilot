@@ -8,6 +8,8 @@
 <script defer src="workspace-state.js"></script>
 <script defer src="study-library.js"></script>
 <script defer src="library-controls.js"></script>
+<script defer src="report-export.js"></script>
+<script defer src="report-download.js"></script>
 <script defer src="history-ui.js"></script>
 </head><body>
 <a class="skip-link" href="#main-content">Skip to study</a>
@@ -52,5 +54,7 @@
 <section class="card named-study" id="named-study" aria-label="Save a named study"></section>
 <section class="card"><h2>Compare selections</h2><p id="overlap">Load two histories to compare which records they select.</p>
 <button class="button button-primary" id="reveal" disabled>Reveal measurements</button>
+<button class="button button-quiet" id="export-report" type="button">Export HTML report</button>
+<p id="report-status" role="status"></p>
 <p id="outcome" role="status"></p><p class="field-hint">Bright means the top 10% of measurements within this test fold. Records tied at the brightness cutoff share credit.</p></section>
 </main></body></html>

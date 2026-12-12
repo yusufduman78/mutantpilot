@@ -29,3 +29,11 @@ Run `node --test tests/test_avgfp_study.cjs` from the repository root to check s
 Choose **New study** to compare two CSV histories on the same held-out avGFP fold and budget. Use **Load scenario** to start with a prepared comparison. The [scenario folder](scenarios/README.md) contains upload-ready CSVs, settings and expected results. **Load both examples** uses the recorded 10% and 100% training subsets. Each panel can download its example CSV for the selected fold. Keep any subset of its archived records, upload the file, and inspect the preview. The importer checks each ID and measurement against eligible training records. Changing folds clears both histories.
 
 Each list uses the mean fluorescence for the same amino acid change in its uploaded history, falling back to the original amino acid mean and then the whole history mean. Reveal shows outcomes for this fold and the expected number of bright hits under random selection. Equal model scores are ordered by variant ID. The historical CSVs can be reloaded with the same fold and budget to replay the comparison.
+
+## Export an offline HTML report
+
+Build a shortlist or load at least one training history, enter a **Study title**, and choose **Export HTML report**. To export a saved version, use the same button on its **Study library** card. A card uses the title and reveal state from the last save. Downloading a report leaves the saved record intact.
+
+Before **Reveal measurements**, the sealed report includes the ranked shortlist, input counts, and a separate five-fold reference benchmark. It omits all held-out measurements and single-fold bright-hit outcomes from the file itself. To share outcomes, reveal the study in the workspace and export again. The revealed report adds measured fluorescence, bright credit, hit rate, and the random expectation for that fold and budget.
+
+Send the HTML file by itself, open it offline in a browser, and use the browser’s **Print** command for paper or PDF. For an editable study, keep the JSON from **Save study** or the library’s **Export JSON**. Open or import that JSON in the workspace to resume the replay.

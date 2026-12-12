@@ -106,6 +106,7 @@
                         status.textContent = "Saved a copy.";
                     }),
                     act("Export JSON", () => exportRecord(record)),
+                    act("Export HTML report", () => window.downloadStudyReport(() => record, status)),
                     act("Remove", () => {
                         if (!window.confirm(`Remove “${record.title}” from this browser?`)) return;
                         library.remove(record.id);

@@ -264,9 +264,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!restoreDraft()) buildShortlist();
-    window.mountStudySave(document.querySelector("#named-study"), () => selection ? {
+    const activeStudy = () => selection ? {
         kind: "replay", namedId, snapshot: studies.save(data, selection, revealed),
-    } : null, id => {
+    } : null;
+    document.querySelector("#export-report").addEventListener("click", () => window.downloadStudyReport(
+        () => ({ ...activeStudy(), title: document.querySelector("#library-title").value }), studyStatus));
+    window.mountStudySave(document.querySelector("#named-study"), activeStudy, id => {
         namedId = id;
         saveDraft();
     });

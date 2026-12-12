@@ -14,6 +14,8 @@
 <script defer src="history.js"></script>
 <script defer src="study-library.js"></script>
 <script defer src="library-controls.js"></script>
+  <script defer src="report-export.js"></script>
+  <script defer src="report-download.js"></script>
 
   <script src="app.js" defer></script>
 </head>
@@ -120,6 +122,7 @@
           <div class="study-actions">
             <button class="button button-secondary" id="reveal-button" type="button" disabled aria-controls="shortlist-body reveal-summary" aria-describedby="shortlist-caption">Reveal measurements</button>
             <button class="button button-quiet" id="save-study" type="button" disabled>Save study</button>
+            <button class="button button-quiet" id="export-report" type="button">Export HTML report</button>
             <button class="button button-quiet" id="open-study" type="button">Open study</button>
             <input type="file" id="study-file" accept=".json,application/json" hidden>
           </div>

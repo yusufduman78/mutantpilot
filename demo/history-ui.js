@@ -96,13 +96,13 @@
     }
 
     function render() {
+        byId("report-status").textContent = "";
         saveDraft();
         const budget = Number(budgetInput.value);
         const selections = slots.map(slot => slot.history ? history.select(fold(), slot.history, budget) : null);
         const [a, b] = selections;
         const comparing = Boolean(a && b);
-        const idsFromA = new Set(a?.rows.map(row => row.id));
-        const sharedIds = new Set(b?.rows.filter(row => idsFromA.has(row.id)).map(row => row.id));
+        const sharedIds = comparing ? history.sharedIds(a, b) : null;
 
         for (const [index, slot] of slots.entries()) {
             const selection = selections[index];
@@ -242,9 +242,12 @@
         render();
     }
 
-    window.mountStudySave(byId("named-study"), () => slots.some(slot => slot.history) ? {
+    const activeStudy = () => slots.some(slot => slot.history) ? {
         kind: "history", namedId, snapshot: snapshot(),
-    } : null, id => {
+    } : null;
+    byId("export-report").onclick = () => window.downloadStudyReport(
+        () => ({ ...activeStudy(), title: byId("library-title").value }), byId("report-status"));
+    window.mountStudySave(byId("named-study"), activeStudy, id => {
         namedId = id;
         saveDraft();
     });
