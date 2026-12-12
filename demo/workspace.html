@@ -31,13 +31,19 @@
     <section class="intro" aria-labelledby="workspace-title">
       <div class="intro-copy">
         <h1 id="workspace-title">GFP study workspace</h1>
-        <p class="intro-description">Replay an avGFP study or compare archived models across two GFP assays.</p>
+        <p class="intro-description">Can a better ranking still miss bright records? Use these offline studies to test the class’s predictions.</p>
       </div>
+      <ol class="workspace-route" aria-label="Classroom walkthrough">
+        <li>Check coverage in <strong>Dataset explorer</strong>.</li>
+        <li>Run <strong>History study</strong> for Fold 1, then Fold 2.</li>
+        <li>Try <strong>Selection replay</strong>. Export HTML from <strong>Saved studies</strong>.</li>
+        <li>Compare <strong>Model benchmarks</strong> and <strong>Model disagreements</strong>.</li>
+      </ol>
     </section>
     <section class="card workspace-audit" aria-labelledby="audit-title">
       <div>
         <h2 id="audit-title">Dataset explorer</h2>
-        <p>Check the sources, measured positions and fold coverage for both assays before presenting results. The explorer shows archived avGFP outcomes.</p>
+        <p>Check sources, positions and folds for both assays. The explorer shows archived avGFP outcomes, so keep it off screen until the class has made its predictions.</p>
       </div>
       <a class="button button-quiet" href="explorer.html">Open dataset explorer</a>
     </section>
@@ -46,12 +52,12 @@
       <div class="workspace-grid">
         <article class="card">
           <h3>Fold 1 · 10 selections</h3>
-          <p>Compare 84 and 840 available measurements.</p>
+          <p>Compare 84 and 840 past measurements. Ask which choices the two lists share before revealing the results.</p>
           <a class="button button-secondary" href="history.html?scenario=fold-1-budget-10">Open fold 1 study</a>
         </article>
         <article class="card">
           <h3>Fold 2 · 25 selections</h3>
-          <p>Compare 88 and 880 available measurements.</p>
+          <p>Compare 88 and 880 past measurements. Reveal the results and compare each list with random selection.</p>
           <a class="button button-secondary" href="history.html?scenario=fold-2-budget-25">Open fold 2 study</a>
         </article>
       </div>
@@ -61,12 +67,12 @@
       <div class="workspace-grid review-grid">
         <article class="card">
           <h3>Single-fold replay</h3>
-          <p>Choose a test fold or open a study JSON file. Reveal measurements for the selected records.</p>
+          <p>Build a shortlist or open a study JSON file. Choose <strong>Save named study</strong> to keep it in this browser.</p>
           <a class="button button-quiet" href="index.html">Open selection replay</a>
         </article>
         <article class="card">
           <h3>Saved studies</h3>
-          <p>Reopen a named study, import a JSON backup, or compare two studies saved in this browser.</p>
+          <p>Reopen or compare studies. Export JSON to resume later, or share a portable HTML report of the last save.</p>
           <a class="button button-quiet" href="library.html">Open study library</a>
         </article>
         <article class="card">
@@ -76,7 +82,7 @@
         </article>
         <article class="card">
           <h3>Model benchmarks</h3>
-          <p>Compare pair mean and ESM-1v methods on avGFP and cgreGFP, plus RidgeCV, gradient boosting and random forest on avGFP.</p>
+          <p>Switch between rank agreement and bright hits at 25 selections for each assay.</p>
           <a class="button button-quiet" href="benchmark.html">View model benchmarks</a>
         </article>
         <article class="card">

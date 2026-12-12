@@ -1,6 +1,6 @@
-# Classroom browser smoke tests
+# Offline classroom tests in Chromium
 
-From the repository root, use Node.js 24 and run the following commands.
+Use Node.js 24 and Python 3.13. The launcher tests use `python` on Windows and `python3` elsewhere. Set `PYTHON` to an interpreter path to override this. From the repository root, run the following commands.
 
 ```sh
 npm ci --prefix tests/browser
@@ -8,8 +8,14 @@ npm --prefix tests/browser exec -- playwright install chromium
 npm --prefix tests/browser test
 ```
 
-On Linux, add `--with-deps` after `install` if Chromium's system dependencies are missing. The first two commands need a network connection. The browser tests open the checked-in demo from disk and run with network access disabled. Downloads and failure artifacts go under the ignored `tests/browser/test-results/` directory.
+On Linux, add `--with-deps` after `install` if Chromium's system dependencies are missing. The first two commands need network access for installation. Subsequent runs need only the last command. Downloads, temporary browser profiles and failure artifacts go under the ignored `tests/browser/test-results/` directory.
 
-The suite opens both classroom presets and repeats them using their shipped CSV files. It checks revealed and hidden outcomes, wrong-fold and malformed inputs, fold changes, saved v1 studies across a browser restart, and keyboard navigation at 390 px. The dataset explorer checks cover keyboard navigation, offline filtering and reset, the distribution table, assay changes and the return to a sealed study. The expected results are documented in [the prepared scenarios](../../demo/scenarios/README.md). GitHub Actions runs this suite on Ubuntu alongside the existing Ubuntu and Windows checks.
+## What the suite checks
 
-The suite also checks the shared workspace navigation and uses the keyboard to compare both assays and both metrics in **Model benchmarks**. It checks the displayed results and fails on any attempted HTTP or HTTPS request during that walkthrough. See [issue #31](https://github.com/yusufduman78/mutantpilot/issues/31) for further coverage.
+The file-based tests run with Chromium offline. The two launcher tests start `scripts/launch_workspace.py --port 0` and allow browser requests only to the assigned loopback origin.
+
+- **Navigation** checks the header and current page on all seven views. The launcher walkthrough follows the root redirect, visits each header destination and checks the reference chart link. External requests, HTTP errors, console errors and uncaught page errors fail the walkthrough.
+- **History study and Selection replay** cover [both presets](../../demo/scenarios/README.md), their CSV equivalents, malformed and wrong-fold uploads, fold changes, sealed and revealed outcomes, and v1 JSON across a browser restart.
+- **Saved studies** reopens a named history after restarting Chromium with the same profile. It checks literal title rendering, ordered lists, copy, rename, removal and comparison. One sealed record keeps outcomes hidden until both records are saved after reveal.
+- **HTML reports** check both presets. The tests inspect sealed downloads for escaped titles and absent held-out scores, then open revealed downloads directly from disk in fresh offline Chromium. They verify hits, hit rates, overlap, random expectations and zero HTTP or HTTPS requests.
+- **Explorer and model views** cover filters, distribution tables, both assays, both benchmark metrics and disagreement details. The suite also checks keyboard use at 390 px and returning to a sealed study after viewing the archive.
