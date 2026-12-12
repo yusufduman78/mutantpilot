@@ -39,3 +39,25 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           node --test tests/test_avgfp_study.cjs
+
+  classroom-browser:
+    name: Classroom smoke tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        working-directory: tests/browser
+        run: |
+          npm ci
+          npm exec -- playwright install --with-deps chromium
+      - name: Verify the offline classroom workflows
+        working-directory: tests/browser
+        run: npm test
+      - name: Verify checkout is clean
+        run: test -z "$(git status --porcelain)"
