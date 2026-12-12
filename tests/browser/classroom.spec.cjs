@@ -18,7 +18,7 @@ function csvPath(scenario, side) {
 
 async function openNewStudy(page) {
     await page.goto(entry);
-    await page.getByRole("link", { name: "History study", exact: true }).click();
+    await page.getByRole("link", { name: "New study", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
 }
 
@@ -186,7 +186,7 @@ async function activateByKeyboard(page, target) {
 test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(entry);
-    await activateByKeyboard(page, page.getByRole("link", { name: "History study", exact: true }));
+    await activateByKeyboard(page, page.getByRole("link", { name: "New study", exact: true }));
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
     await activateByKeyboard(page, page.getByRole("button", { name: "Load scenario" }));
     await assertSealedComparison(page, scenarios[0]);
