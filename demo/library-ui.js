@@ -20,9 +20,9 @@
     function act(label, run) {
         const button = node("button", label, "button button-quiet");
         button.type = "button";
-        button.addEventListener("click", () => {
+        button.addEventListener("click", async () => {
             try {
-                run();
+                await run();
             } catch (error) {
                 status.textContent = error.message;
             }
@@ -38,7 +38,8 @@
                 trainingPercent: info.snapshot.training?.percent ?? null },
             snapshot: info.snapshot,
         } : info.snapshot;
-        if (!session.write(record.kind, { ...draft, namedId: record.id })) {
+        const namedStudy = { id: record.id, updatedAt: record.updatedAt };
+        if (!session.write(record.kind, { ...draft, namedStudy })) {
             throw new Error("Browser session storage is unavailable. Export this study to keep a copy.");
         }
         window.location.href = replay ? "index.html" : "history.html";
@@ -93,23 +94,23 @@
                 const actions = node("div", undefined, "library-toolbar");
                 actions.append(
                     act("Reopen", () => openRecord(record, info)),
-                    act("Rename", () => {
+                    act("Rename", async () => {
                         const title = window.prompt("Study title", record.title);
                         if (title === null) return;
-                        library.save(title, record.kind, record.snapshot, record.id);
+                        await library.save(title, record.kind, record.snapshot, record);
                         render();
                         status.textContent = "Study renamed.";
                     }),
-                    act("Save as copy", () => {
-                        library.save(record.title.slice(0, 73) + " (copy)", record.kind, record.snapshot);
+                    act("Save as copy", async () => {
+                        await library.save(record.title.slice(0, 73) + " (copy)", record.kind, record.snapshot);
                         render();
                         status.textContent = "Saved a copy.";
                     }),
                     act("Export JSON", () => exportRecord(record)),
                     act("Export HTML report", () => window.downloadStudyReport(() => record, status)),
-                    act("Remove", () => {
+                    act("Remove", async () => {
                         if (!window.confirm(`Remove “${record.title}” from this browser?`)) return;
-                        library.remove(record.id);
+                        await library.remove(record);
                         render();
                         status.textContent = "Study removed.";
                     }),
@@ -161,7 +162,7 @@
         if (!file) return;
         try {
             if (file.size > 1024 * 1024) throw new Error("Choose a study JSON file smaller than 1 MiB.");
-            const item = library.importRecord(JSON.parse(await file.text()), file.name);
+            const item = await library.importRecord(JSON.parse(await file.text()), file.name);
             render();
             status.textContent = `Imported “${item.title}”.`;
         } catch (error) {

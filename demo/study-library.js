@@ -89,17 +89,33 @@ window.MUTANTPILOT_LIBRARY = (() => {
         return records().slice().sort((a, b) => Date.parse(b?.updatedAt) - Date.parse(a?.updatedAt));
     }
 
-    function save(title, kind, snapshot, id = null) {
-        const all = records();
-        const index = id === null ? -1 : all.findIndex(item => item?.id === id);
-        if (id !== null && index === -1) throw new Error("This study was removed. Use Save as copy.");
-        if (index !== -1 && all[index].kind !== kind) throw new Error("The saved study has a different type.");
-        const now = new Date().toISOString();
+    async function withWriteLock(update) {
+        const locks = window.navigator?.locks;
+        // File-based demos may have an opaque origin. The revision check still applies.
+        if (!locks || window.location?.protocol === "file:") return update();
+        return locks.request(KEY, update);
+    }
+
+    function currentIndex(all, revision) {
+        const index = all.findIndex(item => item?.id === revision.id);
+        if (index === -1) throw new Error("This study was removed. Use Save as copy.");
+        if (all[index].updatedAt !== revision.updatedAt) {
+            throw new Error("This study changed since it was opened. Reopen it or use Save as copy.");
+        }
+        return index;
+    }
+
+    function storeStudy(all, title, kind, snapshot, index) {
+        const previous = all[index];
+        if (previous && previous.kind !== kind) throw new Error("The saved study has a different type.");
+        const currentTime = Date.now();
+        const previousTime = previous ? Date.parse(previous.updatedAt) : 0;
+        const now = new Date(Math.max(currentTime, previousTime + 1)).toISOString();
         const item = validate({
             format: FORMAT, version: 1, assay: "avGFP", title, kind, snapshot,
             methodVersion: kind === "history" ? HISTORY_VERSION : snapshot?.methodVersion,
-            id: id ?? window.crypto.randomUUID(),
-            createdAt: index === -1 ? now : all[index].createdAt,
+            id: previous?.id ?? window.crypto.randomUUID(),
+            createdAt: previous?.createdAt ?? now,
             updatedAt: now,
         });
         if (index === -1) all.push(item);
@@ -108,25 +124,40 @@ window.MUTANTPILOT_LIBRARY = (() => {
         return item;
     }
 
-    function importRecord(value, filename) {
-        if (value?.format === "mutantpilot-avgfp-study") {
-            const { snapshot } = details("replay", value);
-            const duplicate = records().some(item => item?.kind === "replay" &&
-                JSON.stringify(item.snapshot) === JSON.stringify(snapshot));
-            if (duplicate) throw new Error("An identical replay is already in the library.");
-            return save(filename.replace(/\.json$/i, "").slice(0, 80) || "Imported replay", "replay", snapshot);
-        }
-        const all = records();
-        const item = validate(value);
-        if (all.some(record => record?.id === item.id)) {
-            throw new Error("A record with this ID is already in the library.");
-        }
-        write([...all, item]);
-        return item;
+    function save(title, kind, snapshot, revision = null) {
+        return withWriteLock(() => {
+            const all = records();
+            const index = revision === null ? -1 : currentIndex(all, revision);
+            return storeStudy(all, title, kind, snapshot, index);
+        });
     }
 
-    function remove(id) {
-        write(records().filter(item => item?.id !== id));
+    function importRecord(value, filename) {
+        return withWriteLock(() => {
+            const all = records();
+            if (value?.format === "mutantpilot-avgfp-study") {
+                const { snapshot } = details("replay", value);
+                const duplicate = all.some(item => item?.kind === "replay" &&
+                    JSON.stringify(item.snapshot) === JSON.stringify(snapshot));
+                if (duplicate) throw new Error("An identical replay is already in the library.");
+                const title = filename.replace(/\.json$/i, "").slice(0, 80) || "Imported replay";
+                return storeStudy(all, title, "replay", snapshot, -1);
+            }
+            const item = validate(value);
+            if (all.some(record => record?.id === item.id)) {
+                throw new Error("A record with this ID is already in the library.");
+            }
+            write([...all, item]);
+            return item;
+        });
+    }
+
+    function remove(revision) {
+        return withWriteLock(() => {
+            const all = records();
+            all.splice(currentIndex(all, revision), 1);
+            write(all);
+        });
     }
 
     return { details, importRecord, list, remove, save, validate };
