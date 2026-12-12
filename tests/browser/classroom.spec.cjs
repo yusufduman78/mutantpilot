@@ -18,7 +18,7 @@ function csvPath(scenario, side) {
 
 async function openNewStudy(page) {
     await page.goto(entry);
-    await page.getByRole("link", { name: "New study", exact: true }).click();
+    await page.getByRole("link", { name: "History study", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
 }
 
@@ -172,21 +172,25 @@ test("v1 sealed and revealed studies reopen after Chromium restarts", async ({},
     });
 });
 
-async function activateByKeyboard(page, target) {
+async function tabTo(page, target) {
     for (let step = 0; step < 30; step++) {
         await page.keyboard.press("Tab");
         if (await target.evaluate(element => element === document.activeElement)) {
-            await page.keyboard.press("Enter");
             return;
         }
     }
     throw new Error(`Keyboard focus did not reach ${target}`);
 }
 
+async function activateByKeyboard(page, target) {
+    await tabTo(page, target);
+    await page.keyboard.press("Enter");
+}
+
 test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(entry);
-    await activateByKeyboard(page, page.getByRole("link", { name: "New study", exact: true }));
+    await activateByKeyboard(page, page.getByRole("link", { name: "History study", exact: true }));
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
     await activateByKeyboard(page, page.getByRole("button", { name: "Load scenario" }));
     await assertSealedComparison(page, scenarios[0]);
@@ -196,7 +200,7 @@ test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
 });
 
 test("the workspace header is consistent and marks only the current page", async ({ page }) => {
-    const pages = ["workspace.html", "history.html", "library.html", "index.html", "benchmark.html"];
+    const pages = ["workspace.html", "history.html", "library.html", "index.html", "explorer.html", "benchmark.html"];
     let expectedLinks;
     for (const file of pages) {
         await page.goto(pathToFileURL(path.join(demo, file)).href);
@@ -249,4 +253,66 @@ test("model benchmarks work offline with the keyboard on both assays", async ({ 
     await page.keyboard.press("ArrowUp");
     await expect(rows).toHaveText(["Pair mean + ESM-1v 0.4010", "Amino-acid pair mean 0.3969", "Published ESM-1v 0.0012"]);
     expect(network).toEqual([]);
+});
+
+test("the offline explorer filters, resets and switches assays at 390 px", async ({ page }) => {
+    const external = [];
+    page.on("request", request => {
+        if (!request.url().startsWith("file:")) external.push(request.url());
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(new URL("workspace.html", entry).href);
+    await activateByKeyboard(page, page.getByRole("link", { name: "Open dataset explorer" }));
+    await expect(page.locator('nav [aria-current="page"]')).toHaveText("Dataset explorer");
+    await expect(page.locator(".explorer-overview dd")).toHaveText(["1,084", "233", "1,084 / 1,084"]);
+
+    const search = page.getByRole("searchbox");
+    const fold = page.getByLabel("Original test fold", { exact: true });
+    await activateByKeyboard(page, page.getByRole("link", { name: "Skip to dataset explorer" }));
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Assay", { exact: true })).toBeFocused();
+    await tabTo(page, search);
+    await page.keyboard.type("k3q");
+    await page.keyboard.press("Tab");
+    await expect(fold).toBeFocused();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
+    await expect(fold).toHaveValue("3");
+    await expect(page.locator("#records th")).toHaveText(["K3Q"]);
+    await activateByKeyboard(page, page.locator("#distribution-details summary"));
+    await expect(page.getByRole("table", { name: "Score distribution" })).toBeVisible();
+    const counts = await page.locator("#distribution-rows td").allTextContents();
+    expect(counts).toHaveLength(12);
+    expect(counts.reduce((sum, value) => sum + Number(value), 0)).toBe(1);
+    await expect(page.locator(".distribution-row > span:last-child")).toHaveText(counts);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+    await search.fill("no match");
+    await expect(page.locator("#no-records")).toContainText("clear the filters");
+    await expect(page.locator("#distribution-details")).toBeHidden();
+    await activateByKeyboard(page, page.getByRole("button", { name: "Clear filters" }));
+    await expect(page.locator("#record-status")).toContainText("of 1,084 measurements. Page 1");
+    await fold.selectOption("1");
+    await search.fill("1");
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.locator("#record-status")).toContainText("Page 2");
+    await page.locator("#assay").selectOption("cgreGFP");
+    await expect(page.locator(".explorer-overview dd")).toHaveText(["1,169", "234", "1,169 / 1,169"]);
+    await expect(page.locator("#avgfp")).toBeHidden();
+    await expect(page.locator("#cgregfp-folds tr")).toHaveCount(5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.locator("#assay").selectOption("avGFP");
+    await expect(search).toHaveValue("");
+    await expect(fold).toHaveValue("");
+    await expect(page.locator("#record-status")).toContainText("of 1,084 measurements. Page 1");
+    expect(external).toEqual([]);
+});
+
+test("viewing archived measurements leaves a classroom study sealed", async ({ page }) => {
+    await openNewStudy(page);
+    await page.getByRole("button", { name: "Load scenario" }).click();
+    await assertSealedComparison(page, scenarios[0]);
+    await page.getByRole("link", { name: "Dataset explorer", exact: true }).click();
+    await expect(page.locator("#records tr")).toHaveCount(20);
+    await page.getByRole("link", { name: "History study", exact: true }).click();
+    await assertSealedComparison(page, scenarios[0]);
 });

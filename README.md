@@ -24,6 +24,10 @@ python scripts/run_avgfp_study.py --fold 1 --budget 25 --output avgfp-study.html
 
 The command verifies the measured avGFP table, fits RidgeCV, gradient boosting, and random forest on the other positions, evaluates the held-out fold, and exports a standalone HTML report. Open it to inspect the shortlist and reveal the model comparison. Folds 1–5 use the existing benchmark split. Selection budgets are 5, 10, and 25. Choose a new output filename for each run.
 
+## Dataset explorer
+
+Open [demo/explorer.html](demo/explorer.html) locally to inspect the recorded data, assay provenance, and original fold coverage. avGFP rows reuse the bundled measurements. The cgreGFP view shows the fold summaries published in the repository.
+
 ## Working on the project
 
 Use an issue to agree on the outcome, make changes on a branch, and open a pull request for one teammate to review. See the [contribution guide](CONTRIBUTING.md) for the full workflow and [agent instructions](AGENTS.md) for AI-assisted work.

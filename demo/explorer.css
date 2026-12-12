@@ -1,0 +1,81 @@
+.explorer { padding-bottom: 3rem; }
+
+.explorer .intro {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.assay-card, .explorer-filters { margin-bottom: 1rem; }
+.assay-field { max-width: 22rem; margin-bottom: 1.25rem; }
+
+.explorer-overview {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+}
+
+.explorer-overview dd { font-size: clamp(1.55rem, 3.4vw, 2.35rem); }
+.assay-card .source-links, .cgregfp-card .source-links { margin-top: 0.5rem; }
+.explorer-note { margin-top: 1.25rem; color: var(--soft-ink); font-size: 0.9rem; }
+
+.explorer-filters {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+.explorer-filters input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--field);
+  color: var(--ink);
+}
+
+.explorer-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.explorer td, .explorer tbody th { font-variant-numeric: tabular-nums; }
+.explorer .pagination { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+.distribution-row {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  column-gap: 0.4rem;
+  min-height: 1.9rem;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.distribution-row span:last-child { text-align: right; }
+.distribution-track { display: block; height: 0.68rem; border-radius: 0.2rem; background: var(--field); }
+.distribution-bar { display: block; height: 100%; border-radius: 0.2rem; background: var(--green); }
+.distribution-card details { margin-top: 0.8rem; }
+.distribution-card summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  color: var(--green);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.explorer .notice[role="alert"] { border-color: var(--deep-green); }
+
+@media (max-width: 760px) {
+  .explorer-results { grid-template-columns: minmax(0, 1fr); }
+  .explorer-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .explorer-filters .button { justify-self: start; }
+  .explorer-overview { gap: 0.45rem 1rem; }
+}
+
+@media (max-width: 390px) {
+  .explorer th, .explorer td { padding-inline: 0.25rem; }
+  .explorer-overview dt { font-size: 0.8rem; }
+}
