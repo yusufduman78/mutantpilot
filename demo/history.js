@@ -70,5 +70,10 @@ window.AVGFP_HISTORY = (() => {
         }).sort((a,b) => b.score - a.score || (a.id < b.id ? -1 : 1)).slice(0,budget);
         return { rows, fold, budget };
     }
-    return { example, parse, restoreDraft, select };
+    function sharedIds(first, second) {
+        const firstIds = new Set(first.rows.map(row => row.id));
+        return new Set(second.rows.filter(row => firstIds.has(row.id)).map(row => row.id));
+    }
+
+    return { example, parse, restoreDraft, select, sharedIds };
 })();

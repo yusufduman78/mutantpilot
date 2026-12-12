@@ -26,7 +26,7 @@ Use the **Benchmark** link on the selection-replay page to reach the **Budget be
 
 Use the [scenario file list and expected results](../demo/scenarios/README.md) to check both runs.
 
-For a fallback, keep the local scenario notes and course report open or print their relevant pages before the presentation. The scenario outcomes and benchmark figures are sufficient to walk through the comparison without live controls. Refresh the guide once the standalone runner and workspace report export are available. The current generated study from PR #28 and the planned workspace export in #35 have distinct inputs and output contracts. [Study runner PR #28](https://github.com/yusufduman78/mutantpilot/pull/28) · [Workspace export #35](https://github.com/yusufduman78/mutantpilot/issues/35)
+For an offline fallback, choose **Export HTML report** before revealing each scenario to keep a sealed handout. Export again after reveal for the instructor’s copy with outcomes. Open either downloaded file directly in a browser or print it before the presentation. [Workspace report instructions](../demo/README.md#export-an-offline-html-report)
 
 ## Verify a headline result
 

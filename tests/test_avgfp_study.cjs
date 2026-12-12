@@ -176,3 +176,147 @@ test("study library recovers named drafts and protects existing records on faile
     assert.equal(library.details(revealed.kind, revealed.snapshot).results.length, 2);
     assert.equal(library.list().length, 2);
 });
+
+const { createReport } = require("../demo/report-export.js");
+const exportedAt = "2026-12-12T10:15:30.000Z";
+const report = record => createReport(record, { data, study, history }, exportedAt);
+
+function verifyReport({ html, filename }, fold, budget, revealed) {
+    const state = revealed ? "Revealed" : "Sealed";
+    assert(filename.endsWith(`-fold-${fold.id}-budget-${budget}-${state.toLowerCase()}-report.html`));
+    for (const [name, value] of [
+        ["Assay", "avGFP"], ["Test fold", fold.id], ["Selection budget", budget],
+        ["Held-out test panel", `${fold.rows.length} records`], ["Reveal state", state], ["Exported (UTC)", exportedAt],
+    ]) assert(html.includes(`<dt>${name}</dt><dd>${value}</dd>`), name);
+    for (const text of [data.datasetVersion, "Sarkisyan", "docs/course-report.md", "Single-fold archived run",
+        "standalone model-training runner", "Five-fold reference benchmark"]) assert(html.includes(text), text);
+    assert.match(html, /<style>[\s\S]*@media print[\s\S]*thead \{ display: table-header-group; \}/);
+    assert.doesNotMatch(html, /<(?:script|link|img|iframe|object|embed)\b|\bsrc\s*=|https?:\/\/|url\(|@import|[A-Z]:[\\/]|\/(?:Users|home)\/|file:\/\//i);
+    const reference = data.summary.find(item => item.budget === budget);
+    assert(html.includes(`Random selection: ${reference.random.toFixed(2)}</li>`));
+    if (!revealed) {
+        assert.doesNotMatch(html, /Observed bright hits|Expected bright hits for random selection|hit rate|Measured fluorescence|Bright credit|brightWeight/i);
+        for (const row of fold.rows) assert(!html.includes(String(row.measured)), `Leaked measurement for ${row.id}`);
+    }
+}
+
+function verifyList(html, name, selection, revealed, overlap) {
+    const section = html.split(`<section class="shortlist"><h2>${name}</h2>`)[1].split("</section>")[0];
+    const rows = [...section.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)];
+    assert.equal(rows.length, 1);
+    const cells = [...rows[0][1].matchAll(/<tr>(.*?)<\/tr>/g)].map(match =>
+        [...match[1].matchAll(/<td>(.*?)<\/td>/g)].map(cell => cell[1]));
+    assert.deepEqual(cells, json(selection.rows.map((row, i) => {
+        const expected = [String(i + 1), row.id, row.score.toFixed(3)];
+        if (overlap) expected.push(overlap.has(row.id) ? "Shared" : "Only in " + name);
+        if (revealed) expected.push(String(row.measured), String(row.brightWeight));
+        return expected;
+    })));
+    if (revealed) {
+        const { brightHits, randomExpectedHits } = study.result(selection);
+        assert(section.includes(`Observed bright hits: ${brightHits.toFixed(2)} of ${selection.budget}`));
+        assert(section.includes(`(${(100 * brightHits / selection.budget).toFixed(2)}% hit rate)`));
+        assert(section.includes(`Expected bright hits for random selection: ${randomExpectedHits.toFixed(2)}`));
+        assert(html.includes("Ties at the measured cutoff share the remaining credit"));
+    }
+}
+
+for (const scenario of window.AVGFP_SCENARIOS) {
+    test(`${scenario.id} reports reproduce both CSV lists, overlap and revealed screen results`, () => {
+        const fold = data.folds.find(item => item.id === scenario.fold);
+        const labels = ["history-a-10-percent.csv", "history-b-100-percent.csv"];
+        const inputs = labels.map(file => history.parse(fold,
+            readFileSync(join(__dirname, "..", "demo", "scenarios", scenario.id, file), "utf8")));
+        const [a, b] = inputs.map(rows => history.select(fold, rows, scenario.budget));
+        const overlap = new Set(a.rows.filter(row => b.rows.some(other => other.id === row.id)).map(row => row.id));
+        for (const revealed of [false, true]) {
+            const snapshot = { datasetVersion: data.datasetVersion, foldId: fold.id, budget: scenario.budget,
+                labels, histories: inputs.map(rows => rows.map(row => row.id)), revealed };
+            const output = report({ kind: "history", title: scenario.label, snapshot });
+            verifyReport(output, fold, scenario.budget, revealed);
+            assert(output.html.includes("Training-history replay / amino acid pair mean"));
+            assert(output.html.includes(`Overlap: ${overlap.size} of ${scenario.budget} shared selections. Each history has ${scenario.budget - overlap.size} unique selections.`));
+            for (const [index, selection] of [a, b].entries()) {
+                assert(output.html.includes(`${labels[index]} · ${inputs[index].length} of ${fold.trainingIds.length} training records`));
+                verifyList(output.html, index ? "History B" : "History A", selection, revealed, overlap);
+            }
+        }
+    });
+}
+
+test("single-fold reports preserve the active title, ranking method, training count and reveal state", () => {
+    for (const method of ["pair", "esm"]) {
+        const selection = study.select(data, { ...settings, method, trainingPercent: method === "esm" ? null : 25 });
+        for (const revealed of [false, true]) {
+            const record = { kind: "replay", title: "Instructor copy", snapshot: study.save(data, selection, revealed) };
+            const output = report(record);
+            verifyReport(output, selection.fold, selection.budget, revealed);
+            verifyList(output.html, "Shortlist", selection, revealed);
+            assert(output.html.includes("<h1>Instructor copy</h1>"));
+            assert(output.filename.startsWith("instructor-copy-fold-3-budget-10-"));
+            assert(output.html.includes(method === "esm" ? "0 training records used" : "217 of 868 training records (25%)"));
+            const percent = selection.trainingPercent ?? 100;
+            const benchmark = data.summary.find(item => item.budget === selection.budget);
+            assert(output.html.includes(`Pair mean (${percent}% training): ${benchmark.pair[percent].toFixed(2)}`));
+        }
+    }
+});
+
+test("sealed file is byte-identical when every held-out measurement and bright outcome changes", () => {
+    const selection = study.select(data, settings);
+    const record = { kind: "replay", snapshot: study.save(data, selection, false) };
+    const altered = json(data);
+    const fold = altered.folds.find(item => item.id === settings.foldId);
+    fold.brightCount = 999;
+    fold.rows.forEach((row, index) => { row.measured = 123456 + index; row.brightWeight = 0.912345; });
+    assert.equal(createReport(record, { data: altered, study, history }, exportedAt).html, report(record).html);
+});
+
+test("report titles and imported CSV labels are escaped as text and local paths are omitted", () => {
+    const title = `<script>alert("xss")</script> & <b>"bold"</b> 'test'`;
+    const escaped = "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; &lt;b&gt;&quot;bold&quot;&lt;/b&gt; &#39;test&#39;";
+    const fold = data.folds[0];
+    const snapshot = { datasetVersion: data.datasetVersion, foldId: fold.id, budget: 5, revealed: true,
+        labels: ["", title], histories: [null, fold.trainingIds.slice(0, 3)] };
+    const output = report({ kind: "history", title, snapshot });
+    assert(output.html.includes(`<h1>${escaped}</h1>`));
+    assert(output.html.includes(`<p>${escaped} · 3 of`));
+    assert.match(output.filename, /^[a-z0-9-]+\.html$/);
+    verifyReport(output, fold, 5, true);
+    for (const path of ["C:\\Users\\Alice\\a.csv", "/Users/alice/a.csv", "/home/alice/a.csv", "file:///private/a.csv"]) {
+        const portable = report({ kind: "history", title: path, snapshot: { ...snapshot, labels: ["", path] } });
+        assert(!portable.html.includes(path));
+        assert(!portable.filename.includes("alice"));
+    }
+});
+
+test("restored library reports use the saved state and download failures preserve storage and active study", () => {
+    let stored = null;
+    const localWindow = { ...window, crypto: require("node:crypto").webcrypto,
+        localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } } };
+    const context = { window: localWindow, document: { createElement: () => ({}) }, Blob,
+        URL: { createObjectURL() { throw new Error("Object URL unavailable"); } } };
+    for (const name of ["study-library.js", "report-export.js", "report-download.js"]) {
+        runInNewContext(readFileSync(join(__dirname, "..", "demo", name), "utf8"), context);
+    }
+    const library = localWindow.MUTANTPILOT_LIBRARY;
+    const selection = study.select(data, settings);
+    for (const revealed of [false, true]) {
+        const saved = library.save("Library copy", "replay", study.save(data, selection, revealed));
+        const record = library.validate(library.list().find(item => item.id === saved.id));
+        const before = stored;
+        const active = JSON.stringify(record);
+        const output = report(record);
+        verifyReport(output, selection.fold, selection.budget, revealed);
+        verifyList(output.html, "Shortlist", selection, revealed);
+        assert(output.html.includes("<h1>Library copy</h1>"));
+        const status = {};
+        localWindow.downloadStudyReport(() => record, status);
+        assert.match(status.textContent, /Could not export HTML report.*Object URL unavailable/);
+        localWindow.downloadStudyReport(() => null, status);
+        assert.match(status.textContent, /Build a shortlist/);
+        assert.throws(() => report({ ...record, snapshot: { ...record.snapshot, datasetVersion: "stale" } }), /version/);
+        assert.equal(JSON.stringify(record), active);
+        assert.equal(stored, before);
+    }
+});
