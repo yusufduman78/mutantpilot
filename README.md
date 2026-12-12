@@ -14,6 +14,10 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and
 
 Open [demo/index.html](demo/index.html) in a local browser to compare methods and training sizes on previously measured avGFP variants. Save a study as JSON and reopen it to recover its shortlist and, once revealed, its result. [Demo instructions](demo/README.md) · [Ready-to-use scenarios](demo/scenarios/README.md)
 
+## Local launch
+
+Run `python3 scripts/launch_workspace.py` on macOS or Linux, or `py -3 scripts/launch_workspace.py` on Windows. Open the localhost address it prints. [Setup, checks and research dependencies](docs/local-setup.md)
+
 ## Working on the project
 
 Use an issue to agree on the outcome, make changes on a branch, and open a pull request for one teammate to review. See the [contribution guide](CONTRIBUTING.md) for the full workflow and [agent instructions](AGENTS.md) for AI-assisted work.
