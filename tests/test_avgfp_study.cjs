@@ -12,6 +12,63 @@ const { AVGFP_DEMO: data, AVGFP_STUDY: study } = window;
 const settings = { foldId: 3, method: "pair", trainingPercent: 25, budget: 10 };
 const json = (value) => JSON.parse(JSON.stringify(value));
 
+runInNewContext(readFileSync(join(__dirname, "..", "demo", "explorer-data.js"), "utf8"), { window });
+const explorer = window.GFP_EXPLORER;
+
+test("explorer records and fold summaries match both archived assays", () => {
+    const records = explorer.readAvGfp(data);
+    assert.equal(records.length, 1084);
+    assert.equal(new Set(records.map(record => record.position)).size, 233);
+    const archive = readFileSync(join(__dirname, "..", "results", "gfp_rank_vs_recovery.csv"), "utf8");
+    const folded = archive.trim().split(/\r?\n/).slice(1).map(line => line.split(","))
+        .filter(([, seed]) => seed === "42");
+    for (const [assay, , fold, , positions, recordCount] of folded) {
+        if (assay === "cgreGFP") {
+            const expected = explorer.CGREGFP.find(row => row.fold === Number(fold));
+            assert.equal(expected.records, Number(recordCount));
+            assert.equal(expected.positions, Number(positions));
+        } else {
+            const group = explorer.matchingRecords(records, "", Number(fold));
+            assert.equal(group.length, Number(recordCount));
+            assert.equal(new Set(group.map(record => record.position)).size, Number(positions));
+        }
+    }
+    assert.equal(explorer.CGREGFP.reduce((total, row) => total + row.records, 0), 1169);
+    assert.equal(explorer.CGREGFP.reduce((total, row) => total + row.positions, 0), 234);
+});
+
+test("explorer filters and bins use the same observed records", () => {
+    const records = explorer.readAvGfp(data);
+    const matches = explorer.matchingRecords(records, " k3q ", 3);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].id, "K3Q");
+    assert.equal(explorer.matchingRecords(records, "K3Q", 1).length, 0);
+    const fold = explorer.matchingRecords(records, "", 3);
+    const bins = explorer.histogram(fold);
+    assert.equal(bins.reduce((total, bin) => total + bin.count, 0), fold.length);
+    const edges = explorer.histogram([{ measurement: 1.25 }, { measurement: 1.5 }, { measurement: 4.249 }]);
+    assert.equal(edges[0].count, 1);
+    assert.equal(edges[1].count, 1);
+    assert.equal(edges.at(-1).count, 1);
+    assert(explorer.histogram([]).every(bin => bin.count === 0));
+});
+
+test("explorer rejects missing, malformed and incomplete archived measurements", () => {
+    assert.throws(() => explorer.readAvGfp(undefined), /unavailable/);
+    const archive = json(data);
+    const record = archive.folds[0].rows[0];
+    const original = record.measured;
+    for (const invalid of [Infinity, null, "2.0", 1e200]) {
+        record.measured = invalid;
+        assert.throws(() => explorer.readAvGfp(archive), /invalid or duplicate measurement/);
+    }
+    record.measured = original;
+    archive.folds[0].rows.push(record);
+    assert.throws(() => explorer.readAvGfp(archive), /duplicate measurement/);
+    archive.folds[0].rows.splice(-2);
+    assert.throws(() => explorer.readAvGfp(archive), /incomplete/);
+});
+
 test("fractional training never includes held-out positions", () => {
     const selection = study.select(data, settings);
     const saved = json(study.save(data, selection, false));

@@ -12,6 +12,10 @@ The [course report](docs/course-report.md) compares prediction methods on 2,253 
 
 Open [demo/index.html](demo/index.html) in a local browser to compare methods and training sizes on previously measured avGFP variants. Save a study as JSON and reopen it to recover its shortlist and, once revealed, its result. [Demo instructions](demo/README.md) · [Ready-to-use scenarios](demo/scenarios/README.md)
 
+## Dataset explorer
+
+Open [demo/explorer.html](demo/explorer.html) locally to inspect the recorded data, assay provenance, and original fold coverage. avGFP rows reuse the bundled measurements. The cgreGFP view shows the fold summaries published in the repository.
+
 ## Working on the project
 
 Use an issue to agree on the outcome, make changes on a branch, and open a pull request for one teammate to review. See the [contribution guide](CONTRIBUTING.md) for the full workflow and [agent instructions](AGENTS.md) for AI-assisted work.

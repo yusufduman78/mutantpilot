@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ed">
+  <meta name="description" content="Inspect the provenance, coverage and recorded measurements of the MutantPilot GFP datasets.">
+  <title>MutantPilot · Dataset explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="explorer.css">
+  <script src="data.js" defer></script>
+  <script src="explorer-data.js" defer></script>
+  <script src="explorer.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dataset explorer</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="index.html" aria-label="MutantPilot, selection demo">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav aria-label="Demo pages">
+        <a href="index.html">Selection demo</a>
+        <a href="history.html">New study</a>
+        <a href="explorer.html" aria-current="page">Dataset explorer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-width explorer" id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <h1 id="page-title">Explore GFP measurements</h1>
+        <p class="intro-description">Browse 2,253 published measurements across two assays. The avGFP table reveals recorded outcomes, so use it after a sealed replay if you want to keep the results a surprise.</p>
+      </div>
+    </section>
+
+    <section class="card assay-card" aria-labelledby="source-title">
+      <div class="form-field assay-field">
+        <label for="assay">Assay</label>
+        <div class="select-wrap">
+          <select id="assay" aria-controls="avgfp cgregfp">
+            <option value="avGFP">avGFP · Sarkisyan et al.</option>
+            <option value="cgreGFP">cgreGFP · Somermeyer et al.</option>
+          </select>
+        </div>
+      </div>
+      <h2 id="source-title">Source and coverage</h2>
+      <dl class="assay-overview explorer-overview" role="status">
+        <div><dt>Measurements</dt><dd id="record-count">1,084</dd></div>
+        <div><dt>Measured positions</dt><dd id="position-count">233</dd></div>
+        <div><dt>Matched ESM-1v scores</dt><dd id="matched-count">1,084 / 1,084</dd></div>
+      </dl>
+      <div id="avgfp-source">
+        <p>ProteinGym v0.1, revision <code>4a4a77b</code>, supplies a continuous fluorescence score derived from published log-brightness measurements. The source audit kept 1,084 single-substitution records and excluded 50,630 records with multiple substitutions.</p>
+        <p class="source-links"><a href="../docs/research/2026-12-02-gfp-measured-baselines.md">avGFP audit, release and score matching</a></p>
+      </div>
+      <div id="cgregfp-source" hidden>
+        <p>The ProteinNPT archive supplies the curated cgreGFP fluorescence score for the 1,169 measured single substitutions in its pinned member. ProteinGym v1.1 supplies the matched ESM-1v scores. cgreGFP uses its own score scale.</p>
+        <p class="source-links"><a href="../docs/research/2026-12-03-cgregfp-second-assay.md">cgreGFP audit, release and score matching</a></p>
+      </div>
+    </section>
+
+    <section id="avgfp" aria-label="avGFP measurements">
+      <p id="archive-error" class="notice" role="alert" hidden></p>
+      <div id="avgfp-explorer" hidden>
+        <form class="card explorer-filters" id="filters" role="search" aria-label="Filter measurements">
+          <div class="form-field">
+            <label for="variant-search">Variant ID</label>
+            <input id="variant-search" type="search" placeholder="e.g. K3Q" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="fold-filter">Original test fold</label>
+            <div class="select-wrap">
+              <select id="fold-filter">
+                <option value="">All folds</option>
+                <option value="1">Fold 1</option>
+                <option value="2">Fold 2</option>
+                <option value="3">Fold 3</option>
+                <option value="4">Fold 4</option>
+                <option value="5">Fold 5</option>
+              </select>
+            </div>
+          </div>
+          <button class="button button-quiet" id="clear-filters" type="button">Clear filters</button>
+        </form>
+        <div class="explorer-results">
+          <section class="card" aria-labelledby="records-title">
+            <h2 id="records-title">Recorded measurements</h2>
+            <p class="section-caption" id="record-status" role="status"></p>
+            <p id="no-records" hidden>Try a different ID or clear the filters.</p>
+            <div id="record-region">
+              <table aria-labelledby="records-title" aria-describedby="record-status">
+                <thead>
+                  <tr><th scope="col">Variant</th><th scope="col">Position</th><th scope="col">Fold</th><th scope="col">Measured score</th></tr>
+                </thead>
+                <tbody id="records"></tbody>
+              </table>
+              <div class="pagination" id="pagination" role="group" aria-label="Measurement pages">
+                <button class="button button-quiet" id="previous-page" type="button">Previous</button>
+                <button class="button button-quiet" id="next-page" type="button">Next</button>
+              </div>
+            </div>
+          </section>
+          <section class="card distribution-card" aria-labelledby="distribution-title">
+            <h2 id="distribution-title">Score distribution</h2>
+            <p class="section-caption" id="distribution-status"></p>
+            <div id="distribution" aria-hidden="true"></div>
+            <details id="distribution-details">
+              <summary>View distribution as a table</summary>
+              <table aria-labelledby="distribution-title">
+                <thead><tr><th scope="col">Score interval</th><th scope="col">Measurements</th></tr></thead>
+                <tbody id="distribution-rows"></tbody>
+              </table>
+            </details>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="card cgregfp-card" id="cgregfp" aria-labelledby="fold-coverage-title" hidden>
+      <h2 id="fold-coverage-title">Original test fold coverage</h2>
+      <p class="section-caption">Seed 42, one fold held out at a time. This view provides fold counts. Variant rows and score distributions are unavailable in the bundled cgreGFP data.</p>
+      <table aria-labelledby="fold-coverage-title">
+        <thead><tr><th scope="col">Fold</th><th scope="col">Held-out positions</th><th scope="col">Test measurements</th></tr></thead>
+        <tbody id="cgregfp-folds"></tbody>
+      </table>
+      <p class="source-links"><a href="../results/gfp_rank_vs_recovery.csv">Source fold results</a></p>
+    </section>
+
+    <p class="explorer-note">Each variant appears in one original test fold. A run trains on measurements from the other folds, so variants at a held-out position are excluded from that run's training data. <a href="../docs/decisions/gfp-reporter-assay.md">Assay and split decision</a></p>
+    <noscript><p class="notice">Enable JavaScript to switch assays and filter the bundled measurements.</p></noscript>
+  </main>
+</body>
+</html>
