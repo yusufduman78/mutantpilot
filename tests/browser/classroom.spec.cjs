@@ -200,7 +200,7 @@ test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
 });
 
 test("the workspace header is consistent and marks only the current page", async ({ page }) => {
-    const pages = ["workspace.html", "history.html", "library.html", "index.html", "explorer.html", "benchmark.html"];
+    const pages = ["workspace.html", "history.html", "library.html", "index.html", "explorer.html", "benchmark.html", "disagreement.html"];
     let expectedLinks;
     for (const file of pages) {
         await page.goto(pathToFileURL(path.join(demo, file)).href);
@@ -215,6 +215,42 @@ test("the workspace header is consistent and marks only the current page", async
         expect(links).toEqual(expectedLinks);
         expect(links.map(([href]) => href)).toEqual(expect.arrayContaining([...pages, "index.html#benchmark-title"]));
     }
+});
+
+test("archived disagreements work offline and reset record selection on comparison changes", async ({ page }) => {
+    const errors = [];
+    page.on("request", request => {
+        if (/^https?:/.test(request.url())) errors.push(request.url());
+    });
+    page.on("pageerror", error => errors.push(error.message));
+    await page.addInitScript(() => {
+        for (const key of ["localStorage", "sessionStorage", "indexedDB"]) {
+            Object.defineProperty(window, key, { get() { throw new Error("Unexpected access to " + key); } });
+        }
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
+    await activateByKeyboard(page, page.getByRole("link", { name: "Compare predictions" }));
+    await expect(page.locator("#summary strong")).toHaveText(["589", "494", "0.2228", "0.0512", "3.110", "2.800"]);
+    await expect(page.locator("#summary")).toContainText("1 tied");
+    await page.getByRole("button", { name: "Compare fold 2 shortlists" }).click();
+    await expect(page.locator("#variants tr")).toHaveCount(48);
+    await page.locator("#variants button").first().press("Enter");
+    await expect(page.locator("#detail tbody tr")).toHaveCount(5);
+    await expect(page.locator("#plot circle.selected")).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.getByLabel("Method B", { exact: true }).selectOption("ridge");
+    await expect(page.locator("#plot")).toContainText("Predicted fluorescence");
+    await expect(page.locator("#detail tbody")).toHaveCount(0);
+    await expect(page.locator("#variants tr")).toHaveCount(204);
+    await page.getByRole("button", { name: "Largest rank disagreements" }).click();
+    await page.locator("#plot circle").last().click();
+    await expect(page.locator("#detail tbody tr")).toHaveCount(5);
+    await page.getByLabel("Test fold").selectOption("3");
+    await expect(page.locator("#detail tbody")).toHaveCount(0);
+    await expect(page.locator("#variants tr")).toHaveCount(216);
+    await expect(page.getByRole("button", { name: "All records" })).toHaveAttribute("aria-pressed", "true");
+    expect(errors).toEqual([]);
 });
 
 test("model benchmarks work offline with the keyboard on both assays", async ({ page }) => {

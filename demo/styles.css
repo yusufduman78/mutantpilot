@@ -538,7 +538,7 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: 0.9375rem; fo
   .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1240px) {
-  .review-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .review-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .named-study { margin-block: 1rem; }

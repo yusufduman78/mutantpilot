@@ -17,6 +17,12 @@ Open [Model benchmarks](benchmark.html) from **Review the results** or the works
 
 Both assays include the pair mean, the ESM-1v adjustment and published ESM-1v scores. The avGFP chart also shows RidgeCV, gradient boosting and random forest. The archive reports hit counts for only the forest among those three, so the other two show **Not reported**. The random expectation appears only for hits. See the [course report](../docs/course-report.md#overall-ranking-and-fixed-budget-recovery) and [avGFP comparison](../docs/research/2026-12-06-gfp-sequence-feature-baseline.md).
 
+## Model disagreements
+
+Open [Model disagreements](disagreement.html) directly from disk or through **Review the results**. The five-fold avGFP view reproduces the [course report](../docs/course-report.md) rank comparison. Choose **Compare fold 2 shortlists** to see how Pair mean leads on Spearman while published ESM-1v recovers more bright records. Choose a bright record with credit on only one list to inspect the difference. Spotlights preserve the original within-fold ranks and cutoff credits.
+
+This page calculates hits from the archived predictions, including RidgeCV and gradient boosting. Regenerate the offline bundle with `python scripts/build_disagreement_data.py` and run `node --test tests/test_disagreement.cjs` from the repository root.
+
 ## Study library
 
 The active state is saved per browser tab. Keep the tab open during the walkthrough. Use **Save named study** for a durable record in the study library and **Save as copy** to create another record. To update a named study, reopen it from the library and save again. Revealing the current study does not update the recorded reveal state until you save it. Export a JSON backup before deleting browser site data or switching browsers or local server ports. The library stores data in browser local storage under the local workspace URL. Import existing v1 replay JSON or a library export from **Saved studies**. You can still open `demo/index.html` directly from disk, where browser storage behavior depends on the browser.

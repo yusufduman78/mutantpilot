@@ -38,7 +38,7 @@ jobs:
       - name: Verify benchmark and study round trips
         run: |
           python -m unittest discover -s tests -v
-          node --test tests/test_avgfp_study.cjs
+          node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs
 
   classroom-browser:
     name: Classroom smoke tests (Chromium)
