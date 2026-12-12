@@ -20,11 +20,6 @@ REQUIRED_ASSETS = (
     ENTRY,
     "demo/app.js",
     "demo/data.js",
-    "demo/disagreement.html",
-    "demo/disagreement.css",
-    "demo/disagreement-data.js",
-    "demo/disagreement-logic.js",
-    "demo/disagreement-ui.js",
     "demo/history.html",
     "demo/history.js",
     "demo/history-ui.js",
@@ -38,6 +33,35 @@ REQUIRED_ASSETS = (
     "docs/course-report.md",
     "results/gfp_rank_plot_inputs.csv",
 )
+WORKSPACE_ASSETS = (
+    WORKSPACE_ENTRY,
+    "demo/workspace-state.js",
+    "demo/benchmark.html",
+    "demo/benchmark.js",
+    "demo/explorer.html",
+    "demo/explorer.js",
+    "demo/explorer-data.js",
+    "demo/explorer.css",
+    "demo/library.html",
+    "demo/study-library.js",
+    "demo/library-controls.js",
+    "demo/library-ui.js",
+    "demo/report-export.js",
+    "demo/report-download.js",
+    "demo/disagreement.html",
+    "demo/disagreement.css",
+    "demo/disagreement-data.js",
+    "demo/disagreement-logic.js",
+    "demo/disagreement-ui.js",
+    "docs/decisions/gfp-reporter-assay.md",
+    "docs/research/2026-12-02-gfp-measured-baselines.md",
+    "docs/research/2026-12-03-cgregfp-second-assay.md",
+    "docs/research/2026-12-06-gfp-sequence-feature-baseline.md",
+    "results/gfp_archived_sensitivity.json",
+    "results/gfp_rank_comparison.png",
+    "results/gfp_rank_vs_recovery.csv",
+    "results/gfp_rank_vs_recovery.png",
+)
 
 
 def check_assets(root):
@@ -46,7 +70,7 @@ def check_assets(root):
     required = list(REQUIRED_ASSETS)
     if (root / WORKSPACE_ENTRY).exists():
         entry = WORKSPACE_ENTRY
-        required.extend((WORKSPACE_ENTRY, "demo/workspace-state.js"))
+        required.extend(WORKSPACE_ASSETS)
     if (root / "scripts/run_avgfp_study.py").is_file():
         required.append("scripts/templates/avgfp-study.html")
 

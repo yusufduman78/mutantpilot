@@ -1,6 +1,17 @@
 # MutantPilot study workspace
 
-From the repository root, run `python scripts/launch_workspace.py`. Open [the local workspace](http://127.0.0.1:8000/) and pick either prepared study. Use **Reference benchmark** to see average bright hits for a chosen avGFP selection budget across five folds. **History study** returns to the history comparison in the same tab.
+From the repository root, run `python scripts/launch_workspace.py` and open [the local workspace](http://127.0.0.1:8000/). Keep the terminal open during the demo. Press Ctrl+C to stop the server. The seven pages and their data are bundled with the checkout. See [local setup](../docs/local-setup.md) for platform commands, port options and verification.
+
+## Classroom walkthrough
+
+Start at [Workspace](workspace.html). Use the **Workspace** link in any header to return to the prepared studies.
+
+1. Check both assays in [Dataset explorer](explorer.html) before projecting. It shows archived measurements, even when a study is sealed.
+2. Open **Fold 1 · 10 selections** in [History study](history.html). Ask the class which choices overlap, then reveal the results. Return home and repeat with **Fold 2 · 25 selections**. Each home link loads both histories automatically. [Check the expected results](scenarios/README.md#expected-results).
+3. Build a shortlist in [Selection replay](index.html). Choose **Save named study**, then go to [Saved studies](library.html). Export JSON to reopen and edit the study later. Choose **Export HTML report** for a self-contained, read-only file you can present offline. Save again after revealing to update the library copy.
+4. Compare ranking and bright hits in [Model benchmarks](benchmark.html). Open [Model disagreements](disagreement.html) and choose **Compare fold 2 shortlists** to see where the rankings diverge.
+
+**Reference benchmark** jumps to the [five-fold budget chart](index.html#benchmark-title) inside Selection replay.
 
 ## Dataset explorer
 
@@ -25,7 +36,9 @@ This page calculates hits from the archived predictions, including RidgeCV and g
 
 ## Study library
 
-The active state is saved per browser tab. Keep the tab open during the walkthrough. Use **Save named study** for a durable record in the study library and **Save as copy** to create another record. To update a named study, reopen it from the library and save again. Revealing the current study does not update the recorded reveal state until you save it. Export a JSON backup before deleting browser site data or switching browsers or local server ports. The library stores data in browser local storage under the local workspace URL. Import existing v1 replay JSON or a library export from **Saved studies**. You can still open `demo/index.html` directly from disk, where browser storage behavior depends on the browser.
+The current draft belongs to one browser tab. **Save named study** keeps a record across restarts in the same browser profile at the same address and port. Use **Save as copy** to try a change alongside the original. To update a record, reopen it from the library and save again. For **Compare two studies**, pick two replays or two history comparisons from the same archive, fold and budget. Both must be saved after reveal to show outcomes.
+
+Choose **Export JSON** before clearing site data or changing browsers or ports. **Import study JSON** in Saved studies accepts a library export or a v1 replay from **Save study**. You can also open `demo/workspace.html` directly from disk, but browser storage behavior for local files varies.
 
 ## Selection replay
 

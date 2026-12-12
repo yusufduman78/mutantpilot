@@ -1,10 +1,17 @@
+const { spawn } = require("node:child_process");
+const { once } = require("node:events");
 const { readFile } = require("node:fs/promises");
 const path = require("node:path");
+const { createInterface } = require("node:readline");
 const { pathToFileURL } = require("node:url");
 const { chromium, expect, test } = require("@playwright/test");
 
 const demo = path.resolve(__dirname, "../../demo");
 const entry = pathToFileURL(path.join(demo, "index.html")).href;
+const workspacePages = [
+    "workspace.html", "explorer.html", "history.html", "index.html", "library.html", "benchmark.html", "disagreement.html",
+];
+const studyTitle = `Class <b>"A"</b> & 'B'`;
 
 const scenarios = [
     { fold: "1", budget: "10", counts: [84, 840], shared: 0, hits: [0, 1], random: "1.02" },
@@ -199,10 +206,18 @@ test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+function trackNetworkRequests(page) {
+    const requests = [];
+    page.on("request", request => {
+        if (/^https?:/.test(request.url())) requests.push(request.url());
+    });
+    return requests;
+}
+
 test("the workspace header is consistent and marks only the current page", async ({ page }) => {
-    const pages = ["workspace.html", "history.html", "library.html", "index.html", "explorer.html", "benchmark.html", "disagreement.html"];
+    const requests = trackNetworkRequests(page);
     let expectedLinks;
-    for (const file of pages) {
+    for (const file of workspacePages) {
         await page.goto(pathToFileURL(path.join(demo, file)).href);
         const header = page.getByRole("banner");
         await expect(header.locator(".wordmark")).toHaveAttribute("href", "workspace.html");
@@ -213,8 +228,9 @@ test("the workspace header is consistent and marks only the current page", async
             items.map(item => [item.getAttribute("href"), item.textContent]));
         expectedLinks ??= links;
         expect(links).toEqual(expectedLinks);
-        expect(links.map(([href]) => href)).toEqual(expect.arrayContaining([...pages, "index.html#benchmark-title"]));
+        expect(links.map(([href]) => href)).toEqual(expect.arrayContaining([...workspacePages, "index.html#benchmark-title"]));
     }
+    expect(requests).toEqual([]);
 });
 
 test("archived disagreements work offline and reset record selection on comparison changes", async ({ page }) => {
@@ -254,10 +270,7 @@ test("archived disagreements work offline and reset record selection on comparis
 });
 
 test("model benchmarks work offline with the keyboard on both assays", async ({ page }) => {
-    const network = [];
-    page.on("request", request => {
-        if (/^https?:/.test(request.url())) network.push(request.url());
-    });
+    const network = trackNetworkRequests(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
     const review = page.getByRole("region", { name: "Review the results" });
@@ -351,4 +364,213 @@ test("viewing archived measurements leaves a classroom study sealed", async ({ p
     await expect(page.locator("#records tr")).toHaveCount(20);
     await page.getByRole("link", { name: "History study", exact: true }).click();
     await assertSealedComparison(page, scenarios[0]);
+});
+
+async function exportReport(page, testInfo, state) {
+    const saved = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export HTML report" }).click();
+    const download = await saved;
+    const filename = download.suggestedFilename();
+    expect(filename.endsWith(`-${state}-report.html`)).toBe(true);
+    const file = testInfo.outputPath(filename);
+    await download.saveAs(file);
+    return file;
+}
+
+for (const scenario of scenarios) {
+    test(`fold ${scenario.fold} exports sealed and revealed offline HTML reports`, async ({ page }, testInfo) => {
+        await page.goto(new URL("workspace.html", entry).href);
+        await page.getByRole("link", { name: `Open fold ${scenario.fold} study` }).click();
+        await assertSealedComparison(page, scenario);
+        await page.getByLabel("Study title").fill(studyTitle);
+        const sealed = await readFile(await exportReport(page, testInfo, "sealed"), "utf8");
+        const escaped = "Class &lt;b&gt;&quot;A&quot;&lt;/b&gt; &amp; &#39;B&#39;";
+        expect(sealed).toContain(`<title>${escaped}</title>`);
+        expect(sealed).toContain(`<h1>${escaped}</h1>`);
+        expect(sealed).not.toContain(studyTitle);
+        expect(sealed).toContain("<dd>Sealed</dd>");
+        expect(sealed).not.toMatch(/Measured fluorescence|Bright credit|brightWeight|Observed bright hits|hit rate/i);
+        expect(sealed).not.toContain("Expected bright hits for random selection");
+        const measurements = await page.evaluate(fold => {
+            const heldOut = window.AVGFP_DEMO.folds.find(item => item.id === fold);
+            return heldOut.rows.map(row => String(row.measured));
+        }, Number(scenario.fold));
+        expect(measurements.filter(score => sealed.includes(score))).toEqual([]);
+        await assertSealedComparison(page, scenario);
+        await page.getByRole("button", { name: "Reveal measurements" }).click();
+        await assertRevealedComparison(page, scenario);
+        const revealed = await exportReport(page, testInfo, "revealed");
+
+        await inFreshBrowser(async report => {
+            const requests = trackNetworkRequests(report);
+            await report.goto(pathToFileURL(revealed).href);
+            await expect(report).toHaveTitle(studyTitle);
+            await expect(report.getByRole("heading", { level: 1 })).toHaveText(studyTitle);
+            await expect(report.getByText("Revealed", { exact: true })).toBeVisible();
+            const budget = Number(scenario.budget);
+            await expect(report.getByText(`Overlap: ${scenario.shared} of ${budget} shared selections.`)).toBeVisible();
+            for (const [index, side] of ["A", "B"].entries()) {
+                const section = report.locator("section").filter({
+                    has: report.getByRole("heading", { name: `History ${side}` }),
+                });
+                const hits = scenario.hits[index];
+                await expect(section).toContainText(
+                    `Observed bright hits: ${hits.toFixed(2)} of ${budget} (${(100 * hits / budget).toFixed(2)}% hit rate). ` +
+                    `Expected bright hits for random selection: ${scenario.random}.`,
+                );
+                await expect(section.locator("tbody tr")).toHaveCount(budget);
+                await expect(section.getByText("Shared", { exact: true })).toHaveCount(scenario.shared);
+                await expect(section.getByRole("columnheader", { name: "Measured fluorescence" })).toBeVisible();
+            }
+            expect(requests).toEqual([]);
+        });
+    });
+}
+
+const launcherTest = test.extend({
+    origin: async ({}, use) => {
+        const python = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+        const launcher = path.resolve(demo, "../scripts/launch_workspace.py");
+        const server = spawn(python, [launcher, "--port", "0"], { windowsHide: true });
+        let log = "";
+        server.stderr.setEncoding("utf8").on("data", chunk => { log += chunk; });
+        const lines = createInterface({ input: server.stdout });
+        try {
+            await once(server, "spawn");
+            for await (const line of lines) {
+                const match = line.match(/^Open (http:\/\/127\.0\.0\.1:\d+)\//);
+                if (match) {
+                    await use(match[1]);
+                    return;
+                }
+            }
+            throw new Error(`Launcher exited before printing its loopback URL. ${log}`);
+        } finally {
+            lines.close();
+            server.kill();
+        }
+    },
+});
+
+async function allowOnlyLauncher(context, origin, errors) {
+    await context.route("**/*", route => {
+        const url = route.request().url();
+        if (new URL(url).origin === origin) return route.continue();
+        errors.push(url);
+        return route.abort();
+    });
+    context.on("console", message => {
+        if (message.type() === "error") errors.push(message.text());
+    });
+    context.on("weberror", error => errors.push(error.error().message));
+    context.on("response", response => {
+        if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+    });
+    await context.setOffline(false);
+}
+
+launcherTest("the loopback launcher serves all seven views through the workspace header", async ({ page, origin }) => {
+    const errors = [];
+    await allowOnlyLauncher(page.context(), origin, errors);
+    await page.goto(origin + "/");
+    const nav = page.getByRole("navigation", { name: "Workspace" });
+    const home = origin + "/demo/workspace.html";
+    await expect(page).toHaveURL(home);
+    for (const file of [...workspacePages.slice(1), "workspace.html"]) {
+        await nav.locator(`a[href="${file}"]`).click();
+        await expect(page).toHaveURL(origin + "/demo/" + file);
+        await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href", file);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    }
+    await nav.getByRole("link", { name: "Reference benchmark" }).click();
+    await expect(page).toHaveURL(origin + "/demo/index.html#benchmark-title");
+    await expect(page.locator("#benchmark-title")).toBeInViewport();
+    expect(errors).toEqual([]);
+});
+
+launcherTest("named histories survive a Chromium restart and comparisons require two reveals", async ({ origin }, testInfo) => {
+    const profile = testInfo.outputPath("profile");
+    const errors = [];
+    const scenario = scenarios[1];
+    async function withProfile(check) {
+        const context = await chromium.launchPersistentContext(profile, { offline: true, serviceWorkers: "block" });
+        try {
+            await allowOnlyLauncher(context, origin, errors);
+            const page = context.pages()[0];
+            await page.goto(origin + "/");
+            await check(page);
+        } finally {
+            await context.close();
+        }
+    }
+
+    let lists;
+    await withProfile(async page => {
+        await page.getByRole("link", { name: "Open fold 2 study" }).click();
+        await assertSealedComparison(page, scenario);
+        lists = await page.locator("#histories ol").allTextContents();
+        await page.getByLabel("Study title").fill(studyTitle);
+        await page.getByRole("button", { name: "Save named study" }).click();
+        await expect(page.locator(".library-save [role=status]")).toContainText(studyTitle);
+    });
+
+    await withProfile(async page => {
+        const library = page.getByRole("link", { name: "Saved studies", exact: true });
+        const card = name => page.getByRole("article").filter({
+            has: page.getByRole("heading", { name, exact: true }),
+        });
+        const original = card(studyTitle);
+        const copy = card("Second run");
+        const compare = async () => {
+            await original.getByRole("checkbox").check();
+            await copy.getByRole("checkbox").check();
+            await page.getByRole("button", { name: "Compare two studies" }).click();
+        };
+        await library.click();
+        await expect(original).toContainText("fold 2 · 25 selections · Sealed");
+        await expect(original.locator("h3 > *")).toHaveCount(0);
+        await original.getByRole("button", { name: "Save as copy" }).click();
+        page.once("dialog", dialog => dialog.accept("Second run"));
+        await card(studyTitle + " (copy)").getByRole("button", { name: "Rename" }).click();
+        await expect(copy).toContainText("Sealed");
+
+        await original.getByRole("button", { name: "Reopen" }).click();
+        await expect(page.getByLabel("Study title")).toHaveValue(studyTitle);
+        await expect(page.getByLabel("Test fold")).toHaveValue(scenario.fold);
+        await expect(page.getByLabel("Selection budget")).toHaveValue(scenario.budget);
+        await assertSealedComparison(page, scenario);
+        await expect(page.locator("#histories ol")).toHaveText(lists);
+        await page.getByRole("button", { name: "Reveal measurements" }).click();
+        await assertRevealedComparison(page, scenario);
+        await page.getByRole("button", { name: "Save named study" }).click();
+        await library.click();
+        await expect(original).toContainText("Revealed");
+        await expect(copy).toContainText("Sealed");
+        await compare();
+        await expect(page.locator("#comparison-summary")).toHaveText(
+            "Outcomes stay hidden until both studies are saved after reveal.",
+        );
+        await expect(page.locator("#comparison-results")).toBeEmpty();
+
+        await copy.getByRole("button", { name: "Reopen" }).click();
+        await assertSealedComparison(page, scenario);
+        // Use the second CSV on both sides so the comparison must distinguish the two records.
+        await uploadHistory(page, "A", csvPath(scenario, "B"));
+        await expect(page.locator("#overlap")).toContainText("25 of 25");
+        await page.getByRole("button", { name: "Reveal measurements" }).click();
+        await page.getByRole("button", { name: "Save named study" }).click();
+        await library.click();
+        await compare();
+        await expect(page.locator("#comparison-summary")).toHaveText("Same avGFP test fold 2 and budget of 25.");
+        await expect(page.locator("#comparison-results li")).toHaveText([
+            "Second run · History A 3.00 / History B 3.00 bright hits",
+            `${studyTitle} · History A 2.00 / History B 3.00 bright hits`,
+        ]);
+        page.once("dialog", dialog => dialog.accept());
+        await copy.getByRole("button", { name: "Remove" }).click();
+        await page.reload();
+        await expect(page.getByRole("article")).toHaveCount(1);
+        await expect(original).toContainText("Revealed");
+    });
+    expect(errors).toEqual([]);
 });
