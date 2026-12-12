@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · Model disagreements</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="disagreement.css">
+  <script defer src="disagreement-data.js"></script>
+  <script defer src="disagreement-logic.js"></script>
+  <script defer src="disagreement-ui.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to comparison</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav aria-label="Workspace">
+        <a href="workspace.html">Workspace</a>
+        <a href="history.html">History study</a>
+        <a href="library.html">Saved studies</a>
+        <a href="index.html">Selection replay</a>
+        <a href="explorer.html">Dataset explorer</a>
+        <a href="index.html#benchmark-title">Reference benchmark</a>
+        <a href="benchmark.html">Model benchmarks</a>
+        <a href="disagreement.html" aria-current="page">Model disagreements</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-width" tabindex="-1">
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="intro-label">Archived avGFP · Prediction errors</p>
+        <h1 id="title">When rankings and shortlists disagree</h1>
+        <p class="intro-description">Spearman measures how well a method orders the whole fold. Moving records up or down below 25th place can improve that ordering while leaving every bright hit unchanged.</p>
+      </div>
+      <aside class="example">
+        <h2>Try fold 2</h2>
+        <p>Pair mean ranks the fold more accurately than published ESM-1v, yet finds only 3 bright records to ESM-1v’s 5. Which records make the difference?</p>
+        <button type="button" id="example" class="button button-secondary">Compare fold 2 shortlists</button>
+      </aside>
+    </section>
+    <p class="notice">This page shows historical avGFP measurements. It never reads or changes sealed classroom studies. The cgreGFP archive contains aggregate results only.</p>
+    <noscript>Enable JavaScript to compare the bundled records.</noscript>
+    <p id="failure" role="alert" hidden></p>
+
+    <section aria-label="Compare methods" id="comparison">
+      <div class="controls">
+        <div class="form-field">
+          <label for="method-a" class="a">Method A</label>
+          <div class="select-wrap"><select id="method-a"></select></div>
+        </div>
+        <div class="form-field">
+          <label for="method-b" class="b">Method B</label>
+          <div class="select-wrap"><select id="method-b"></select></div>
+        </div>
+        <div class="form-field">
+          <label for="fold">Test fold</label>
+          <div class="select-wrap"><select id="fold">
+            <option value="0">All 5 folds (1,084)</option>
+            <option value="1">Fold 1</option>
+            <option value="2">Fold 2</option>
+            <option value="3">Fold 3</option>
+            <option value="4">Fold 4</option>
+            <option value="5">Fold 5</option>
+          </select></div>
+        </div>
+      </div>
+      <div id="summary" aria-live="polite" tabindex="-1"></div>
+      <p class="section-caption" id="reading"></p>
+      <details class="context">
+        <summary>How ranks, bright hits and ties work</summary>
+        <p>Higher fluorescence means brighter. Within each held-out fold, the lowest score starts at 0% and the highest ends at 100%. Equal scores share the average of their rank percentiles. The smaller absolute distance from the measured percentile wins the closer count. Errors within 0.000000001 percentile points of each other tie.</p>
+        <p>Spearman correlates measured and predicted ranks. Higher values indicate closer agreement across the list. The five-fold summary weights each correlation by its fold size and gives each fold equal weight for expected hits.</p>
+        <p>Each method gets 25 places per fold. A hit lands in the brightest 10% measured in that fold, rounded up. Ties share the remaining places at either cutoff. Multiply selection credit by bright credit to get expected hits for a record.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="spotlight-title">
+      <div class="shortlist-header">
+        <h2 id="spotlight-title">Explore the records</h2>
+        <a href="#records">Go to record table</a>
+      </div>
+      <div id="spotlights" role="group" aria-label="Record spotlight">
+        <button class="button button-quiet" data-spot="all">All records</button>
+        <button class="button button-quiet" data-spot="largest">Largest rank disagreements</button>
+        <button class="button button-quiet" data-spot="budget">Budget-25 shortlist disagreements</button>
+        <button class="button button-quiet" data-spot="favorB">Cases favoring Method B</button>
+      </div>
+      <p id="scope" role="status" class="section-caption"></p>
+      <div class="panels">
+        <article class="card">
+          <h2 id="plot-title">Measured vs predicted</h2>
+          <p id="plot-note" class="section-caption"></p>
+          <div id="legend"></div>
+          <svg id="plot" viewBox="0 0 500 340" role="img" aria-labelledby="plot-title plot-note" aria-describedby="plot-help"></svg>
+          <p class="field-hint" id="plot-help">The dashed line marks exact agreement. Select a point or use the <a href="#records">record table</a> to inspect both predictions.</p>
+        </article>
+        <article class="card">
+          <h2>How far apart are the methods?</h2>
+          <p class="section-caption">Absolute gap between A and B’s predicted ranks in percentile points. Longer bars mean more records.</p>
+          <div id="bars" aria-hidden="true"></div>
+          <details>
+            <summary>View distribution as a table</summary>
+            <table>
+              <thead><tr><th>Gap in percentile points</th><th>Records</th></tr></thead>
+              <tbody id="distribution"></tbody>
+            </table>
+          </details>
+        </article>
+      </div>
+      <div class="panels">
+        <article class="card" id="detail" tabindex="-1" aria-labelledby="detail-title"></article>
+        <article class="card" id="records" tabindex="-1">
+          <h2>Record table</h2>
+          <p class="section-caption" id="table-note"></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Variant records">
+            <table aria-describedby="table-note">
+              <thead id="columns"></thead>
+              <tbody id="variants"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="context" aria-labelledby="report">
+      <h2 id="report">Course report · 30 other avGFP splits</h2>
+      <p>In a separate comparison, adding an ESM-1v adjustment to Pair mean improved weighted Spearman in <strong>29/30</strong> splits and improved mean hits at 25 in <strong>11/30</strong>. Each split used five folds. The adjusted model is separate from the published ESM-1v scores above.</p>
+      <p>The records here come from the original split (seed 42). The findings apply to this measured panel. Most fluorescence scores cluster near the bright end, and results vary across folds.</p>
+      <p>This page calculates hit counts from archived predictions for all five methods, including RidgeCV and gradient boosting. The <a href="benchmark.html">model benchmarks</a> page shows only previously reported hit counts.</p>
+      <div class="links">
+        <a href="../docs/course-report.md">Course report</a>
+        <a href="../results/gfp_rank_comparison.png">Rank comparison figure</a>
+        <a href="../results/gfp_rank_vs_recovery.png">Rank vs recovery figure</a>
+        <a href="../results/gfp_archived_sensitivity.json">Repeated split data</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
