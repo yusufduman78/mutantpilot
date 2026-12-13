@@ -22,6 +22,7 @@ EXPECTED_FIGURES = (
     ROOT / "results" / "gfp_rank_vs_recovery.png",
     ROOT / "results" / "gfp_archived_sensitivity.png",
     ROOT / "results" / "gfp_training_size_comparison.png",
+    ROOT / "docs" / "images" / "workspace-preview.png",
 )
 DRAWING_NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
 
@@ -73,14 +74,17 @@ class CoursePresentationTests(unittest.TestCase):
             self.assertEqual(len(notes_files), EXPECTED_SLIDES)
 
             all_slide_text: list[str] = []
+            all_note_text: list[str] = []
             for idx, (slide_xml, note_xml) in enumerate(zip(slide_files, notes_files), start=1):
                 slide_text = extract_xml_text(archive, slide_xml)
                 note_text = extract_xml_text(archive, note_xml)
                 self.assertGreater(len(slide_text), 40, f"Slide {idx} text unexpectedly short")
                 self.assertGreater(len(note_text), 40, f"Slide {idx} speaker notes missing or short")
                 all_slide_text.append(slide_text)
+                all_note_text.append(note_text)
 
             combined = "\n".join(all_slide_text)
+            combined_all = "\n".join(all_slide_text + all_note_text)
             for token in (
                 "1,084",
                 "1,169",
@@ -91,6 +95,9 @@ class CoursePresentationTests(unittest.TestCase):
                 "29/30",
                 "11/30",
                 "22/30",
+                "17/30",
+                "18/30",
+                "10/30",
                 "4.005",
                 "2.568",
                 "589",
@@ -98,9 +105,25 @@ class CoursePresentationTests(unittest.TestCase):
                 "N121S",
                 "Sarkisyan",
                 "Somermeyer",
-                "0f14a68",
+                "15c53a2",
+                "92",
+                "48",
+                "41",
+                "34",
+                "17",
             ):
                 self.assertIn(token, combined, f"Expected verified token missing from deck: {token}")
+            self.assertNotIn("0f14a68", combined_all, "Stale revision 0f14a68 still present in deck or notes")
+            for bad_phrase in (
+                "both metrics improved in 22 of 30",
+                "both metrics improve in 22 of 30",
+                "both improved in 22 of 30",
+            ):
+                self.assertNotIn(
+                    bad_phrase,
+                    combined_all.lower(),
+                    f"Incorrect cgreGFP joint count wording found in deck or notes: {bad_phrase}",
+                )
 
     def test_embedded_figures_match_checked_in_pngs(self):
         expected_bytes = {path.name: path.read_bytes() for path in EXPECTED_FIGURES}
