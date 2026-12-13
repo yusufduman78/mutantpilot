@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5ed">
   <title>MutantPilot · Model benchmarks</title>
+  <link rel="stylesheet" href="generalization.css">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="benchmark.js" defer></script>
@@ -103,6 +104,24 @@
         <li id="forest-source" hidden><a href="../docs/course-report.md#what-local-sequence-context-adds-on-avgfp">Random forest hit counts</a></li>
       </ul>
     </section>
+
+    <section class="generalization" id="generalization" aria-labelledby="generalization-title">
+      <h2 id="generalization-title">Does this result generalize?</h2>
+      <p class="intro-description">What the archive can and cannot support beyond the two GFP panels it was measured on.</p>
+      <p class="generalization-warning" id="generalization-failure" role="alert" hidden></p>
+      <div id="generalization-content">
+        <noscript><p class="section-caption">Enable JavaScript to view the coverage tables, or read the linked research note.</p></noscript>
+      </div>
+      <ul class="source-links">
+        <li><a href="../docs/research/2026-12-13-generalization-evidence.md">Generalization evidence note</a></li>
+        <li><a href="../results/gfp_rank_vs_recovery.csv">Per-fold comparison rows</a></li>
+        <li><a href="../results/gfp_archived_sensitivity.json">Archived sensitivity summary</a></li>
+        <li><a href="../results/proteingym_gfp_published_scores.csv">Published ProteinGym scores</a></li>
+      </ul>
+    </section>
   </main>
+  <script src="generalization-data.js"></script>
+  <script src="generalization-logic.js"></script>
+  <script src="generalization-ui.js"></script>
 </body>
 </html>

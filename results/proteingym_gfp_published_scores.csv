@@ -1,0 +1,3 @@
+assay,dms_id,setting,model,metric,value,scored_records,single_substitutions,multiple_substitutions,source_file
+avGFP,GFP_AEQVI_Sarkisyan_2016,zero-shot,ESM-1v (ensemble),Spearman,0.103,51714,1084,50630,benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv
+cgreGFP,D7PM05_CLYGR_Somermeyer_2022,zero-shot,ESM-1v (ensemble),Spearman,0.064,24515,1169,23346,benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv
