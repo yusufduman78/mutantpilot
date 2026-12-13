@@ -1,0 +1,132 @@
+import json
+import sys
+import unittest
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from build_metric_conflict_data import (
+    ADJUSTED_METHOD, BASELINE_METHOD, OUTPUT, SENSITIVITY_FILE, build_bundle, reconcile, split_changes,
+)
+from summarize_gfp_sensitivity import ABS_TOL, ASSAY_SIZES, COMPARISON_FILE, METRICS, SPLIT_SEED, read_csv
+from evaluate_gfp_rank_vs_recovery import RESULTS, SEEDS
+
+PUBLISHED_OPPOSITE = {"avGFP": 18, "cgreGFP": 10}
+PUBLISHED_JOINT = {
+    "avGFP": {"both_improve": 11, "both_decline": 1, "opposite": 18, "tied": 0},
+    "cgreGFP": {"both_improve": 17, "both_decline": 3, "opposite": 10, "tied": 0},
+}
+
+
+def sign(value):
+    if abs(value) <= ABS_TOL:
+        return 0
+    return 1 if value > 0 else -1
+
+
+def joint_counts(splits):
+    counts = Counter({"both_improve": 0, "both_decline": 0, "opposite": 0, "tied": 0})
+    for seed in SEEDS[1:]:
+        spearman, hits = (sign(splits[seed][metric]) for metric in ("spearman", "hits"))
+        if not spearman or not hits:
+            counts["tied"] += 1
+        elif spearman > 0 and hits > 0:
+            counts["both_improve"] += 1
+        elif spearman < 0 and hits < 0:
+            counts["both_decline"] += 1
+        else:
+            counts["opposite"] += 1
+    return counts
+
+
+class MetricConflictDataTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = read_csv(RESULTS / COMPARISON_FILE)
+        cls.sensitivity = json.loads((RESULTS / SENSITIVITY_FILE).read_text(encoding="utf-8"))
+        cls.changes = split_changes(cls.rows)
+
+    def test_published_direction_conflicts_are_reproduced_from_the_comparison_rows(self):
+        for assay, splits in self.changes.items():
+            with self.subTest(assay=assay):
+                counts = joint_counts(splits)
+                self.assertEqual(dict(counts), PUBLISHED_JOINT[assay])
+                self.assertEqual(counts["opposite"], PUBLISHED_OPPOSITE[assay])
+                self.assertEqual(sum(counts.values()), len(SEEDS) - 1)
+
+    def test_original_split_is_separate_and_cgregfp_hits_are_tied(self):
+        for assay, splits in self.changes.items():
+            self.assertIn(SPLIT_SEED, splits)
+            self.assertEqual(len(splits), len(SEEDS))
+        self.assertEqual(sign(self.changes["avGFP"][SPLIT_SEED]["spearman"]), 1)
+        self.assertEqual(sign(self.changes["avGFP"][SPLIT_SEED]["hits"]), -1)
+        self.assertEqual(self.changes["cgreGFP"][SPLIT_SEED]["hits"], 0)
+
+    def test_marginal_counts_match_the_archived_sensitivity_summary(self):
+        for assay, splits in self.changes.items():
+            for metric in METRICS:
+                repeats = [splits[seed][metric] for seed in SEEDS[1:]]
+                summary = self.sensitivity["paired_changes"][assay][metric]["repeats"]
+                with self.subTest(assay=assay, metric=metric):
+                    self.assertEqual(sum(sign(value) > 0 for value in repeats), summary["higher"])
+                    self.assertEqual(sum(sign(value) < 0 for value in repeats), summary["lower"])
+                    self.assertEqual(sum(sign(value) == 0 for value in repeats), summary["tied"])
+
+    def test_reconcile_rejects_a_summary_that_disagrees_with_the_rows(self):
+        for mutate, message in (
+            (lambda s: s.__setitem__("selection_budget", 10), "selection budget"),
+            (lambda s: s.__setitem__("original_split_seed", 7), "original split"),
+            (lambda s: s.__setitem__("repeated_split_seeds", [1, 2]), "different set of splits"),
+            (lambda s: s["paired_changes"]["avGFP"]["hits"].__setitem__("unit", "other"), "unit"),
+            (lambda s: s["paired_changes"]["avGFP"]["hits"].__setitem__("original", 0.5), "Original"),
+            (lambda s: s["paired_changes"]["avGFP"]["spearman"]["repeats"].__setitem__("higher", 28),
+             "Repeat direction counts"),
+            (lambda s: s["paired_changes"]["cgreGFP"]["hits"]["repeats"].__setitem__("tied", 1),
+             "Repeat direction counts"),
+        ):
+            sensitivity = json.loads(json.dumps(self.sensitivity))
+            mutate(sensitivity)
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                reconcile(self.changes, sensitivity)
+
+    def test_reconcile_accepts_the_published_summary(self):
+        reconcile(self.changes, json.loads(json.dumps(self.sensitivity)))
+
+    def test_rejects_missing_split_seeds_and_malformed_rows(self):
+        with self.assertRaisesRegex(ValueError, "Incomplete or unexpected"):
+            split_changes([row for row in self.rows if int(row["seed"]) != 100])
+        for field, value, message in (
+            ("assay", "other", "Unexpected assay"),
+            ("budget", "10", "selection budget"),
+            ("fold", "6", "Unexpected fold"),
+            ("pair_spearman", "nan", "Non-finite"),
+            ("adjusted_hits", "inf", "Non-finite"),
+        ):
+            rows = [dict(self.rows[0], **{field: value})] + self.rows[1:]
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
+                split_changes(rows)
+        for field in ("seed", "fold", "pair_hits"):
+            rows = [dict(self.rows[0], **{field: ""})] + self.rows[1:]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                split_changes(rows)
+
+    def test_bundle_shape_methods_and_record_counts(self):
+        bundle = json.loads(OUTPUT.read_text(encoding="utf-8").split("= ", 1)[1].rstrip().rstrip(";"))
+        self.assertEqual(bundle["baseline_method"], BASELINE_METHOD)
+        self.assertEqual(bundle["adjusted_method"], ADJUSTED_METHOD)
+        self.assertEqual(bundle["original_split_seed"], SPLIT_SEED)
+        self.assertEqual(bundle["repeated_split_seeds"], list(SEEDS[1:]))
+        self.assertEqual(bundle["metric_units"], dict(METRICS))
+        self.assertEqual(set(bundle["assays"]), set(ASSAY_SIZES))
+        for assay, panel in bundle["assays"].items():
+            with self.subTest(assay=assay):
+                self.assertEqual(panel["records"], ASSAY_SIZES[assay])
+                self.assertEqual([repeat["seed"] for repeat in panel["repeats"]], list(SEEDS[1:]))
+                self.assertEqual(panel["original"], self.changes[assay][SPLIT_SEED])
+                for repeat in panel["repeats"]:
+                    seed = repeat["seed"]
+                    self.assertEqual({key: repeat[key] for key in METRICS}, self.changes[assay][seed])
+
+    def test_checked_in_bundle_is_reproducible(self):
+        self.assertEqual(OUTPUT.read_bytes(), build_bundle().encode("utf-8"))

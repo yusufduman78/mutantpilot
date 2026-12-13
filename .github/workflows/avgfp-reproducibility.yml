@@ -34,11 +34,12 @@ jobs:
         run: |
           python scripts/evaluate_avgfp_training_size.py
           python scripts/export_avgfp_demo_data.py
-          git diff --exit-code -- results/avgfp_training_size.csv demo/data.js
+          python scripts/build_metric_conflict_data.py
+          git diff --exit-code -- results/avgfp_training_size.csv demo/data.js demo/metric-conflict-data.js
       - name: Verify benchmark and study round trips
         run: |
           python -m unittest discover -s tests -v
-          node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs
+          node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs
 
   classroom-browser:
     name: Classroom smoke tests (Chromium)

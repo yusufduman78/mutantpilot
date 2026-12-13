@@ -9,7 +9,7 @@ Start at [Workspace](workspace.html). Use the **Workspace** link in any header t
 1. Check both assays in [Dataset explorer](explorer.html) before projecting. It shows archived measurements, even when a study is sealed.
 2. Open **Fold 1 · 10 selections** in [History study](history.html). Ask the class which choices overlap, then reveal the results. Return home and repeat with **Fold 2 · 25 selections**. Each home link loads both histories automatically. [Check the expected results](scenarios/README.md#expected-results).
 3. Build a shortlist in [Selection replay](index.html). Choose **Save named study**, then go to [Saved studies](library.html). Export JSON to reopen and edit the study later. Choose **Export HTML report** for a self-contained, read-only file you can present offline. Save again after revealing to update the library copy.
-4. Compare ranking and bright hits in [Model benchmarks](benchmark.html). Open [Model disagreements](disagreement.html) and choose **Compare fold 2 shortlists** to see where the rankings diverge.
+4. Compare ranking and bright hits in [Model benchmarks](benchmark.html). Scroll to **Do the two metrics agree?** to show how often the two metrics disagree across repeated splits. Open [Model disagreements](disagreement.html) and choose **Compare fold 2 shortlists** to see where the rankings diverge.
 
 **Reference benchmark** jumps to the [five-fold budget chart](index.html#benchmark-title) inside Selection replay.
 
@@ -27,6 +27,14 @@ The explorer shows historical avGFP outcomes without changing a sealed study. Ke
 Open [Model benchmarks](benchmark.html) from **Review the results** or the workspace navigation. The page also runs directly from disk without a server or internet connection. Switch between weighted Spearman rank agreement and mean bright hits at 25 selections on the original five folds (seed 42).
 
 Both assays include the pair mean, the ESM-1v adjustment and published ESM-1v scores. The avGFP chart also shows RidgeCV, gradient boosting and random forest. The archive reports hit counts for only the forest among those three, so the other two show **Not reported**. The random expectation appears only for hits. See the [course report](../docs/course-report.md#overall-ranking-and-fixed-budget-recovery) and [avGFP comparison](../docs/research/2026-12-06-gfp-sequence-feature-baseline.md).
+
+### Do the two metrics agree?
+
+The same page ends with a read-only comparison of the two headline metrics across the repeated position splits. One panel per assay shows how often weighted Spearman and bright-hit recovery moved in the same direction, as the ESM-1v adjustment minus the amino-acid pair mean. A decorative bar chart sits beside a keyboard-accessible table with the same counts.
+
+Opposite directions appear in 18 of 30 avGFP splits and 10 of 30 cgreGFP splits. The original split (seed 42) is listed separately, because its cgreGFP hit count is unchanged and ties rather than pointing either way. The repeats reuse the same measured records, so read the counts as a description of this archive and not as a significance test. Counting one metric at a time cannot produce the joint counts: cgreGFP improved on each metric in 22 of 30 splits but on both together in only 17. [Research note](../docs/research/2026-12-13-metric-direction-conflicts.md)
+
+Regenerate the bundle with `python3 scripts/build_metric_conflict_data.py`, which fails if the per-split changes stop matching [the archived sensitivity summary](../results/gfp_archived_sensitivity.json). Run `python3 -m unittest tests.test_metric_conflict_data` and `node --test tests/test_metric_conflict.cjs` from the repository root.
 
 ## Model disagreements
 
