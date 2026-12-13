@@ -29,6 +29,7 @@ PREDICTIONS_FILE = "gfp_sequence_feature_predictions.csv"
 ABLATION_FILE = "avgfp_context_ablation.csv"
 TRAINING_FILES = {"avGFP": "avgfp_training_size.csv", "cgreGFP": "cgregfp_training_size.csv"}
 LITERATURE_FILE = "proteingym_gfp_published_scores.csv"
+ROWS_FILE = "gfp_rank_plot_inputs.csv"
 ABLATION_SEEDS = (SPLIT_SEED, *range(100, 105))
 # Values match when they agree to well below the precision shown on the page.
 MATCH_TOL = 1e-9
@@ -43,6 +44,14 @@ PROTEINGYM = {
     "commit": "144fe22b07dfaeec2b366f2346203a9838a55b4c",
     "repository": "https://github.com/OATML-Markslab/ProteinGym",
 }
+# The only published rows the comparison accepts: the pinned zero-shot ESM-1v Spearman per assay.
+PUBLISHED_ROW = {
+    "setting": "zero-shot",
+    "model": "ESM-1v (ensemble)",
+    "metric": "Spearman",
+    "source_file": "benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv",
+}
+PUBLISHED_DMS_IDS = {"avGFP": "GFP_AEQVI_Sarkisyan_2016", "cgreGFP": "D7PM05_CLYGR_Somermeyer_2022"}
 TEAM_PROTOCOL = {
     "metric": "Spearman",
     "record_set": "single substitutions",
@@ -125,6 +134,9 @@ def sequence_feature_spearman(results, original):
         raise ValueError(f"Missing prediction columns: {', '.join(missing)}.")
     if len({row["mutant"] for row in rows}) != len(rows):
         raise ValueError("Duplicate variant in the sequence-feature predictions.")
+    archived = {(row["fold"], row["mutant"]) for row in read_csv(results / ROWS_FILE)}
+    if {(row["fold"], row["mutant"]) for row in rows} != archived:
+        raise ValueError(f"Sequence-feature predictions cover different variants or folds from {ROWS_FILE}.")
     folds = defaultdict(list)
     for row in rows:
         folds[int(row["fold"])].append(row)
@@ -334,6 +346,11 @@ def literature(results, original):
     entries = []
     for row in rows:
         assay = row["assay"]
+        expected = {**PUBLISHED_ROW, "dms_id": PUBLISHED_DMS_IDS[assay]}
+        wrong = [field for field, value in expected.items() if row.get(field) != value]
+        if wrong:
+            raise ValueError(f"The published {assay} row is not the pinned zero-shot ESM-1v Spearman: "
+                             f"unexpected {', '.join(wrong)}.")
         singles, multiples, scored = (int(row[key]) for key in
                                       ("single_substitutions", "multiple_substitutions", "scored_records"))
         if singles != ASSAY_SIZES[assay]:

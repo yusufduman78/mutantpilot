@@ -23,12 +23,17 @@ dataset was imported. Every team value comes from a tracked table:
 offline bundle `demo/generalization-data.js`. The build fails if any of these checks fails:
 
 - The tracked sensitivity summary is not exactly what `summarize_gfp_sensitivity.py` derives from the fold rows.
+- The sequence-feature table does not hold the same variant IDs in the same folds as
+  [`results/gfp_rank_plot_inputs.csv`](../../results/gfp_rank_plot_inputs.csv). This check
+  establishes the same records and the same folds by ID only. It does not check the measured scores.
 - The `pair_mean` and `esm1v_score` columns of the sequence-feature table no longer reproduce the
-  archived seed 42 Spearman values. This confirms that table uses the same folds.
+  archived seed 42 Spearman values. This shows that the archived aggregate values agree.
 - The two archived random forest runs disagree at four decimals. This covers the per-variant
   predictions and the context ablation.
 - The values in the existing benchmark chart (`demo/benchmark.js`) differ from the archive, or the
   chart shows a value the archive does not report.
+- The published ProteinGym row is not the pinned zero-shot ESM-1v (ensemble) Spearman for the
+  expected assay: its DMS ID, model, setting, metric or source file differs.
 - The ProteinGym single-substitution counts differ from the records the archive retains.
 
 ## Method and findings
@@ -120,7 +125,7 @@ Upstream files at the pinned commit, with SHA-256 checksums of the full files:
 ### Limitations
 
 - The ProteinGym values are transcribed and rounded to three decimals, as published. The offline
-  build cannot re-download them. It checks only their internal consistency and the single-substitution counts.
+  build cannot re-download them. It checks that each row names the pinned assay, model, setting, metric and source file, that its counts add up, and that its single-substitution counts match the archive. It cannot check the values themselves.
 - ProteinGym states that its summary scripts correct for biases across assays. The per-assay values
   used here come from the per-assay table, not from those summaries.
 

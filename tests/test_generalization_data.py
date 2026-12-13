@@ -156,6 +156,55 @@ class GeneralizationBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ProteinGym lists 1083 avGFP single substitutions"):
             self.build()
 
+    def test_published_row_from_another_source_fails_the_build(self):
+        wrong = {
+            "dms_id": "GFP_AEQVI_Other_2020",
+            "model": "ESM2 (15B)",
+            "setting": "supervised",
+            "metric": "Kendall",
+            "source_file": "benchmarks/DMS_supervised/substitutions/Spearman/"
+                           "DMS_substitutions_Spearman_DMS_level_fold_contiguous_5.csv",
+        }
+        cases = [{field: value} for field, value in wrong.items()] + [wrong]
+        for case in cases:
+            with self.subTest(fields=sorted(case)):
+                shutil.copyfile(RESULTS / LITERATURE_FILE, self.results / LITERATURE_FILE)
+
+                def change(fields, rows, case=case):
+                    rows[0].update(case)
+                    return fields, rows
+                self.rewrite_csv(LITERATURE_FILE, change)
+                pattern = "not the pinned zero-shot ESM-1v Spearman: unexpected " + re.escape(
+                    ", ".join(field for field in ("setting", "model", "metric", "source_file", "dms_id")
+                              if field in case))
+                with self.assertRaisesRegex(ValueError, pattern):
+                    self.build()
+
+    def test_cgregfp_row_must_name_its_own_assay(self):
+        def change(fields, rows):
+            rows[1]["dms_id"] = rows[0]["dms_id"]
+            return fields, rows
+        self.rewrite_csv(LITERATURE_FILE, change)
+        with self.assertRaisesRegex(ValueError, "published cgreGFP row .* unexpected dms_id"):
+            self.build()
+
+    def test_renamed_or_moved_prediction_record_fails_the_build(self):
+        def rename(fields, rows):
+            rows[0]["mutant"] = "Z999Z"
+            return fields, rows
+
+        def move(fields, rows):
+            first = rows[0]["fold"]
+            other = next(row for row in rows if row["fold"] != first)
+            rows[0]["fold"], other["fold"] = other["fold"], first
+            return fields, rows
+        for change in (rename, move):
+            with self.subTest(change=change.__name__):
+                shutil.copyfile(RESULTS / PREDICTIONS_FILE, self.results / PREDICTIONS_FILE)
+                self.rewrite_csv(PREDICTIONS_FILE, change)
+                with self.assertRaisesRegex(ValueError, "cover different variants or folds"):
+                    self.build()
+
     def test_validation_units_and_repeat_counts(self):
         within = self.bundle["comparisons"]["within"]
         self.assertEqual([row["splits"] for row in within], [31, 31, 1, 6, 1])
