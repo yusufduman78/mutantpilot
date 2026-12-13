@@ -129,6 +129,15 @@ class MetricConflictDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate assay, split seed and fold key"):
             split_changes(relabelled)
 
+    def test_rejects_a_changed_test_record_total(self):
+        """A fold that keeps its key and a valid size but miscounts records breaks split coverage."""
+        target = ("cgreGFP", 100, 1)
+        altered = [dict(row, test_variants=str(int(row["test_variants"]) + 1)) if (
+            (row["assay"], int(row["seed"]), int(row["fold"])) == target
+        ) else row for row in self.rows]
+        with self.assertRaisesRegex(ValueError, "Unexpected test coverage for cgreGFP split 100"):
+            split_changes(altered)
+
     def test_unaltered_rows_still_give_the_published_conflict_counts(self):
         """The stricter validation must not change the numbers the page ships."""
         for assay, expected in PUBLISHED_OPPOSITE.items():

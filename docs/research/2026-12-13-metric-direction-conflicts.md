@@ -56,8 +56,9 @@ the single split where Spearman declined is also the only split where both metri
 
 ### Correction needed in the published text
 
-> **cgreGFP, 22 of 30.** The course report, the README and the presentation outline each say that in
-> cgreGFP "both metrics improved in 22 of 30 splits". That reads as a joint count, and the joint
+> **cgreGFP, 22 of 30.** The course report, the README, the presentation outline and the slide 5
+> speaker notes each state, in slightly different words, that both cgreGFP metrics improved in 22 of
+> 30 splits. That reads as a joint count, and the joint
 > count is **17 of 30**. Each metric improved **on its own** in 22 of 30 splits: weighted Spearman in
 > 22 of 30 and bright hits in 22 of 30. Both improved **together** in only **17 of 30**, with 10 of
 > 30 opposite and 3 of 30 declining together.
