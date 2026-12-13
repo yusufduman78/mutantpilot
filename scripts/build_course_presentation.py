@@ -1119,21 +1119,22 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
     # Bottom: Team Contributions
     add_rect(s10, 0.55, 4.10, 12.23, 2.75, WHITE, line_color=BORDER, line_pt=0.95, rounded=True)
     add_rect(s10, 0.55, 4.10, 12.23, 0.40, NAVY)
-    add_textbox(s10, 0.75, 4.14, 11.80, 0.32, "Team Contributions (CENG461 Group 16 · Based on Merged Pull Requests)", font_size=12.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(s10, 0.75, 4.14, 11.80, 0.32, "Team Contributions (CENG461 Group 16)", font_size=12.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
     add_bullets(
         s10, 0.72, 4.58, 11.88, 2.18,
         [
-            ("Yusuf Duman:", "Baseline comparisons & data audit (PR #9), CSV scenarios (PR #24), benchmarks view (PR #26), standalone runner (PR #28), workspace shell, library, Chromium harness, sensitivity summary, initial draft & launcher (PRs #38–#43), Shadow DOM report preview (PR #51), stale-tab guard (PR #52), metric-conflict panels (PR #59), explorer source coverage (PR #60), generalization evidence (PR #61), disagreement-error study (PR #63), interface redesign (PR #64)."),
-            ("Ahmet Emir Coşkun:", "67-feature sequence modeling harness & pinned research environment (PR #14), plus independent macOS arm64 reproduction of the 30-fold sequence-context ablation (PR #15 review)."),
-            ("İshak Bedir Yorgancı:", "Two-assay rank vs. recovery evaluation & context ablation (PR #15), training-size learning curves (PRs #16, #21), assay scope decision (PR #17), offline HTML export (PR #45), dataset explorer (PR #47), disagreement explainer (PR #48), workspace verification & final course deliverables/deck freeze (PRs #49–#50, Issue #37)."),
+            ("Yusuf Duman:", "Researched and prepared the experimental data, examined sequence features, and took part in model development and evaluation."),
+            ("Ahmet Emir Coşkun:", "Researched variant representation and prediction methods, and developed and compared models."),
+            ("İshak Bedir Yorgancı:", "Developed the ranking and evaluation methods and visualized the results."),
+            ("All three members:", "Took part in data selection, model experiments, and interpreting the results."),
         ],
-        font_size=10, space_after=3,
+        font_size=11.5, space_after=6,
     )
     set_notes(
         s10,
-        "Close with three clear, defensible conclusions and explicit practical limits. Emphasize that MutantPilot evaluates "
+        "Close with four clear, defensible conclusions and explicit practical limits. Emphasize that MutantPilot evaluates "
         "head-to-head retrospective prioritization on two measured GFP panels; prospective lab performance, time savings, or "
-        "cost reductions require separate experimental evidence. Acknowledge all three authors' merged PR contributions and "
+        "cost reductions require separate experimental evidence. Acknowledge all three authors' roles and "
         "invite audience questions on position leakage, cutoff tie-breaking, random expectation, and repeated-split sensitivity.",
     )
 
