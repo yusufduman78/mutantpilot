@@ -18,7 +18,7 @@ const statuses = report => Object.fromEntries(report.checks.map(check => [check.
 function fixture(documented) {
     return {
         documented,
-        folds: [{ fold: 1, positions: 2, records: 5 }, { fold: 2, positions: 1, records: 4 }],
+        folds: [1, 2, 3, 4, 5].map(fold => ({ fold, positions: fold === 1 ? 2 : 1, records: fold === 1 ? 3 : 2 })),
         checks: [
             { id: "records", label: "Records", status: "verified", detail: "Counted.", evidence: [] },
             { id: "positions", label: "Positions", status: "verified", detail: "Counted.", evidence: [] },
@@ -33,7 +33,8 @@ test("the bundled archive matches every documented total for both assays", () =>
         avGFP: coverage.countRows(explorer.readAvGfp(archive)),
         cgreGFP: coverage.countFolds(sources.assays.cgreGFP.folds),
     };
-    same({ ...counted.avGFP }, { records: 1084, positions: 233, scores: 1084 });
+    same({ ...counted.avGFP }, { records: 1084, positions: 233, scores: 1084, range: clone(counted.avGFP.range) });
+    same(counted.avGFP.range.map(value => value.toFixed(6)), ["1.298941", "3.649322", "4.113576"]);
     same({ ...counted.cgreGFP }, { records: 1169, positions: 234 });
     for (const assay of ["avGFP", "cgreGFP"]) {
         const report = coverage.assess(sources.assays[assay], counted[assay]);
@@ -48,6 +49,9 @@ test("the bundled archive matches every documented total for both assays", () =>
     same(av.exclusions.items.map(item => item.count), [50630]);
     assert.equal(statuses(av).records, "verified");
     assert.match(av.checks.find(check => check.id === "records").detail, /^1,084 counted, 1,084 documented\./);
+    assert.equal(statuses(av).range, "verified");
+    assert.equal(av.checks.find(check => check.id === "range").detail,
+        "Loaded rows span 1.298941 to 4.113576, median 3.649322, as documented.");
 });
 
 test("cgreGFP is labelled as fold summaries with no inferred exclusions", () => {
@@ -64,7 +68,7 @@ test("cgreGFP is labelled as fold summaries with no inferred exclusions", () => 
 });
 
 test("matching synthetic metadata keeps every check at its documented status", () => {
-    const entry = fixture({ records: 9, positions: 3, source_rows: 12, exclusions: [{ reason: "Multi", count: 3 }] });
+    const entry = fixture({ records: 11, positions: 6, source_rows: 14, exclusions: [{ reason: "Multi", count: 3 }] });
     const report = coverage.assess(entry, coverage.countFolds(entry.folds));
     same(report.warnings, []);
     same(statuses(report), { records: "verified", positions: "verified", source: "documented", rows: "unavailable" });
@@ -73,14 +77,14 @@ test("matching synthetic metadata keeps every check at its documented status", (
 });
 
 test("inconsistent synthetic metadata raises readable warnings without hiding other checks", () => {
-    const entry = fixture({ records: 10, positions: 3, source_rows: 12, exclusions: [{ reason: "Multi", count: 3 }] });
+    const entry = fixture({ records: 12, positions: 6, source_rows: 14, exclusions: [{ reason: "Multi", count: 3 }] });
     const report = coverage.assess(entry, coverage.countFolds(entry.folds));
     assert.equal(statuses(report).records, "mismatch");
     assert.equal(statuses(report).positions, "verified");
     assert.equal(report.checks.length, 4);
     same(report.warnings, [
-        "Bundled data hold 9 records; the documentation states 10.",
-        "The documented source rows minus exclusions (9) differ from the documented retained records (10).",
+        "Bundled data hold 11 records; the documentation states 12.",
+        "The documented source rows minus exclusions (11) differ from the documented retained records (12).",
     ]);
     // A real archive with one dropped row still loads and reports the mismatch.
     const short = clone(archive);
@@ -89,11 +93,13 @@ test("inconsistent synthetic metadata raises readable warnings without hiding ot
     same(shortReport.warnings, [
         "Bundled data hold 1,083 records; the documentation states 1,084.",
         "Bundled data hold 1,083 records with an ESM-1v score; the documentation states 1,084.",
+        "Loaded rows span 1.298941 to 4.113576, median 3.649349; the documentation states 1.298941 to 4.113576, "
+            + "median 3.649322.",
     ]);
 });
 
 test("missing synthetic metadata is reported as not documented, never as zero", () => {
-    const entry = fixture({ positions: 3 });
+    const entry = fixture({ positions: 6 });
     const report = coverage.assess(entry, coverage.countFolds(entry.folds));
     assert.equal(statuses(report).records, "unavailable");
     assert.equal(report.checks[0].detail, "No documented total to compare with.");
@@ -121,7 +127,27 @@ test("fold summaries and links are validated before use", () => {
     assert.equal(coverage.countFolds([{ fold: 1, positions: 2, records: 3 }, { fold: 1, positions: 2, records: 3 }]), null);
     assert.equal(coverage.countFolds([{ fold: 1, positions: 2, records: "3" }]), null);
     assert.equal(coverage.countFolds([{ fold: 1, positions: 2, records: -3 }]), null);
-    const entry = fixture({ records: 9, positions: 3 });
+    const real = sources.assays.cgreGFP.folds;
+    same({ ...coverage.countFolds(real) }, { records: 1169, positions: 234 });
+    // Each corruption keeps the 1,169 / 234 totals, so only per-fold checks can catch it.
+    const corrupt = change => { const folds = clone(real); change(folds); return folds; };
+    for (const [name, folds] of [
+        ["fold 0 instead of fold 1", corrupt(folds => { folds[0].fold = 0; })],
+        ["fold 6 instead of fold 5", corrupt(folds => { folds[4].fold = 6; })],
+        ["negative records offset elsewhere", corrupt(folds => { folds[0].records = -1; folds[1].records += 238; })],
+        ["zero positions offset elsewhere", corrupt(folds => { folds[0].positions = 0; folds[1].positions += 47; })],
+        ["more positions than records", corrupt(folds => {
+            folds[0].records = 40; folds[0].positions = 47 + 10; folds[1].records += 197; folds[1].positions -= 10;
+        })],
+        ["a sixth fold", [...clone(real), { fold: 6, positions: 1, records: 1 }]],
+        ["a missing fold", clone(real).slice(1)],
+    ]) {
+        assert.equal(coverage.countFolds(folds), null, name);
+        const report = coverage.assess({ ...sources.assays.cgreGFP, folds }, coverage.countFolds(folds));
+        assert.equal(statuses(report).records, "unavailable", name);
+        assert.equal(statuses(report).positions, "unavailable", name);
+    }
+    const entry = fixture({ records: 11, positions: 6 });
     entry.checks[0].status = "certain";
     entry.checks[1].status = "mismatch";
     entry.checks[2].evidence = [
@@ -134,6 +160,29 @@ test("fold summaries and links are validated before use", () => {
     assert.equal(statuses(report).records, "unavailable");
     assert.equal(statuses(report).positions, "unavailable");
     same(report.checks[2].evidence.map(link => link.label), ["Audit", "Remote"]);
+});
+
+test("the score range is recomputed from the loaded rows, not trusted from the build", () => {
+    const entry = sources.assays.avGFP;
+    const noRows = coverage.assess(entry, null);
+    assert.equal(statuses(noRows).range, "unavailable");
+    assert.equal(noRows.checks.find(check => check.id === "range").detail,
+        "The loaded rows could not be read, so the range was not recomputed.");
+
+    const changed = clone(archive);
+    const brightest = changed.folds.flatMap(fold => fold.rows).reduce((a, b) => (b.measured > a.measured ? b : a));
+    brightest.measured = 4.2;
+    const report = coverage.assess(entry, coverage.countRows(explorer.readAvGfp(changed)));
+    assert.equal(statuses(report).range, "mismatch");
+    assert.equal(statuses(report).records, "verified");
+    same(report.warnings, ["Loaded rows span 1.298941 to 4.200000, median 3.649322; "
+        + "the documentation states 1.298941 to 4.113576, median 3.649322."]);
+
+    const missing = coverage.assess({ ...entry, documented: { ...entry.documented, score_range: undefined } },
+        coverage.countRows(explorer.readAvGfp(archive)));
+    assert.equal(statuses(missing).range, "unavailable");
+    same(coverage.scoreRange([{ measurement: 3 }, { measurement: 1 }, { measurement: 2 }, { measurement: 10 }]), [1, 2.5, 10]);
+    assert.equal(coverage.scoreRange([]), null);
 });
 
 test("every bundled evidence link points to a tracked file or an HTTPS source", () => {

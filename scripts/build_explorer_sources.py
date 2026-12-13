@@ -141,12 +141,16 @@ def fold_summaries(rows, assay):
         raise ValueError(f"{assay} needs exactly one row per original fold, found {folds}.")
     summaries = []
     for row in sorted(selected, key=lambda row: int(row["fold"])):
-        summaries.append({
+        summary = {
             "fold": int(row["fold"]),
             "positions": int(row["test_positions"]),
             "records": int(row["test_variants"]),
             "training_positions": int(row["training_positions"]),
-        })
+        }
+        # Offsetting errors must not cancel out in the totals, so check every fold on its own.
+        if not 0 < summary["positions"] <= summary["records"] or summary["training_positions"] <= 0:
+            raise ValueError(f"{assay} fold {summary['fold']} has invalid record or position counts.")
+        summaries.append(summary)
     return summaries
 
 
@@ -256,7 +260,6 @@ def build_sources(root=ROOT):
     require([fold["positions"] for fold in avgfp_folds] == avgfp["fold_positions"],
             "avGFP rows and recorded fold positions disagree.")
     reconcile(documented, avgfp, cgregfp_folds, matched_variants(read_rows(root / RANK_GAPS_FILE)))
-    low, middle, high = documented["avGFP"]["score_range"]
 
     return {
         "status_labels": STATUS_LABELS,
@@ -289,9 +292,9 @@ def build_sources(root=ROOT):
                     check("scores", "Each retained record has an ESM-1v score", "verified",
                           "Counted from the bundled rows. Matching to the published file is documented "
                           "upstream.", "avgfp_scores"),
-                    check("range", "Measured score range", "verified",
-                          f"The build recomputes {low:.6f} to {high:.6f}, median {middle:.6f}, from the "
-                          "measurement rows.", "avgfp_audit", "avgfp_rows"),
+                    check("range", "Measured score range matches the documented range", "verified",
+                          "Recomputed from the loaded rows. The build also checks the measurement CSV.",
+                          "avgfp_audit", "avgfp_rows"),
                     check("source", "Source rows and multi-substitution exclusions", "documented",
                           "51,714 source rows, 50,630 excluded. The pinned source file is not bundled.",
                           "avgfp_audit"),

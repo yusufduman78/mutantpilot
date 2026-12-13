@@ -108,9 +108,9 @@ window.GFP_SOURCES = {
         },
         {
           "id": "range",
-          "label": "Measured score range",
+          "label": "Measured score range matches the documented range",
           "status": "verified",
-          "detail": "The build recomputes 1.298941 to 4.113576, median 3.649322, from the measurement rows.",
+          "detail": "Recomputed from the loaded rows. The build also checks the measurement CSV.",
           "evidence": [
             {
               "label": "avGFP source audit",

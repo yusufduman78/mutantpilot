@@ -409,16 +409,24 @@ test("the explorer warns about mismatched or missing source metadata and stays u
     const sources = JSON.parse(bundle.slice(bundle.indexOf("{"), bundle.lastIndexOf("}") + 1));
     sources.assays.avGFP.documented.records = 1085;
     delete sources.assays.avGFP.documented.exclusions;
-    delete sources.assays.cgreGFP.folds;
+    // Relabelling fold 1 as fold 0 keeps the 1,169 / 234 totals, so only the per-fold check can catch it.
+    sources.assays.cgreGFP.folds[0].fold = 0;
     await writeFile(sourcesFile, "window.GFP_SOURCES = " + JSON.stringify(sources) + ";\n");
+    const dataFile = path.join(copy, "data.js");
+    const archive = await readFile(dataFile, "utf8");
+    expect(archive.split('"measured": 4.11357579525,')).toHaveLength(2);
+    await writeFile(dataFile, archive.replace('"measured": 4.11357579525,', '"measured": 4.2,'));
     await page.goto(pathToFileURL(path.join(copy, "explorer.html")).href);
 
     const warning = page.locator("#coverage-warning");
     await expect(warning).toBeVisible();
     await expect(warning).toHaveText("avGFP coverage needs attention. Bundled data hold 1,084 records; the documentation "
-        + "states 1,085. The rest of the explorer still works.");
+        + "states 1,085. Loaded rows span 1.298941 to 4.200000, median 3.649322; the documentation states 1.298941 "
+        + "to 4.113576, median 3.649322. The rest of the explorer still works.");
     await expect(page.getByRole("alert").filter({ hasText: "needs attention" })).toHaveCount(1);
     await expect(page.locator("#coverage-rows .check-status").first()).toHaveText("Does not match");
+    await expect(page.getByRole("rowheader", { name: "Measured score range matches the documented range" })
+        .locator("xpath=..").locator(".check-status")).toHaveText("Does not match");
     await expect(page.locator("#source-details div").filter({ hasText: "Exclusions" })).toContainText("Not documented.");
     await page.getByRole("searchbox").fill("K3Q");
     await expect(page.locator("#records th")).toHaveText(["K3Q"]);
@@ -427,7 +435,9 @@ test("the explorer warns about mismatched or missing source metadata and stays u
     await expect(page.locator("#fold-error")).toBeVisible();
     await expect(page.locator("#fold-table")).toBeHidden();
     await expect(page.locator(".explorer-overview dd")).toHaveText(["Unavailable", "Unavailable", "1,169 / 1,169"]);
-    await expect(page.locator("#coverage-rows .check-status").first()).toHaveText("Unavailable");
+    await expect(page.locator("#coverage-rows .check-status")).toHaveText([
+        "Unavailable", "Unavailable", ...Array(3).fill("Documented upstream"), "Unavailable", "Unavailable",
+    ]);
     await expect(warning).toBeHidden();
 
     await writeFile(sourcesFile, "");

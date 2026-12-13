@@ -27,14 +27,20 @@ window.GFP_COVERAGE = (() => {
         return entry && typeof entry === "object" ? entry : null;
     }
 
-    // Sum fold summaries, or return null if any fold is malformed or repeated.
+    const FOLD_IDS = [1, 2, 3, 4, 5];
+    const isPositive = value => isCount(value) && value > 0;
+
+    // Sum fold summaries, or return null unless folds 1-5 each appear once with
+    // positive counts and no more positions than records. Checking each fold keeps
+    // offsetting errors from hiding behind correct totals.
     function countFolds(folds) {
-        if (!Array.isArray(folds) || folds.length === 0) return null;
+        if (!Array.isArray(folds) || folds.length !== FOLD_IDS.length) return null;
         const seen = new Set();
         let records = 0;
         let positions = 0;
         for (const fold of folds) {
-            if (!isCount(fold?.fold) || seen.has(fold.fold) || !isCount(fold.records) || !isCount(fold.positions)) {
+            if (!FOLD_IDS.includes(fold?.fold) || seen.has(fold.fold) || !isPositive(fold.records)
+                || !isPositive(fold.positions) || fold.positions > fold.records) {
                 return null;
             }
             seen.add(fold.fold);
@@ -44,13 +50,44 @@ window.GFP_COVERAGE = (() => {
         return { records, positions };
     }
 
+    const sixDigits = value => Number.isFinite(value) ? value.toFixed(6) : null;
+
+    // Minimum, median and maximum measurement, as the build script rounds them.
+    function scoreRange(records) {
+        const scores = records.map(record => record.measurement).filter(Number.isFinite).sort((a, b) => a - b);
+        if (scores.length === 0 || scores.length !== records.length) return null;
+        const middle = scores.length / 2;
+        const median = scores.length % 2 ? scores[Math.floor(middle)] : (scores[middle - 1] + scores[middle]) / 2;
+        return [scores[0], median, scores.at(-1)];
+    }
+
     function countRows(records) {
         if (!Array.isArray(records)) return null;
         return {
             records: records.length,
             positions: new Set(records.map(record => record.position)).size,
             scores: records.length,
+            range: scoreRange(records),
         };
+    }
+
+    function compareRange(documented, actual) {
+        const expected = Array.isArray(documented) && documented.length === 3 ? documented.map(sixDigits) : null;
+        if (!expected || expected.includes(null)) {
+            return { status: "unavailable", detail: "No documented range to compare with." };
+        }
+        if (!Array.isArray(actual)) {
+            return { status: "unavailable", detail: "The loaded rows could not be read, so the range was not recomputed." };
+        }
+        const shown = actual.map(sixDigits);
+        const text = values => values[0] + " to " + values[2] + ", median " + values[1];
+        if (shown.some((value, index) => value !== expected[index])) {
+            return {
+                status: "mismatch",
+                detail: "Loaded rows span " + text(shown) + "; the documentation states " + text(expected) + ".",
+            };
+        }
+        return { status: "verified", detail: "Loaded rows span " + text(shown) + ", as documented." };
     }
 
     function exclusions(documented) {
@@ -86,6 +123,9 @@ window.GFP_COVERAGE = (() => {
                 } else {
                     detail = count(actual) + " counted, " + count(expected) + " documented. " + detail;
                 }
+            } else if (status === "verified" && check.id === "range") {
+                ({ status, detail } = compareRange(documented.score_range, counted?.range));
+                if (status === "mismatch") warnings.push(detail);
             } else if (status === "verified" && check.id === "folds" && !counted) {
                 status = "unavailable";
                 detail = "The bundled data could not be read.";
@@ -107,5 +147,5 @@ window.GFP_COVERAGE = (() => {
         return { checks, warnings, exclusions: excluded };
     }
 
-    return { LABELS, isLink, sourceFor, countFolds, countRows, exclusions, assess };
+    return { LABELS, isLink, sourceFor, countFolds, countRows, scoreRange, exclusions, assess };
 })();

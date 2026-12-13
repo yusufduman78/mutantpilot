@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_explorer_sources import (
-    FOLDS_FILE, OUTPUT, QUOTES, RANK_GAPS_FILE, ROWS_FILE, build_sources, check_documented_numbers,
+    FOLDS_FILE, OUTPUT, QUOTES, RANK_GAPS_FILE, ROWS_FILE, build_sources, check_documented_numbers, read_rows,
     check_quotes, count_avgfp_rows, documented_totals, fold_summaries, reconcile, render,
 )
 
@@ -144,6 +144,46 @@ class ExplorerSourcesTests(unittest.TestCase):
                               training=[187, 187, 187, 186, 188])
         with self.assertRaisesRegex(ValueError, "fold 4 training"):
             reconcile(documented, avgfp, fold_summaries(uncovered, "cgreGFP"), {"avGFP": 1084, "cgreGFP": 1169})
+
+    def test_one_corrupt_fold_fails_even_when_totals_still_match(self):
+        def corrupt(change):
+            def apply(rows):
+                original = [row for row in rows if row["assay"] == "cgreGFP" and row["seed"] == "42"]
+                change({int(row["fold"]): row for row in original})
+                return rows
+            return apply
+
+        def relabel(folds):
+            folds[1]["fold"] = "0"
+
+        def negative_records(folds):
+            folds[2]["test_variants"] = str(int(folds[2]["test_variants"]) + int(folds[1]["test_variants"]) + 1)
+            folds[1]["test_variants"] = "-1"
+
+        def zero_positions(folds):
+            folds[2]["test_positions"] = str(int(folds[2]["test_positions"]) + int(folds[1]["test_positions"]))
+            folds[1]["test_positions"] = "0"
+
+        def more_positions_than_records(folds):
+            folds[1]["test_variants"], folds[2]["test_variants"] = "40", str(
+                int(folds[2]["test_variants"]) + int(folds[1]["test_variants"]) - 40)
+            folds[1]["test_positions"], folds[2]["test_positions"] = "57", str(int(folds[2]["test_positions"]) - 10)
+
+        for change, message in (
+            (relabel, "exactly one row"),
+            (negative_records, "fold 1 has invalid"),
+            (zero_positions, "fold 1 has invalid"),
+            (more_positions_than_records, "fold 1 has invalid"),
+        ):
+            with self.subTest(change=change.__name__):
+                shutil.copyfile(ROOT / FOLDS_FILE, self.root / FOLDS_FILE)
+                self.rewrite_csv(FOLDS_FILE, corrupt(change))
+                rows = read_rows(self.root / FOLDS_FILE)
+                selected = [row for row in rows if row["assay"] == "cgreGFP" and row["seed"] == "42"]
+                self.assertEqual(sum(int(row["test_variants"]) for row in selected), 1169)
+                self.assertEqual(sum(int(row["test_positions"]) for row in selected), 234)
+                with self.assertRaisesRegex(ValueError, message):
+                    build_sources(self.root)
 
     def test_malformed_avgfp_rows_are_rejected(self):
         row = {"mutant": "K3Q", "fold": "3", "measured_score": "3.1"}
