@@ -8,6 +8,9 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="benchmark.js" defer></script>
+  <script src="metric-conflict-data.js" defer></script>
+  <script src="metric-conflict-logic.js" defer></script>
+  <script src="metric-conflict-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to benchmarks</a>
@@ -74,6 +77,22 @@
         <noscript><p class="benchmark-caption">Enable JavaScript to view the chart, or read the linked course report below.</p></noscript>
       </section>
     </div>
+
+    <section class="metric-conflict" aria-labelledby="conflict-title">
+      <h2 id="conflict-title">Do the two metrics agree?</h2>
+      <p class="intro-description">The chart above shows one metric at a time. Repeating the position split
+        30 times shows how often rank agreement and bright-hit recovery point in different directions.</p>
+      <p id="conflict-methods"></p>
+      <p class="conflict-warning" id="conflict-failure" role="alert" hidden></p>
+      <div class="conflict-panels" id="metric-conflict"></div>
+      <p class="field-hint">Repeats reuse the same measured records, so the splits are not independent
+        samples. Read the counts as a description of this archive, not as a significance test.</p>
+      <ul class="source-links">
+        <li><a href="../docs/research/2026-12-13-metric-direction-conflicts.md">Metric direction research note</a></li>
+        <li><a href="../results/gfp_rank_vs_recovery.csv">Per-fold comparison rows</a></li>
+        <li><a href="../results/gfp_archived_sensitivity.json">Archived sensitivity summary</a></li>
+      </ul>
+    </section>
 
     <section class="methodology" aria-labelledby="method-title">
       <h2 id="method-title">Chart guide</h2>

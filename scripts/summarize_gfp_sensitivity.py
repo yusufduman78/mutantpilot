@@ -64,7 +64,13 @@ def describe(values, reference=0):
     }
 
 
-def compare_splits(rows):
+def validate_comparison_rows(rows):
+    """Parse and check the recorded per-fold comparison rows.
+
+    Every assay, split seed and fold must appear exactly once, every numeric
+    field must sit in range, and each split must cover its whole assay. Both
+    archive views built from this file depend on the same checks.
+    """
     require_keys(
         ((row["assay"], int(row["seed"]), int(row["fold"])) for row in rows),
         set(product(ASSAY_SIZES, SEEDS, FOLDS)),
@@ -90,7 +96,11 @@ def compare_splits(rows):
             if sum(row["test_variants"] for row in parsed
                    if row["assay"] == assay and row["seed"] == seed) != count:
                 raise ValueError(f"Unexpected test coverage for {assay} split {seed}.")
+    return parsed
 
+
+def compare_splits(rows):
+    parsed = validate_comparison_rows(rows)
     summaries = summarize(parsed)
     changes = {}
     for assay in ASSAY_SIZES:
