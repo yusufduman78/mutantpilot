@@ -502,6 +502,8 @@ test("the explorer warns about mismatched or missing source metadata and stays u
     expect(archive.split('"measured": 4.11357579525,')).toHaveLength(2);
     await writeFile(dataFile, archive.replace('"measured": 4.11357579525,', '"measured": 4.2,'));
     await page.goto(pathToFileURL(path.join(copy, "explorer.html")).href);
+    // The warning must show while Source evidence is still collapsed.
+    await expect(page.locator("#coverage-warning")).toBeVisible();
     await openDetails(page, "#source-evidence");
 
     const warning = page.locator("#coverage-warning");
