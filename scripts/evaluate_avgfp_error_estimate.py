@@ -18,6 +18,9 @@ import math
 from pathlib import Path
 
 import numpy as np
+import pandas
+import scipy
+import sklearn
 from sklearn.linear_model import QuantileRegressor
 
 from error_estimate_splits import (
@@ -87,39 +90,43 @@ def fit_estimators(calibration, spread):
         "intercept": float(regression.intercept_),
         "slope": float(regression.coef_[0]),
         "n": len(calibration),
+        "mean_spread": float(np.mean([row[spread] for row in calibration])),
+        "mean_error": float(np.mean(errors)),
     }
 
 
-def evaluate(spread="range"):
+def evaluate():
     table = load_table()
     archived = read_archived()
     if sorted((row["mutant"], row["fold"]) for row in archived) != sorted(
             zip(table["mutant"], table["fold"].astype(int))):
         raise ValueError("The archived predictions do not cover the analysis table folds.")
     plan = nested_plan(fold_positions(archived))
-    records, fitted = [], []
+    records, fitted = {"range": [], "sd": []}, []
     for outer in plan:
         calibration = inner_predictions(table, outer)
         if {row["mutant"] for row in calibration} != set(
                 table[table["position"].isin(outer["outer_train"])]["mutant"]):
             raise ValueError("Inner predictions must cover every outer-training record once.")
         both = {name: fit_estimators(calibration, name) for name in ("range", "sd")}
-        fitted.append({"outer_fold": outer["outer_fold"], "estimators": both})
-        chosen = both[spread]
-        for row in archived:
-            if row["fold"] != outer["outer_fold"]:
-                continue
-            values = scored(row, row)
-            estimate = chosen["intercept"] + chosen["slope"] * values[spread]
-            records.append({
-                "mutant": row["mutant"], "fold": row["fold"], "position": row["position"],
-                "measured_score": row["measured_score"], "random_forest": row[ERROR_MODEL],
-                "range": values["range"], "sd": values["sd"], "spread": values[spread],
-                "error": values["error"],
-                "constant_estimate": chosen["constant"], "spread_estimate": estimate,
-                "constant_deviation": deviation(chosen["constant"], values["error"]),
-                "spread_deviation": deviation(estimate, values["error"]),
-            })
+        held = [row for row in archived if row["fold"] == outer["outer_fold"]]
+        outer_values = [scored(row, row) for row in held]
+        fitted.append({"outer_fold": outer["outer_fold"], "estimators": both,
+                       "outer_test": {"n": len(held),
+                                      "mean_range": float(np.mean([v["range"] for v in outer_values])),
+                                      "mean_sd": float(np.mean([v["sd"] for v in outer_values])),
+                                      "mean_error": float(np.mean([v["error"] for v in outer_values]))}})
+        for row, values in zip(held, outer_values):
+            for name, chosen in both.items():
+                estimate = chosen["intercept"] + chosen["slope"] * values[name]
+                records[name].append({
+                    "mutant": row["mutant"], "fold": row["fold"], "position": row["position"],
+                    "measured_score": row["measured_score"], "random_forest": row[ERROR_MODEL],
+                    "range": values["range"], "sd": values["sd"], "error": values["error"],
+                    "constant_estimate": chosen["constant"], "spread_estimate": estimate,
+                    "constant_deviation": deviation(chosen["constant"], values["error"]),
+                    "spread_deviation": deviation(estimate, values["error"]),
+                })
     return plan, fitted, records
 
 
@@ -141,8 +148,7 @@ def rounded(value):
 
 
 def build():
-    plan, fitted, records = evaluate("range")
-    _, fitted_sd, records_sd = evaluate("sd")
+    plan, fitted, records = evaluate()
     summary = {
         "issue": 58,
         "primary_metric": PRIMARY_METRIC,
@@ -152,28 +158,32 @@ def build():
         "solver": SOLVER,
         "quantile_regressor": {"quantile": 0.5, "alpha": 0, "solver": SOLVER},
         "model_seed": MODEL_SEED,
+        "versions": {"scikit-learn": sklearn.__version__, "numpy": np.__version__,
+                     "pandas": pandas.__version__, "scipy": scipy.__version__},
         "split_seed": "none: outer and inner folds are the archived seed 42 position folds",
         "descriptive_check": archived_descriptive(),
-        "primary": compare(records),
-        "supplementary_sd": compare(records_sd),
+        "primary": compare(records["range"]),
+        "supplementary_sd": compare(records["sd"]),
         "fitted": fitted,
-        "fitted_sd": [{"outer_fold": item["outer_fold"], "estimators": {"sd": item["estimators"]["sd"]}}
-                      for item in fitted_sd],
         "plan": plan,
     }
-    return rounded(summary), rounded(records)
+    return rounded(summary), rounded(records["range"])
 
 
 FIELDS = ("mutant", "fold", "position", "measured_score", "random_forest", "range", "sd", "error",
           "constant_estimate", "spread_estimate", "constant_deviation", "spread_deviation")
 
 
+def ordered(records):
+    return [{key: row[key] for key in FIELDS} for row in sorted(records, key=lambda row: (row["fold"], row["mutant"]))]
+
+
 def write(summary, records):
     SPLITS_FILE.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     with RECORDS_FILE.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=FIELDS, extrasaction="ignore", lineterminator="\n")
+        writer = csv.DictWriter(file, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
-        writer.writerows(sorted(records, key=lambda row: (row["fold"], row["mutant"])))
+        writer.writerows(ordered(records))
 
 
 def close(left, right):
@@ -186,11 +196,22 @@ def close(left, right):
     return left == right
 
 
-def check(summary):
+def tracked_records():
+    with RECORDS_FILE.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    for row in rows:
+        for key in FIELDS[1:]:
+            row[key] = int(row[key]) if key in ("fold", "position") else float(row[key])
+    return rows
+
+
+def check(summary, records):
     archived = json.loads(SPLITS_FILE.read_text(encoding="utf-8"))
     if not close(archived, json.loads(json.dumps(summary))):
         raise SystemExit(f"The rerun differs from {SPLITS_FILE.name} by more than {CHECK_TOL}.")
-    print(f"Rerun matches {SPLITS_FILE.name} within {CHECK_TOL}.")
+    if not close(tracked_records(), ordered(records)):
+        raise SystemExit(f"The rerun differs from {RECORDS_FILE.name} by more than {CHECK_TOL}.")
+    print(f"Rerun matches {SPLITS_FILE.name} and {RECORDS_FILE.name} within {CHECK_TOL}.")
 
 
 def report(summary):
@@ -212,7 +233,7 @@ def main():
     args = parser.parse_args()
     summary, records = build()
     if args.check:
-        check(summary)
+        check(summary, records)
     else:
         write(summary, records)
     report(summary)

@@ -43,6 +43,97 @@ the hypothesis and now tests it.
   **and** wins in at least 4 of the 5 outer folds. Anything else is a negative result.
 - No p-value is computed.
 
+## Descriptive check
+
+The archived predictions reproduce the observation in #58. Scores are ProteinGym `DMS_score` values
+derived from fluorescence; the 1,084 retained records span 1.298941 to 4.113576 (median 3.649322).
+Each fold was split at its own median range, and records equal to the median joined the lower group.
+
+| Fold | Lower-range rows | Mean forest error | Higher-range rows | Mean forest error |
+|---:|---:|---:|---:|---:|
+| 1 | 122 | 0.173 | 122 | 0.492 |
+| 2 | 102 | 0.289 | 102 | 0.594 |
+| 3 | 108 | 0.143 | 108 | 0.490 |
+| 4 | 103 | 0.205 | 102 | 0.482 |
+| 5 | 108 | 0.229 | 107 | 0.354 |
+| **Pooled** | **543** | **0.206** | **541** | **0.482** |
+
+The higher-range group had the larger mean error in all five folds.
+
+## Result
+
+The pre-specified rule was met. The spread estimate had a lower pooled mean absolute deviation than
+the constant, 0.246 against 0.279, and it won in all five outer folds: 5 wins, 0 ties, 0 losses.
+
+| Outer fold | Held-out records | Constant | Spread estimate | Difference | Outcome |
+|---:|---:|---:|---:|---:|---|
+| 1 | 244 | 0.250 | 0.207 | −0.043 | win |
+| 2 | 204 | 0.387 | 0.355 | −0.032 | win |
+| 3 | 216 | 0.259 | 0.230 | −0.029 | win |
+| 4 | 205 | 0.265 | 0.226 | −0.039 | win |
+| 5 | 215 | 0.243 | 0.224 | −0.019 | win |
+| **Pooled** | **1,084** | **0.279** | **0.246** | **−0.033** | |
+
+Values are mean absolute deviations between estimated and observed absolute error, in `DMS_score`
+units; lower is better. The pooled reduction is about 12% of the constant's deviation. The gain is
+not uniform across records: the spread estimate was closer than the constant for 608 records and
+further for 476.
+
+Fitted on the inner records of each outer fold, the constant was between 0.132 and 0.170, the line's
+intercept between 0.002 and 0.028, and its slope between 0.666 and 0.969. Per-fold values are in
+`fitted` in the JSON file.
+
+**Example.** A226D is in outer fold 1. The archived predictions of the three models span 0.303
+units, and the random forest predicted 3.517. The fold 1 line turns that spread into an estimated
+absolute error of 0.281. Read it as a median: for records with this much disagreement, about half
+of the forest's predictions are expected to miss the measurement by more than 0.28 units, in either
+direction, and half by less. The measured score was 3.263, so the forest missed by 0.254. The
+constant would have estimated 0.155 for every record in this fold.
+
+### Supplementary: standard deviation instead of range
+
+The same comparison with the population standard deviation of the three predictions also won in
+all five folds. This analysis was not used for the decision.
+
+| Outer fold | Constant | SD estimate | Difference |
+|---:|---:|---:|---:|
+| 1 | 0.250 | 0.207 | −0.044 |
+| 2 | 0.387 | 0.355 | −0.032 |
+| 3 | 0.259 | 0.229 | −0.030 |
+| 4 | 0.265 | 0.227 | −0.038 |
+| 5 | 0.243 | 0.221 | −0.022 |
+| **Pooled** | **0.279** | **0.246** | **−0.033** |
+
+## What this does and does not show
+
+This is **validation within one archival panel**, not independent replication. The estimator never
+saw an outer-test record during fitting, and tests check that no outer-test position enters an inner
+fit, inner prediction or calibration set. But the hypothesis came from these same 1,084 records, the
+folds and model settings are the archived ones, and all records come from one avGFP assay. A new
+assay, protein or split scheme could give a different result, and none was tested here.
+
+Limitations:
+
+- **Training size differs.** Inner predictions come from models fitted on three of the five folds;
+  the archived outer-test predictions come from models fitted on four. In four of five outer folds
+  the calibration records had a larger mean range and a larger mean forest error than the outer-test
+  records (`mean_spread`, `mean_error` and `outer_test` in the JSON file). The fitted lines may
+  therefore be miscalibrated for the outer test, although they still beat the constant.
+- **Package versions.** This run used Python 3.13.18 with scikit-learn 1.9.1, numpy 2.5.3,
+  pandas 3.0.5 and scipy 1.18.1, the versions pinned in `requirements-research.txt` and recorded in
+  `versions` in the JSON file. Other versions can change the inner fits, while the outer-test
+  predictions stay fixed in the archive, so the two sides could drift apart.
+- **One error model.** Only the random forest's error was estimated, and the spread includes the
+  random forest itself.
+- **No uncertainty interval.** No p-value or confidence interval was computed, as pre-specified.
+
+## Seeds and settings
+
+- Outer and inner folds: the archived seed 42 position folds (fold sizes 244, 204, 216, 205 and 215
+  records). No new split seed.
+- Gradient boosting and random forest: `random_state=42`, as in `models()`.
+- Quantile regression: `quantile=0.5`, `alpha=0`, `solver="highs"`.
+
 ## Reproduce
 
 ```sh

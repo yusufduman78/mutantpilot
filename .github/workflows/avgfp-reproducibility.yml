@@ -73,5 +73,7 @@ jobs:
           MUTANTPILOT_RESEARCH_PYTHON: python
         working-directory: tests/browser
         run: npm test
+      - name: Rerun the disagreement-error study (#58)
+        run: python scripts/evaluate_avgfp_error_estimate.py --check
       - name: Verify checkout is clean
         run: test -z "$(git status --porcelain)"
