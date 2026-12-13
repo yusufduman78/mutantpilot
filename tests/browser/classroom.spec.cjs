@@ -1,6 +1,6 @@
 const { execFileSync, spawn } = require("node:child_process");
 const { once } = require("node:events");
-const { mkdir, readFile } = require("node:fs/promises");
+const { cp, mkdir, readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { createInterface } = require("node:readline");
 const { pathToFileURL } = require("node:url");
@@ -356,6 +356,86 @@ test("the offline explorer filters, resets and switches assays at 390 px", async
     await expect(fold).toHaveValue("");
     await expect(page.locator("#record-status")).toContainText("of 1,084 measurements. Page 1");
     expect(external).toEqual([]);
+});
+
+test("the explorer labels source evidence for both assays and reaches it by keyboard", async ({ page }) => {
+    const external = [];
+    page.on("request", request => {
+        if (!request.url().startsWith("file:")) external.push(request.url());
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(new URL("explorer.html", entry).href);
+    const details = page.locator("#source-details");
+    const statuses = page.locator("#coverage-rows .check-status");
+    await expect(page.locator("#coverage-warning")).toBeHidden();
+    await expect(details).toContainText("Sarkisyan, K. S., et al.");
+    await expect(details).toContainText("ProteinGym v0.1, revision 4a4a77b");
+    await expect(details).toContainText("1,084 measurements at 233 positions");
+    await expect(details).toContainText("51,714");
+    await expect(details).toContainText("50,630 · Rows with multiple substitutions");
+    await expect(details).toContainText("Variant rows.");
+    await expect(statuses).toHaveText([
+        ...Array(5).fill("Locally verified"), ...Array(3).fill("Documented upstream"), ...Array(2).fill("Unavailable"),
+    ]);
+    await expect(page.getByRole("rowheader", { name: "Retained records match the documented total" })
+        .locator("xpath=..")).toContainText("1,084 counted, 1,084 documented.");
+
+    const assay = page.getByLabel("Assay", { exact: true });
+    await assay.focus();
+    await assay.selectOption("cgreGFP");
+    await expect(details).toContainText("Somermeyer, L. G., et al.");
+    await expect(details).toContainText("1,169 measurements at 234 positions");
+    await expect(details).toContainText("Fold summaries only.");
+    await expect(details.locator("div").filter({ hasText: "Source rows" })).toContainText("Not documented");
+    await expect(details.locator("div").filter({ hasText: "Exclusions" }))
+        .toContainText("A missing count does not mean that no records were excluded.");
+    await expect(details).not.toContainText(/Exclusions\s*0\b/);
+    await expect(statuses).toHaveText([
+        "Locally verified", "Locally verified", ...Array(3).fill("Documented upstream"), "Unavailable", "Unavailable",
+    ]);
+    await expect(page.locator("#coverage-rows tr").first()).toContainText("1,169 counted, 1,169 documented.");
+    const evidence = page.locator("#coverage-rows a").first();
+    await tabTo(page, evidence);
+    await expect(evidence).toHaveText("cgreGFP source audit");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(external).toEqual([]);
+});
+
+test("the explorer warns about mismatched or missing source metadata and stays usable", async ({ page }, testInfo) => {
+    const copy = testInfo.outputPath("demo");
+    await cp(demo, copy, { recursive: true });
+    const sourcesFile = path.join(copy, "explorer-sources.js");
+    const bundle = await readFile(sourcesFile, "utf8");
+    const sources = JSON.parse(bundle.slice(bundle.indexOf("{"), bundle.lastIndexOf("}") + 1));
+    sources.assays.avGFP.documented.records = 1085;
+    delete sources.assays.avGFP.documented.exclusions;
+    delete sources.assays.cgreGFP.folds;
+    await writeFile(sourcesFile, "window.GFP_SOURCES = " + JSON.stringify(sources) + ";\n");
+    await page.goto(pathToFileURL(path.join(copy, "explorer.html")).href);
+
+    const warning = page.locator("#coverage-warning");
+    await expect(warning).toBeVisible();
+    await expect(warning).toHaveText("avGFP coverage needs attention. Bundled data hold 1,084 records; the documentation "
+        + "states 1,085. The rest of the explorer still works.");
+    await expect(page.getByRole("alert").filter({ hasText: "needs attention" })).toHaveCount(1);
+    await expect(page.locator("#coverage-rows .check-status").first()).toHaveText("Does not match");
+    await expect(page.locator("#source-details div").filter({ hasText: "Exclusions" })).toContainText("Not documented.");
+    await page.getByRole("searchbox").fill("K3Q");
+    await expect(page.locator("#records th")).toHaveText(["K3Q"]);
+
+    await page.getByLabel("Assay", { exact: true }).selectOption("cgreGFP");
+    await expect(page.locator("#fold-error")).toBeVisible();
+    await expect(page.locator("#fold-table")).toBeHidden();
+    await expect(page.locator(".explorer-overview dd")).toHaveText(["Unavailable", "Unavailable", "1,169 / 1,169"]);
+    await expect(page.locator("#coverage-rows .check-status").first()).toHaveText("Unavailable");
+    await expect(warning).toBeHidden();
+
+    await writeFile(sourcesFile, "");
+    await page.reload();
+    await expect(warning).toContainText("Source evidence for this assay is unavailable.");
+    await expect(page.locator("#source-details")).toContainText("Not documented");
+    await expect(page.locator("#records tr")).toHaveCount(20);
+    await expect(page.locator(".explorer-overview dd")).toHaveText(["1,084", "233", "1,084 / 1,084"]);
 });
 
 test("viewing archived measurements leaves a classroom study sealed", async ({ page }) => {

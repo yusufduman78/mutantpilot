@@ -30,6 +30,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
+      - name: Rebuild and check explorer source evidence
+        run: |
+          python scripts/build_explorer_sources.py
+          git diff --exit-code -- demo/explorer-sources.js
+          node --test tests/test_explorer_sources.cjs
       - name: Reproduce tracked avGFP data
         run: |
           python scripts/evaluate_avgfp_training_size.py
