@@ -1,15 +1,8 @@
 "use strict";
 
 // The explorer reads the same pinned avGFP artifact as the existing demo.
+// Documented totals live in explorer-sources.js and are compared in explorer-coverage.js.
 window.GFP_EXPLORER = (() => {
-    const AVGFP = { records: 1084, positions: 233 };
-    const CGREGFP = [
-        { fold: 1, positions: 47, records: 237 },
-        { fold: 2, positions: 47, records: 241 },
-        { fold: 3, positions: 47, records: 225 },
-        { fold: 4, positions: 47, records: 233 },
-        { fold: 5, positions: 46, records: 233 },
-    ];
     const BINS_PER_UNIT = 4;
     const FIRST_BIN = 5; // 1.25 inclusive
     const LAST_BIN = 16; // 4.25 exclusive
@@ -53,8 +46,8 @@ window.GFP_EXPLORER = (() => {
                 records.push({ id: row.id, position, fold: id, measurement: row.measured });
             }
         }
-        if (records.length !== AVGFP.records || positionFolds.size !== AVGFP.positions) {
-            throw new Error("The bundled avGFP archive is incomplete.");
+        if (records.length === 0) {
+            throw new Error("The bundled avGFP archive has no measurements.");
         }
         return records.sort((left, right) => left.position - right.position || left.id.localeCompare(right.id));
     }
@@ -77,5 +70,5 @@ window.GFP_EXPLORER = (() => {
         return bins;
     }
 
-    return { AVGFP, CGREGFP, readAvGfp, matchingRecords, histogram };
+    return { readAvGfp, matchingRecords, histogram };
 })();

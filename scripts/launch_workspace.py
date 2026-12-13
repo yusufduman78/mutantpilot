@@ -42,6 +42,8 @@ WORKSPACE_ASSETS = (
     "demo/explorer.html",
     "demo/explorer.js",
     "demo/explorer-data.js",
+    "demo/explorer-sources.js",
+    "demo/explorer-coverage.js",
     "demo/explorer.css",
     "demo/library.html",
     "demo/study-library.js",

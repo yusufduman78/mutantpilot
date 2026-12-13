@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="explorer.css">
   <script src="data.js" defer></script>
   <script src="explorer-data.js" defer></script>
+  <script src="explorer-sources.js" defer></script>
+  <script src="explorer-coverage.js" defer></script>
   <script src="explorer.js" defer></script>
 </head>
 <body>
@@ -58,17 +60,17 @@
         <div><dt>Measured positions</dt><dd id="position-count">233</dd></div>
         <div><dt>Matched ESM-1v scores</dt><dd id="matched-count">1,084 / 1,084</dd></div>
       </dl>
-      <div id="avgfp-source">
-        <p>ProteinGym v0.1, revision <code>4a4a77b</code>, supplies a continuous fluorescence score derived from published log-brightness measurements. The source audit kept 1,084 single-substitution records and excluded 50,630 records with multiple substitutions.</p>
-        <p class="source-links">
-          <a href="../docs/research/2026-12-02-gfp-measured-baselines.md">avGFP audit, release and score matching</a>
-          <a href="../results/gfp_rank_plot_inputs.csv">Measurements and folds (CSV)</a>
-        </p>
-      </div>
-      <div id="cgregfp-source" hidden>
-        <p>The ProteinNPT archive supplies the curated cgreGFP fluorescence score for the 1,169 measured single substitutions in its pinned member. ProteinGym v1.1 supplies the matched ESM-1v scores. cgreGFP uses its own score scale.</p>
-        <p class="source-links"><a href="../docs/research/2026-12-03-cgregfp-second-assay.md">cgreGFP audit, release and score matching</a></p>
-      </div>
+      <p id="coverage-warning" class="notice coverage-warning" role="alert" hidden></p>
+      <dl class="source-details" id="source-details"></dl>
+      <p class="source-links" id="source-links"></p>
+      <section class="coverage-checks" aria-labelledby="checks-title">
+        <h3 id="checks-title">Coverage checks</h3>
+        <p class="section-caption" id="checks-caption"><strong>Locally verified</strong> checks recount the files in this checkout. <strong>Documented upstream</strong> checks were run by a source audit against the pinned download, which is not bundled. <strong>Unavailable</strong> means neither this checkout nor a recorded audit confirms it, so nothing is assumed.</p>
+        <table aria-labelledby="checks-title" aria-describedby="checks-caption">
+          <thead><tr><th scope="col">Check</th><th scope="col">Status and evidence</th></tr></thead>
+          <tbody id="coverage-rows"></tbody>
+        </table>
+      </section>
     </section>
 
     <section id="avgfp" aria-label="avGFP measurements">
@@ -131,7 +133,8 @@
     <section class="card cgregfp-card" id="cgregfp" aria-labelledby="fold-coverage-title" hidden>
       <h2 id="fold-coverage-title">Original test fold coverage</h2>
       <p class="section-caption">Seed 42, one fold held out at a time. This view provides fold counts. Variant rows and score distributions are unavailable in the bundled cgreGFP data.</p>
-      <table aria-labelledby="fold-coverage-title">
+      <p id="fold-error" class="notice" role="alert" hidden>The bundled cgreGFP fold summaries are unavailable.</p>
+      <table aria-labelledby="fold-coverage-title" id="fold-table">
         <thead><tr><th scope="col">Fold</th><th scope="col">Held-out positions</th><th scope="col">Test measurements</th></tr></thead>
         <tbody id="cgregfp-folds"></tbody>
       </table>

@@ -3,6 +3,8 @@
 (() => {
     const pageSize = 20;
     const data = window.GFP_EXPLORER;
+    const coverage = window.GFP_COVERAGE;
+    const sources = window.GFP_SOURCES;
     const byId = id => document.getElementById(id);
     const assay = byId("assay");
     const search = byId("variant-search");
@@ -12,6 +14,7 @@
     const count = new Intl.NumberFormat("en-US").format;
     const score = new Intl.NumberFormat("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format;
     let avGfp = null;
+    let avGfpCounts = null;
     let page = 0;
 
     function element(tag, content, className) {
@@ -87,34 +90,112 @@
         if (avGfp) renderRecords();
     }
 
+    function link(target) {
+        const anchor = element("a", target.label);
+        anchor.href = target.href;
+        return anchor;
+    }
+
+    function detail(term, ...content) {
+        const group = element("div");
+        const description = element("dd");
+        description.append(...content);
+        group.append(element("dt", term), description);
+        return group;
+    }
+
+    function exclusionText(excluded) {
+        const missing = "Not documented. A missing count does not mean that no records were excluded.";
+        if (!excluded.items) return missing;
+        if (excluded.items.length === 0) return "None documented as excluded.";
+        return excluded.items.map(item => count(item.count) + " · " + item.reason).join("; ");
+    }
+
+    function renderSource(name, entry, report) {
+        const documented = entry?.documented ?? {};
+        const retained = Number.isSafeInteger(documented.records) && Number.isSafeInteger(documented.positions)
+            ? count(documented.records) + " measurements at " + count(documented.positions) + " positions"
+            : "Not documented";
+        const citationLink = { label: entry?.citation?.text, href: entry?.citation?.href };
+        const citation = coverage.isLink(citationLink) ? link(citationLink) : entry?.citation?.text || "Not documented";
+        const release = [entry?.release || "Not documented"];
+        const releaseLink = { label: "Pinned source", href: entry?.release_href };
+        if (entry?.release && coverage.isLink(releaseLink)) release.push(" ", link(releaseLink));
+        const sourceRows = report.exclusions.sourceRows;
+        byId("source-details").replaceChildren(
+            detail("Citation", citation),
+            detail("Release and version", ...release),
+            detail("Measured property", entry?.property || "Not documented"),
+            detail("Retained (documented)", retained),
+            detail("Source rows", sourceRows === null ? "Not documented" : count(sourceRows)),
+            detail("Exclusions", exclusionText(report.exclusions)),
+            detail("Data in this bundle", entry?.access_text || "Not documented"),
+        );
+        const evidence = Array.isArray(entry?.evidence) ? entry.evidence.filter(coverage.isLink) : [];
+        byId("source-links").replaceChildren(...evidence.map(link));
+        byId("source-links").hidden = evidence.length === 0;
+
+        byId("coverage-rows").replaceChildren(...report.checks.map(check => {
+            const cell = element("td");
+            cell.append(element("span", check.statusLabel, "check-status check-" + check.status));
+            if (check.detail) cell.append(element("span", check.detail, "check-detail"));
+            if (check.evidence.length) {
+                const links = element("span", undefined, "check-evidence");
+                links.append(...check.evidence.map(link));
+                cell.append(links);
+            }
+            const tr = element("tr");
+            const header = element("th", check.label);
+            header.scope = "row";
+            tr.append(header, cell);
+            return tr;
+        }));
+
+        const warning = byId("coverage-warning");
+        warning.hidden = report.warnings.length === 0;
+        warning.textContent = report.warnings.length
+            ? name + " coverage needs attention. " + report.warnings.join(" ") + " The rest of the explorer still works."
+            : "";
+    }
+
     function renderAssay() {
         const showAvGfp = assay.value === "avGFP";
         byId("avgfp").hidden = !showAvGfp;
-        byId("avgfp-source").hidden = !showAvGfp;
         byId("cgregfp").hidden = showAvGfp;
-        byId("cgregfp-source").hidden = showAvGfp;
 
-        const records = showAvGfp ? data.AVGFP.records : cgreGfpRecords;
-        const positions = showAvGfp ? data.AVGFP.positions : cgreGfpPositions;
-        byId("record-count").textContent = count(records);
-        byId("position-count").textContent = count(positions);
-        byId("matched-count").textContent = count(records) + " / " + count(records);
+        const entry = coverage.sourceFor(sources, assay.value);
+        const counted = showAvGfp ? avGfpCounts : coverage.countFolds(entry?.folds);
+        const report = coverage.assess(entry, counted);
+        const unknown = "Unavailable";
+        byId("record-count").textContent = counted ? count(counted.records) : unknown;
+        byId("position-count").textContent = counted ? count(counted.positions) : unknown;
+        const matched = showAvGfp ? avGfpCounts?.scores : entry?.documented?.matched_scores;
+        const total = showAvGfp ? avGfpCounts?.records : entry?.documented?.records;
+        byId("matched-count").textContent = Number.isSafeInteger(matched) && Number.isSafeInteger(total)
+            ? count(matched) + " / " + count(total)
+            : "Not documented";
+        renderSource(assay.value, entry, report);
         clearFilters();
     }
 
     try {
         avGfp = data.readAvGfp(window.AVGFP_DEMO);
+        avGfpCounts = coverage.countRows(avGfp);
         byId("avgfp-explorer").hidden = false;
     } catch (error) {
         byId("archive-error").hidden = false;
         byId("archive-error").textContent = error.message;
     }
 
-    const cgreGfpRecords = data.CGREGFP.reduce((sum, entry) => sum + entry.records, 0);
-    const cgreGfpPositions = data.CGREGFP.reduce((sum, entry) => sum + entry.positions, 0);
-    byId("cgregfp-folds").replaceChildren(...data.CGREGFP.map(entry =>
-        row("Fold " + entry.fold, [entry.positions, count(entry.records)])
-    ));
+    const cgreGfpFolds = coverage.sourceFor(sources, "cgreGFP")?.folds;
+    if (coverage.countFolds(cgreGfpFolds)) {
+        byId("cgregfp-folds").replaceChildren(...cgreGfpFolds.map(entry =>
+            row("Fold " + entry.fold, [entry.positions, count(entry.records)])
+        ));
+    } else {
+        byId("fold-error").hidden = false;
+        byId("fold-table").hidden = true;
+    }
 
     function restartPage() {
         page = 0;

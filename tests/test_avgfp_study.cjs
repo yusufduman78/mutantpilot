@@ -12,8 +12,10 @@ const { AVGFP_DEMO: data, AVGFP_STUDY: study } = window;
 const settings = { foldId: 3, method: "pair", trainingPercent: 25, budget: 10 };
 const json = (value) => JSON.parse(JSON.stringify(value));
 
-runInNewContext(readFileSync(join(__dirname, "..", "demo", "explorer-data.js"), "utf8"), { window });
+runInNewContext(["explorer-data.js", "explorer-sources.js"].map((name) =>
+    readFileSync(join(__dirname, "..", "demo", name), "utf8")).join("\n"), { window });
 const explorer = window.GFP_EXPLORER;
+const cgreGfpFolds = window.GFP_SOURCES.assays.cgreGFP.folds;
 
 test("explorer records and fold summaries match both archived assays", () => {
     const records = explorer.readAvGfp(data);
@@ -24,7 +26,7 @@ test("explorer records and fold summaries match both archived assays", () => {
         .filter(([, seed]) => seed === "42");
     for (const [assay, , fold, , positions, recordCount] of folded) {
         if (assay === "cgreGFP") {
-            const expected = explorer.CGREGFP.find(row => row.fold === Number(fold));
+            const expected = cgreGfpFolds.find(row => row.fold === Number(fold));
             assert.equal(expected.records, Number(recordCount));
             assert.equal(expected.positions, Number(positions));
         } else {
@@ -33,8 +35,8 @@ test("explorer records and fold summaries match both archived assays", () => {
             assert.equal(new Set(group.map(record => record.position)).size, Number(positions));
         }
     }
-    assert.equal(explorer.CGREGFP.reduce((total, row) => total + row.records, 0), 1169);
-    assert.equal(explorer.CGREGFP.reduce((total, row) => total + row.positions, 0), 234);
+    assert.equal(cgreGfpFolds.reduce((total, row) => total + row.records, 0), 1169);
+    assert.equal(cgreGfpFolds.reduce((total, row) => total + row.positions, 0), 234);
 });
 
 test("explorer filters and bins use the same observed records", () => {
@@ -53,7 +55,7 @@ test("explorer filters and bins use the same observed records", () => {
     assert(explorer.histogram([]).every(bin => bin.count === 0));
 });
 
-test("explorer rejects missing, malformed and incomplete archived measurements", () => {
+test("explorer rejects missing, malformed and empty archived measurements", () => {
     assert.throws(() => explorer.readAvGfp(undefined), /unavailable/);
     const archive = json(data);
     const record = archive.folds[0].rows[0];
@@ -66,7 +68,10 @@ test("explorer rejects missing, malformed and incomplete archived measurements",
     archive.folds[0].rows.push(record);
     assert.throws(() => explorer.readAvGfp(archive), /duplicate variant ID/);
     archive.folds[0].rows.splice(-2);
-    assert.throws(() => explorer.readAvGfp(archive), /incomplete/);
+    // A short archive still loads; explorer-coverage.js reports the count mismatch instead.
+    assert.equal(explorer.readAvGfp(archive).length, 1083);
+    for (const fold of archive.folds) fold.rows = [];
+    assert.throws(() => explorer.readAvGfp(archive), /no measurements/);
 });
 
 test("explorer rejects malformed IDs, missing scores and positions split between folds", () => {
