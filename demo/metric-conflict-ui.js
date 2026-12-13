@@ -23,14 +23,15 @@
     function bars(summary) {
         const list = element("ul", "conflict-bars");
         list.setAttribute("aria-hidden", "true");
-        const peak = Math.max(...summary.rows.map(row => row.count), 1);
         for (const row of summary.rows) {
             const item = element("li", "conflict-bar");
+            const value = row.count + " / " + summary.total;
             item.append(element("span", "conflict-bar-label", row.label), " ");
-            item.append(element("span", "conflict-bar-value", String(row.count)));
+            item.append(element("span", "conflict-bar-value", value));
             const track = element("span", "conflict-bar-track");
             const fill = element("span", "conflict-bar-fill");
-            fill.style.width = (100 * row.count / peak) + "%";
+            // One scale for every panel: the share of all repeats, not the panel's own peak.
+            fill.style.width = (Math.round(1000 * row.share) / 10) + "%";
             track.append(fill);
             item.append(track);
             list.append(item);
@@ -111,8 +112,10 @@
 
     document.getElementById("conflict-methods").textContent =
         "Both metrics compare " + archive.adjusted + " against " + archive.baseline
-        + " on the same splits. A positive change means " + archive.adjusted
-        + " scored higher. Each split averages " + archive.folds
-        + " held-out-position folds at " + archive.budget + " selections.";
+        + " on the same " + archive.folds + " held-out-position folds per split, and a positive"
+        + " change means " + archive.adjusted + " scored higher. Spearman covers each whole"
+        + " held-out fold and is weighted by the number of test records in it. Bright hits count"
+        + " a shortlist of " + archive.budget + " selections per fold, averaged equally over the"
+        + " folds.";
     container.replaceChildren(...archive.panels.map(panelView));
 })();

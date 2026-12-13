@@ -322,6 +322,7 @@ test("metric direction conflicts render offline for both assays at 390 px", asyn
         cgreGFP: { records: "1,169", counts: ["17", "3", "10", "0"], shares: ["57%", "10%", "33%"], marginals: [22, 22] },
     };
     const labels = ["Both metrics improve", "Both metrics decline", "Opposite directions", "At least one metric unchanged"];
+    const widths = {};
     for (const [assay, panel] of Object.entries(expected)) {
         const view = page.getByRole("region", { name: new RegExp("^" + assay + " ") });
         await expect(view.getByRole("heading", { level: 3 }))
@@ -340,8 +341,13 @@ test("metric direction conflicts render offline for both assays at 390 px", asyn
         });
         await expect(total.getByRole("cell").first()).toHaveText("30");
         const counted = await view.locator(".conflict-bar-value").allTextContents();
-        expect(counted).toEqual(panel.counts);
-        expect(counted.reduce((sum, value) => sum + Number(value), 0)).toBe(30);
+        expect(counted).toEqual(panel.counts.map(count => `${count} / 30`));
+        expect(counted.reduce((sum, value) => sum + Number(value.split(" / ")[0]), 0)).toBe(30);
+        // Every bar is measured against all 30 repeats, so equal counts draw equally in both panels.
+        widths[assay] = await view.locator(".conflict-bar-fill").evaluateAll(
+            fills => fills.map(fill => fill.style.width));
+        expect(widths[assay]).toEqual(panel.counts.map(
+            count => `${Math.round((1000 * Number(count)) / 30) / 10}%`));
         const [rank, hits] = panel.marginals;
         await expect(view.getByText(
             `Counted one metric at a time, Spearman improved in ${rank} of 30 splits and bright hits in ${hits} of 30.`,
@@ -354,6 +360,10 @@ test("metric direction conflicts render offline for both assays at 390 px", asyn
     await expect(avGFP.getByText(/Spearman \+0\.0164 \u00b7 bright hits \u22120\.110\./)).toBeVisible();
     await expect(page.getByRole("region", { name: /^cgreGFP / })
         .getByText(/bright hits 0\.000\. One metric is unchanged in this split/)).toBeVisible();
+    // 18 of 30 and 17 of 30 must not both fill their track: the two panels share one scale.
+    expect(widths.avGFP[2]).not.toBe(widths.cgreGFP[0]);
+    // Equal counts draw equally across panels, which a per-panel maximum would not give.
+    expect(widths.avGFP[3]).toBe(widths.cgreGFP[3]);
     await expect(section.getByText(/Repeats reuse the same measured records/)).toBeVisible();
     await expect(section.getByRole("link", { name: "Metric direction research note" }))
         .toHaveAttribute("href", "../docs/research/2026-12-13-metric-direction-conflicts.md");

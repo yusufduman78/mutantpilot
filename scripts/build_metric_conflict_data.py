@@ -5,11 +5,12 @@ the archived sensitivity summary. No model is refitted.
 """
 
 import json
-from math import isclose, isfinite
+from math import isclose
 from pathlib import Path
 
 from summarize_gfp_sensitivity import (
-    ABS_TOL, ASSAY_SIZES, COMPARISON_FILE, DECIMAL_PLACES, METRICS, SPLIT_SEED, read_csv,
+    ABS_TOL, ASSAY_SIZES, COMPARISON_FILE, DECIMAL_PLACES, FOLDS, METRICS, SPLIT_SEED,
+    read_csv, validate_comparison_rows,
 )
 from evaluate_avgfp_pair_esm import PRIMARY_BUDGET
 from evaluate_gfp_rank_vs_recovery import RESULTS, SEEDS, summarize
@@ -18,36 +19,16 @@ SENSITIVITY_FILE = "gfp_archived_sensitivity.json"
 OUTPUT = RESULTS.parent / "demo" / "metric-conflict-data.js"
 BASELINE_METHOD = "Amino-acid pair mean"
 ADJUSTED_METHOD = "Pair mean + ESM-1v"
-FOLDS = tuple(range(1, 6))
-
-
-def parse_rows(rows):
-    """Return the comparison rows with the fields summarize() needs as numbers."""
-    parsed = []
-    for source in rows:
-        row = dict(source)
-        for field in ("seed", "fold", "test_variants", "bright_count", "budget"):
-            row[field] = int(row[field])
-        fields = ["random_expected_hits"]
-        fields += [f"{method}_{metric}" for method in ("pair", "adjusted", "esm") for metric in METRICS]
-        for field in fields:
-            value = float(row[field])
-            if not isfinite(value):
-                raise ValueError(f"Non-finite {field} for split {row['seed']}.")
-            row[field] = value
-        if row["assay"] not in ASSAY_SIZES:
-            raise ValueError(f"Unexpected assay {row['assay']!r}.")
-        if row["budget"] != PRIMARY_BUDGET:
-            raise ValueError("Unexpected selection budget.")
-        if row["fold"] not in FOLDS:
-            raise ValueError(f"Unexpected fold {row['fold']}.")
-        parsed.append(row)
-    return parsed
 
 
 def split_changes(rows):
-    """Return per-assay changes keyed by split seed, as adjusted minus baseline."""
-    summaries = summarize(parse_rows(rows))
+    """Return per-assay changes keyed by split seed, as adjusted minus baseline.
+
+    The rows are validated by the archive's own checker, so a missing fold, a
+    repeated fold or an unexpected split seed fails the build instead of
+    quietly changing a published number.
+    """
+    summaries = summarize(validate_comparison_rows(rows))
     expected = {(assay, seed) for assay in ASSAY_SIZES for seed in SEEDS}
     if summaries.keys() != expected:
         raise ValueError("Incomplete or unexpected assay and split seed coverage.")

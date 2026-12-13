@@ -44,7 +44,7 @@ then cross-tabulated by the sign of both changes at once.
 
 The two counts named in [#55](https://github.com/yusufduman78/mutantpilot/issues/55) are confirmed:
 **18 of 30** avGFP splits and **10 of 30** cgreGFP splits move the two metrics in opposite
-directions. No discrepancy was found, so no published claim needed changing.
+directions.
 
 The marginal counts in `gfp_archived_sensitivity.json` also match exactly: Spearman improved in 29 of
 30 avGFP splits and bright hits in 11 of 30; for cgreGFP each metric improved in 22 of 30. The
@@ -54,12 +54,24 @@ Those marginal counts cannot be combined into the joint counts above. cgreGFP is
 example: each metric improved in 22 of 30 splits, but both improved together in only 17. For avGFP
 the single split where Spearman declined is also the only split where both metrics declined.
 
-The original split behaves differently from the typical repeat in both assays:
+### Correction needed in the published text
 
-- **avGFP**, seed 42: Spearman +0.0164, bright hits −0.110. Opposite directions, which is the most
-  common outcome for this assay but still a minority at 18 of 30.
+> **cgreGFP, 22 of 30.** The course report, the README and the presentation outline each say that in
+> cgreGFP "both metrics improved in 22 of 30 splits". That reads as a joint count, and the joint
+> count is **17 of 30**. Each metric improved **on its own** in 22 of 30 splits: weighted Spearman in
+> 22 of 30 and bright hits in 22 of 30. Both improved **together** in only **17 of 30**, with 10 of
+> 30 opposite and 3 of 30 declining together.
+
+The two marginal counts are correct as recorded; the word "both" is what misreads them, because two
+marginals of 22 do not make a joint count of 22. The delivery copy is frozen, so the wording fix is
+tracked under [#37](https://github.com/yusufduman78/mutantpilot/issues/37) rather than made here.
+
+The original split (seed 42) is kept out of every count above:
+
+- **avGFP**, seed 42: Spearman +0.0164, bright hits −0.110. Opposite directions, matching the
+  majority outcome for this assay at 18 of 30 (60%).
 - **cgreGFP**, seed 42: Spearman +0.0041, bright hits exactly 0.000. One metric is unchanged, so this
-  split is a tie rather than a direction. None of the 30 repeats ties.
+  split is a tie rather than a direction, and none of the 30 repeats ties.
 
 ### What this does and does not establish
 

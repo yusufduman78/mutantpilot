@@ -97,11 +97,12 @@ class MetricConflictDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Incomplete or unexpected"):
             split_changes([row for row in self.rows if int(row["seed"]) != 100])
         for field, value, message in (
-            ("assay", "other", "Unexpected assay"),
-            ("budget", "10", "selection budget"),
-            ("fold", "6", "Unexpected fold"),
-            ("pair_spearman", "nan", "Non-finite"),
-            ("adjusted_hits", "inf", "Non-finite"),
+            ("assay", "other", "Incomplete or unexpected"),
+            ("fold", "6", "Incomplete or unexpected"),
+            ("budget", "10", "Invalid comparison budget"),
+            ("test_variants", "4", "Invalid comparison budget"),
+            ("pair_spearman", "nan", "Invalid pair_spearman"),
+            ("adjusted_hits", "inf", "Invalid adjusted_hits"),
         ):
             rows = [dict(self.rows[0], **{field: value})] + self.rows[1:]
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
@@ -110,6 +111,29 @@ class MetricConflictDataTests(unittest.TestCase):
             rows = [dict(self.rows[0], **{field: ""})] + self.rows[1:]
             with self.subTest(field=field), self.assertRaises(ValueError):
                 split_changes(rows)
+
+    def test_rejects_a_dropped_fold(self):
+        """A split missing one fold changes its deltas, so the build must refuse it."""
+        kept = [row for row in self.rows
+                if not (row["assay"] == "cgreGFP" and int(row["seed"]) == 100 and int(row["fold"]) == 1)]
+        self.assertEqual(len(kept), len(self.rows) - 1)
+        with self.assertRaisesRegex(ValueError, "Incomplete or unexpected assay, split seed and fold"):
+            split_changes(kept)
+
+    def test_rejects_a_repeated_fold(self):
+        """Relabelling one fold as another leaves the seed present but double-counts a fold."""
+        relabelled = [dict(row, fold="2") if (
+            row["assay"] == "cgreGFP" and int(row["seed"]) == 100 and int(row["fold"]) == 1
+        ) else row for row in self.rows]
+        self.assertEqual(len(relabelled), len(self.rows))
+        with self.assertRaisesRegex(ValueError, "Duplicate assay, split seed and fold key"):
+            split_changes(relabelled)
+
+    def test_unaltered_rows_still_give_the_published_conflict_counts(self):
+        """The stricter validation must not change the numbers the page ships."""
+        for assay, expected in PUBLISHED_OPPOSITE.items():
+            with self.subTest(assay=assay):
+                self.assertEqual(joint_counts(self.changes[assay])["opposite"], expected)
 
     def test_bundle_shape_methods_and_record_counts(self):
         bundle = json.loads(OUTPUT.read_text(encoding="utf-8").split("= ", 1)[1].rstrip().rstrip(";"))
