@@ -1,15 +1,11 @@
-.generalization {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
-}
+/* Generalization section layout. Components come from styles.css. */
 .generalization { min-width: 0; }
-.generalization > * { min-width: 0; }
-.generalization h2 { font: 600 1.6875rem/1.12 var(--serif); letter-spacing: -0.035em; }
-.generalization h3 { margin: 1.25rem 0 0; font: 600 1.1875rem/1.2 var(--serif); }
+.generalization #generalization-content { display: grid; gap: var(--space-3); min-width: 0; }
+.generalization #generalization-content > * { min-width: 0; }
+.generalization h3 { margin: var(--space-4) 0 0; font-size: var(--text-lg); }
 .generalization .section-caption { max-width: 72ch; margin: 0; }
-.generalization-lead { max-width: 72ch; padding: 0.75rem 1rem; border-left: 3px solid var(--green); background: var(--mint); }
-.generalization-warning { padding: 0.75rem 1rem; border: 1px solid #b0783a; border-radius: 0.5rem; background: #fbf1e4; }
+.generalization-lead { max-width: 72ch; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--green); background: var(--mint); }
+.generalization-warning { margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--warning-line); border-radius: var(--radius-sm); background: var(--warning-fill); }
 .table-wrap.generalization-table { max-height: none; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--sheet); }
 .generalization-table caption { padding: 0.6rem 0.5rem; color: var(--soft-ink); font-size: 0.875rem; text-align: left; }
 .generalization-table tbody th { border-bottom: 1px solid var(--line); font-size: 0.9375rem; font-weight: 600; }

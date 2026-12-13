@@ -19,15 +19,30 @@
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Workspace">
-        <a href="workspace.html">Workspace</a>
-        <a href="history.html" aria-current="page">History study</a>
-        <a href="library.html">Saved studies</a>
-        <a href="index.html">Selection replay</a>
-        <a href="explorer.html">Dataset explorer</a>
-        <a href="index.html#benchmark-title">Reference benchmark</a>
-        <a href="benchmark.html">Model benchmarks</a>
-        <a href="disagreement.html">Model disagreements</a>
+      <nav class="site-nav" aria-label="Workspace">
+        <div class="nav-group" role="group" aria-label="Home">
+          <span class="nav-group-label" aria-hidden="true">Home</span>
+          <a href="workspace.html">Workspace</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Studies">
+          <span class="nav-group-label" aria-hidden="true">Studies</span>
+          <a href="history.html" aria-current="page">History study</a>
+          <a href="library.html">Saved studies</a>
+          <a href="index.html">Selection replay</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Data">
+          <span class="nav-group-label" aria-hidden="true">Data</span>
+          <a href="explorer.html">Dataset explorer</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Results">
+          <span class="nav-group-label" aria-hidden="true">Results</span>
+          <a href="benchmark.html">Model benchmarks</a>
+          <a href="disagreement.html">Model disagreements</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Reference">
+          <span class="nav-group-label" aria-hidden="true">Reference</span>
+          <a href="index.html#benchmark-title">Reference benchmark</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -37,26 +52,34 @@
 <section class="card" aria-labelledby="prepared-title">
   <h2 id="prepared-title">Prepared scenarios</h2>
   <div class="history-controls">
-    <label for="scenario">Scenario</label>
-    <select id="scenario"></select>
+    <div class="form-field">
+      <label for="scenario">Scenario</label>
+      <select id="scenario"></select>
+    </div>
     <button class="button button-secondary" id="load-scenario" type="button">Load scenario</button>
-  </div>
-  <div class="history-controls" role="group" aria-label="Selected scenario files">
-    <a class="button button-quiet" id="scenario-download-a" download>Download History A CSV</a>
-    <a class="button button-quiet" id="scenario-download-b" download>Download History B CSV</a>
   </div>
   <p class="field-hint" id="scenario-status" role="status"></p>
 </section>
-<section class="card" aria-labelledby="setup"><h2 id="setup">Start a study</h2>
+<details class="details-card" id="own-csv">
+<summary><span class="summary-title">Use your own CSV</span><span class="summary-note">Choose a fold and budget, load the examples or download the scenario files.</span></summary>
+<section class="details-body" aria-labelledby="setup"><h2 id="setup">Start a study</h2>
 <div class="history-controls"><label>Test fold <select id="fold"></select></label>
 <label>Selection budget <select id="budget"><option>5</option><option selected>10</option><option>25</option></select></label>
 <button class="button button-secondary" id="examples">Load both examples</button></div>
-<p>Upload a CSV with columns <code>variant,measured</code> from the bundled avGFP archive. For a prepared scenario, download its files above and use the fold and budget in its name. Files stay in your browser.</p></section>
+<p>Upload a CSV with columns <code>variant,measured</code> from the bundled avGFP archive. For a prepared scenario, download its files below and use the fold and budget in its name. Files stay in your browser.</p>
+<div class="history-controls" role="group" aria-label="Selected scenario files">
+  <a class="button button-quiet" id="scenario-download-a" download>Download History A CSV</a>
+  <a class="button button-quiet" id="scenario-download-b" download>Download History B CSV</a>
+</div>
+</section>
+</details>
 <div class="history-grid" id="histories"></div>
-<section class="card named-study" id="named-study" aria-label="Save a named study"></section>
-<section class="card"><h2>Compare selections</h2><p id="overlap">Load two histories to compare which records they select.</p>
+<section class="card history-reveal"><h2>Compare selections</h2><p id="overlap">Load two histories to compare which records they select.</p>
+<div class="reveal-actions">
 <button class="button button-primary" id="reveal" disabled>Reveal measurements</button>
 <button class="button button-quiet" id="export-report" type="button">Export HTML report</button>
+</div>
 <p id="report-status" role="status"></p>
 <p id="outcome" role="status"></p><p class="field-hint">Bright means the top 10% of measurements within this test fold. Records tied at the brightness cutoff share credit.</p></section>
+<section class="card named-study" id="named-study" aria-label="Save a named study"></section>
 </main></body></html>

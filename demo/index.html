@@ -27,15 +27,30 @@
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Workspace">
-        <a href="workspace.html">Workspace</a>
-        <a href="history.html">History study</a>
-        <a href="library.html">Saved studies</a>
-        <a href="index.html" aria-current="page">Selection replay</a>
-        <a href="explorer.html">Dataset explorer</a>
-        <a href="index.html#benchmark-title">Reference benchmark</a>
-        <a href="benchmark.html">Model benchmarks</a>
-        <a href="disagreement.html">Model disagreements</a>
+      <nav class="site-nav" aria-label="Workspace">
+        <div class="nav-group" role="group" aria-label="Home">
+          <span class="nav-group-label" aria-hidden="true">Home</span>
+          <a href="workspace.html">Workspace</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Studies">
+          <span class="nav-group-label" aria-hidden="true">Studies</span>
+          <a href="history.html">History study</a>
+          <a href="library.html">Saved studies</a>
+          <a href="index.html" aria-current="page">Selection replay</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Data">
+          <span class="nav-group-label" aria-hidden="true">Data</span>
+          <a href="explorer.html">Dataset explorer</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Results">
+          <span class="nav-group-label" aria-hidden="true">Results</span>
+          <a href="benchmark.html">Model benchmarks</a>
+          <a href="disagreement.html">Model disagreements</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Reference">
+          <span class="nav-group-label" aria-hidden="true">Reference</span>
+          <a href="index.html#benchmark-title">Reference benchmark</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -59,6 +74,18 @@
     </section>
 
     <p id="workspace-session-status" class="notice" role="status" hidden></p>
+
+    <aside id="benchmark" class="benchmark benchmark-strip" aria-labelledby="benchmark-title">
+      <div>
+        <h2 id="benchmark-title">Budget benchmark</h2>
+        <p class="benchmark-caption">Expected bright hits averaged across all five test folds.</p>
+      </div>
+      <div id="benchmark-body" class="benchmark-rows"></div>
+      <div class="benchmark-definition">
+        <strong>What counts as bright?</strong>
+        <p>A variant in the top 10% of measured fluorescence in its test fold.</p>
+      </div>
+    </aside>
 
     <section class="card named-study" id="named-study" aria-label="Save a named study"></section>
 
@@ -122,11 +149,16 @@
         <header class="shortlist-header">
           <h2 id="shortlist-heading" tabindex="-1">Shortlist</h2>
           <div class="study-actions">
-            <button class="button button-secondary" id="reveal-button" type="button" disabled aria-controls="shortlist-body reveal-summary" aria-describedby="shortlist-caption">Reveal measurements</button>
-            <button class="button button-quiet" id="save-study" type="button" disabled>Save study</button>
-            <button class="button button-quiet" id="export-report" type="button">Export HTML report</button>
-            <button class="button button-quiet" id="open-study" type="button">Open study</button>
-            <input type="file" id="study-file" accept=".json,application/json" hidden>
+            <button class="button button-primary" id="reveal-button" type="button" disabled aria-controls="shortlist-body reveal-summary" aria-describedby="shortlist-caption">Reveal measurements</button>
+            <details class="menu" id="study-menu">
+              <summary class="button button-secondary">Save &amp; export</summary>
+              <div class="menu-panel">
+                <button class="button button-quiet" id="save-study" type="button" disabled>Save study</button>
+                <button class="button button-quiet" id="export-report" type="button">Export HTML report</button>
+                <button class="button button-quiet" id="open-study" type="button">Open study</button>
+                <input type="file" id="study-file" accept=".json,application/json" hidden>
+              </div>
+            </details>
           </div>
         </header>
         <p id="shortlist-caption" class="section-caption">Build a shortlist to see the selected variants.</p>
@@ -154,15 +186,6 @@
         </div>
       </section>
 
-      <aside id="benchmark" class="benchmark" aria-labelledby="benchmark-title">
-        <h2 id="benchmark-title">Budget benchmark</h2>
-        <p class="benchmark-caption">Expected bright hits averaged across all five test folds.</p>
-        <div id="benchmark-body" class="benchmark-rows"></div>
-        <div class="benchmark-definition">
-          <strong>What counts as bright?</strong>
-          <p>A variant in the top 10% of measured fluorescence in its test fold.</p>
-        </div>
-      </aside>
     </div>
 
     <p id="status-msg" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
