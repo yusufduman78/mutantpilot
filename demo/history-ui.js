@@ -150,7 +150,7 @@
     for (const [name, uniqueLabel, percent] of [["History A", "Only in A", 10], ["History B", "Only in B", 100]]) {
         const card = document.createElement("section");
         card.className = "card";
-        card.innerHTML = '<h2></h2><label></label><input type="file" accept=".csv,text/csv"><button class="button button-quiet">Download example CSV</button><p role="status"></p><pre hidden></pre><h3>Selected records</h3><ol></ol>';
+        card.innerHTML = '<h2></h2><p role="status"></p><pre hidden></pre><h3>Selected records</h3><ol></ol><details><summary>Upload or download CSV</summary><label></label><input type="file" accept=".csv,text/csv"><button class="button button-quiet">Download example CSV</button></details>';
         card.querySelector("h2").textContent = name;
         const file = card.querySelector("input");
         file.id = "csv-" + percent;

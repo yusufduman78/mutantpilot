@@ -16,15 +16,30 @@
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Workspace">
-        <a href="workspace.html" aria-current="page">Workspace</a>
-        <a href="history.html">History study</a>
-        <a href="library.html">Saved studies</a>
-        <a href="index.html">Selection replay</a>
-        <a href="explorer.html">Dataset explorer</a>
-        <a href="index.html#benchmark-title">Reference benchmark</a>
-        <a href="benchmark.html">Model benchmarks</a>
-        <a href="disagreement.html">Model disagreements</a>
+      <nav class="site-nav" aria-label="Workspace">
+        <div class="nav-group" role="group" aria-label="Home">
+          <span class="nav-group-label" aria-hidden="true">Home</span>
+          <a href="workspace.html" aria-current="page">Workspace</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Studies">
+          <span class="nav-group-label" aria-hidden="true">Studies</span>
+          <a href="history.html">History study</a>
+          <a href="library.html">Saved studies</a>
+          <a href="index.html">Selection replay</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Data">
+          <span class="nav-group-label" aria-hidden="true">Data</span>
+          <a href="explorer.html">Dataset explorer</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Results">
+          <span class="nav-group-label" aria-hidden="true">Results</span>
+          <a href="benchmark.html">Model benchmarks</a>
+          <a href="disagreement.html">Model disagreements</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Reference">
+          <span class="nav-group-label" aria-hidden="true">Reference</span>
+          <a href="index.html#benchmark-title">Reference benchmark</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -34,75 +49,80 @@
         <h1 id="workspace-title">GFP study workspace</h1>
         <p class="intro-description">Can a better ranking still miss bright records? Use these offline studies to test the class’s predictions.</p>
       </div>
-      <ol class="workspace-route" aria-label="Classroom walkthrough">
-        <li>Check coverage in <strong>Dataset explorer</strong>.</li>
-        <li>Run <strong>History study</strong> for Fold 1, then Fold 2.</li>
-        <li>Try <strong>Selection replay</strong>. Export HTML from <strong>Saved studies</strong>.</li>
-        <li>Compare <strong>Model benchmarks</strong> and <strong>Model disagreements</strong>.</li>
-      </ol>
     </section>
-    <section class="card workspace-audit" aria-labelledby="audit-title">
-      <div>
-        <h2 id="audit-title">Dataset explorer</h2>
-        <p>Check sources, positions and folds for both assays. The explorer shows archived avGFP outcomes, so keep it off screen until the class has made its predictions.</p>
-      </div>
-      <a class="button button-quiet" href="explorer.html">Open dataset explorer</a>
-    </section>
-    <section aria-labelledby="prepared-title">
-      <h2 id="prepared-title">Prepared studies</h2>
-      <div class="workspace-grid">
-        <article class="card">
-          <h3>Fold 1 · 10 selections</h3>
-          <p>Compare 84 and 840 past measurements. Ask which choices the two lists share before revealing the results.</p>
-          <a class="button button-secondary" href="history.html?scenario=fold-1-budget-10">Open fold 1 study</a>
-        </article>
-        <article class="card">
-          <h3>Fold 2 · 25 selections</h3>
-          <p>Compare 88 and 880 past measurements. Reveal the results and compare each list with random selection.</p>
-          <a class="button button-secondary" href="history.html?scenario=fold-2-budget-25">Open fold 2 study</a>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="review-title">
-      <h2 id="review-title">Review the results</h2>
-      <div class="workspace-grid review-grid">
-        <article class="card">
-          <h3>Single-fold replay</h3>
-          <p>Build a shortlist or open a study JSON file. Choose <strong>Save named study</strong> to keep it in this browser.</p>
-          <a class="button button-quiet" href="index.html">Open selection replay</a>
-        </article>
-        <article class="card">
-          <h3>Saved studies</h3>
-          <p>Reopen or compare studies. Export JSON to resume later, or share a portable HTML report of the last save.</p>
-          <a class="button button-quiet" href="library.html">Open study library</a>
-        </article>
-        <article class="card">
-          <h3>Reference benchmark</h3>
-          <p>Compare average bright hits at the same budget across all five test folds.</p>
-          <a class="button button-quiet" href="index.html#benchmark-title">View the benchmark</a>
-        </article>
-        <article class="card">
-          <h3>Model benchmarks</h3>
-          <p>Switch between rank agreement and bright hits at 25 selections for each assay.</p>
-          <a class="button button-quiet" href="benchmark.html">View model benchmarks</a>
-        </article>
-        <article class="card">
-          <h3>Model disagreements</h3>
-          <p>Inspect archived prediction errors and see why a stronger ranking can miss bright records in the top 25.</p>
-          <a class="button button-quiet" href="disagreement.html">Compare predictions</a>
-        </article>
-      </div>
-    </section>
-    <section class="card" aria-labelledby="generated-report-title">
-      <h2 id="generated-report-title">Open a generated Python study</h2>
-      <p>Preview the HTML produced by the standalone avGFP command and reveal its recorded comparison when ready.</p>
-      <div class="form-field report-preview-field">
-        <label for="generated-report">Choose an avGFP study report</label>
-        <input id="generated-report" type="file" accept=".html,.htm,text/html">
-      </div>
-      <p id="generated-report-status" role="status"></p>
-      <div class="report-preview" id="generated-report-host" hidden></div>
-    </section>
+    <ol class="steps" aria-label="Classroom walkthrough">
+      <li class="card step-card">
+        <section class="workspace-audit" aria-labelledby="audit-title">
+          <h2 id="audit-title">Dataset explorer</h2>
+          <p>Check sources, positions and folds for both assays. The explorer shows archived avGFP outcomes, so keep it off screen until the class has made its predictions.</p>
+          <a class="button button-secondary" href="explorer.html">Open dataset explorer</a>
+        </section>
+      </li>
+      <li class="card step-card">
+        <section aria-labelledby="prepared-title">
+          <h2 id="prepared-title">Prepared studies</h2>
+          <p>Run <strong>History study</strong> for Fold 1, then Fold 2.</p>
+          <div class="workspace-grid study-pair">
+            <article>
+              <h3>Fold 1 · 10 selections</h3>
+              <p>Compare 84 and 840 past measurements. Ask which choices the two lists share before revealing the results.</p>
+              <a class="button button-primary" href="history.html?scenario=fold-1-budget-10">Open fold 1 study</a>
+            </article>
+            <article>
+              <h3>Fold 2 · 25 selections</h3>
+              <p>Compare 88 and 880 past measurements. Reveal the results and compare each list with random selection.</p>
+              <a class="button button-primary" href="history.html?scenario=fold-2-budget-25">Open fold 2 study</a>
+            </article>
+          </div>
+        </section>
+      </li>
+      <li class="card step-card">
+        <section aria-labelledby="review-title">
+          <h2 id="review-title">Review the results</h2>
+          <p>Try <strong>Selection replay</strong>. Export HTML from <strong>Saved studies</strong>. Compare <strong>Model benchmarks</strong> and <strong>Model disagreements</strong>.</p>
+          <div class="workspace-grid review-grid">
+            <article>
+              <h3>Single-fold replay</h3>
+              <p>Build a shortlist or open a study JSON file. Choose <strong>Save named study</strong> to keep it in this browser.</p>
+              <a class="button button-secondary" href="index.html">Open selection replay</a>
+            </article>
+            <article>
+              <h3>Saved studies</h3>
+              <p>Reopen or compare studies. Export JSON to resume later, or share a portable HTML report of the last save.</p>
+              <a class="button button-secondary" href="library.html">Open study library</a>
+            </article>
+            <article>
+              <h3>Reference benchmark</h3>
+              <p>Compare average bright hits at the same budget across all five test folds.</p>
+              <a class="button button-secondary" href="index.html#benchmark-title">View the benchmark</a>
+            </article>
+            <article>
+              <h3>Model benchmarks</h3>
+              <p>Switch between rank agreement and bright hits at 25 selections for each assay.</p>
+              <a class="button button-secondary" href="benchmark.html">View model benchmarks</a>
+            </article>
+            <article>
+              <h3>Model disagreements</h3>
+              <p>Inspect archived prediction errors and see why a stronger ranking can miss bright records in the top 25.</p>
+              <a class="button button-secondary" href="disagreement.html">Compare predictions</a>
+            </article>
+          </div>
+        </section>
+      </li>
+    </ol>
+    <details class="details-card" id="advanced">
+      <summary><span class="summary-title">Advanced</span><span class="summary-note">Open a generated Python study report</span></summary>
+      <section class="details-body" aria-labelledby="generated-report-title">
+        <h2 id="generated-report-title">Open a generated Python study</h2>
+        <p>Preview the HTML produced by the standalone avGFP command and reveal its recorded comparison when ready.</p>
+        <div class="form-field report-preview-field">
+          <label for="generated-report">Choose an avGFP study report</label>
+          <input id="generated-report" type="file" accept=".html,.htm,text/html">
+        </div>
+        <p id="generated-report-status" role="status"></p>
+        <div class="report-preview" id="generated-report-host" hidden></div>
+      </section>
+    </details>
   </main>
 </body>
 </html>

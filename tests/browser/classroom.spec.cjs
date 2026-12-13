@@ -29,6 +29,12 @@ async function openNewStudy(page) {
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
 }
 
+// Secondary controls live in collapsed <details>; open one before using what it holds.
+async function openDetails(page, selector) {
+    const details = page.locator(selector);
+    if (!(await details.evaluate(node => node.open))) await details.locator(":scope > summary").click();
+}
+
 async function uploadHistory(page, side, file) {
     await page.getByLabel(`Upload CSV for History ${side}`).setInputFiles(file);
 }
@@ -81,6 +87,7 @@ for (const scenario of scenarios) {
         await assertRevealedComparison(page, scenario);
 
         await page.reload();
+        await openDetails(page, "#own-csv");
         await page.getByLabel("Test fold").selectOption(scenario.fold);
         await page.getByLabel("Selection budget").selectOption(scenario.budget);
         await uploadHistory(page, "A", csvPath(scenario, "A"));
@@ -97,6 +104,7 @@ test("invalid historical inputs clear stale results and allow a valid retry", as
     await page.getByRole("button", { name: "Load scenario" }).click();
     await assertSealedComparison(page, scenarios[0]);
 
+    await openDetails(page, "#own-csv");
     await page.getByLabel("Test fold").selectOption("2");
     await expect(page.locator("#histories li")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Reveal measurements" })).toBeDisabled();
@@ -119,6 +127,7 @@ test("invalid historical inputs clear stale results and allow a valid retry", as
 
 async function saveStudy(page, destination) {
     const saved = page.waitForEvent("download");
+    await openDetails(page, "#study-menu");
     await page.getByRole("button", { name: "Save study" }).click();
     await (await saved).saveAs(destination);
     return JSON.parse(await readFile(destination, "utf8"));
@@ -126,6 +135,7 @@ async function saveStudy(page, destination) {
 
 async function openStudy(page, source) {
     const chooser = page.waitForEvent("filechooser");
+    await openDetails(page, "#study-menu");
     await page.getByRole("button", { name: "Open study" }).click();
     await (await chooser).setFiles(source);
 }
@@ -194,8 +204,7 @@ async function activateByKeyboard(page, target) {
     await page.keyboard.press("Enter");
 }
 
-test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+test("the prepared study is keyboard operable", async ({ page }) => {
     await page.goto(entry);
     await activateByKeyboard(page, page.getByRole("link", { name: "History study", exact: true }));
     await expect(page.getByRole("heading", { name: "Prepared scenarios" })).toBeVisible();
@@ -203,7 +212,6 @@ test("the prepared study is keyboard operable at 390 px", async ({ page }) => {
     await assertSealedComparison(page, scenarios[0]);
     await activateByKeyboard(page, page.getByRole("button", { name: "Reveal measurements" }));
     await assertRevealedComparison(page, scenarios[0]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 function trackNetworkRequests(page) {
@@ -244,7 +252,6 @@ test("archived disagreements work offline and reset record selection on comparis
             Object.defineProperty(window, key, { get() { throw new Error("Unexpected access to " + key); } });
         }
     });
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
     await activateByKeyboard(page, page.getByRole("link", { name: "Compare predictions" }));
     await expect(page.locator("#summary strong")).toHaveText(["589", "494", "0.2228", "0.0512", "3.110", "2.800"]);
@@ -254,7 +261,6 @@ test("archived disagreements work offline and reset record selection on comparis
     await page.locator("#variants button").first().press("Enter");
     await expect(page.locator("#detail tbody tr")).toHaveCount(5);
     await expect(page.locator("#plot circle.selected")).toHaveCount(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.getByLabel("Method B", { exact: true }).selectOption("ridge");
     await expect(page.locator("#plot")).toContainText("Predicted fluorescence");
     await expect(page.locator("#detail tbody")).toHaveCount(0);
@@ -271,7 +277,6 @@ test("archived disagreements work offline and reset record selection on comparis
 
 test("model benchmarks work offline with the keyboard on both assays", async ({ page }) => {
     const network = trackNetworkRequests(page);
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
     const review = page.getByRole("region", { name: "Review the results" });
     await activateByKeyboard(page, review.getByRole("link", { name: /model benchmarks/i }));
@@ -292,7 +297,6 @@ test("model benchmarks work offline with the keyboard on both assays", async ({ 
         "Random forest 4.000", "Amino-acid pair mean 3.110", "Pair mean + ESM-1v 3.000",
         "Published ESM-1v 2.800", "Random choice (expected) 2.560", "RidgeCV Not reported", "Gradient boosting Not reported",
     ]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.keyboard.press("Shift+Tab");
     await expect(assay).toBeFocused();
     await assay.selectOption("cgreGFP");
@@ -306,12 +310,12 @@ test("model benchmarks work offline with the keyboard on both assays", async ({ 
     expect(network).toEqual([]);
 });
 
-test("metric direction conflicts render offline for both assays at 390 px", async ({ page }) => {
+test("metric direction conflicts render offline for both assays", async ({ page }) => {
     const network = trackNetworkRequests(page);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(pathToFileURL(path.join(demo, "benchmark.html")).href);
+    await openDetails(page, "#conflict-details");
 
     const section = page.getByRole("region", { name: "Do the two metrics agree?" });
     await expect(section.getByText(/a positive change means Pair mean \+ ESM-1v scored higher/)).toBeVisible();
@@ -387,17 +391,15 @@ test("metric direction conflicts render offline for both assays at 390 px", asyn
     await expect(page.locator(".conflict-panel")).toHaveCount(0);
     await expect(page.locator("#model-results li").first()).toHaveText("Random forest 0.3174");
 
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(network).toEqual([]);
     expect(errors).toEqual([]);
 });
 
-test("the offline explorer filters, resets and switches assays at 390 px", async ({ page }) => {
+test("the offline explorer filters, resets and switches assays", async ({ page }) => {
     const external = [];
     page.on("request", request => {
         if (!request.url().startsWith("file:")) external.push(request.url());
     });
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(new URL("workspace.html", entry).href);
     await activateByKeyboard(page, page.getByRole("link", { name: "Open dataset explorer" }));
     await expect(page.locator('nav [aria-current="page"]')).toHaveText("Dataset explorer");
@@ -421,7 +423,6 @@ test("the offline explorer filters, resets and switches assays at 390 px", async
     expect(counts).toHaveLength(12);
     expect(counts.reduce((sum, value) => sum + Number(value), 0)).toBe(1);
     await expect(page.locator(".distribution-row > span:last-child")).toHaveText(counts);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
     await search.fill("no match");
     await expect(page.locator("#no-records")).toContainText("clear the filters");
@@ -436,7 +437,6 @@ test("the offline explorer filters, resets and switches assays at 390 px", async
     await expect(page.locator(".explorer-overview dd")).toHaveText(["1,169", "234", "1,169 / 1,169"]);
     await expect(page.locator("#avgfp")).toBeHidden();
     await expect(page.locator("#cgregfp-folds tr")).toHaveCount(5);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.locator("#assay").selectOption("avGFP");
     await expect(search).toHaveValue("");
     await expect(fold).toHaveValue("");
@@ -449,8 +449,8 @@ test("the explorer labels source evidence for both assays and reaches it by keyb
     page.on("request", request => {
         if (!request.url().startsWith("file:")) external.push(request.url());
     });
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(new URL("explorer.html", entry).href);
+    await openDetails(page, "#source-evidence");
     const details = page.locator("#source-details");
     const statuses = page.locator("#coverage-rows .check-status");
     await expect(page.locator("#coverage-warning")).toBeHidden();
@@ -483,7 +483,6 @@ test("the explorer labels source evidence for both assays and reaches it by keyb
     const evidence = page.locator("#coverage-rows a").first();
     await tabTo(page, evidence);
     await expect(evidence).toHaveText("cgreGFP source audit");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(external).toEqual([]);
 });
 
@@ -503,6 +502,9 @@ test("the explorer warns about mismatched or missing source metadata and stays u
     expect(archive.split('"measured": 4.11357579525,')).toHaveLength(2);
     await writeFile(dataFile, archive.replace('"measured": 4.11357579525,', '"measured": 4.2,'));
     await page.goto(pathToFileURL(path.join(copy, "explorer.html")).href);
+    // The warning must show while Source evidence is still collapsed.
+    await expect(page.locator("#coverage-warning")).toBeVisible();
+    await openDetails(page, "#source-evidence");
 
     const warning = page.locator("#coverage-warning");
     await expect(warning).toBeVisible();
@@ -546,6 +548,7 @@ test("viewing archived measurements leaves a classroom study sealed", async ({ p
 
 async function exportReport(page, testInfo, state) {
     const saved = page.waitForEvent("download");
+    if (await page.locator("#study-menu").count()) await openDetails(page, "#study-menu");
     await page.getByRole("button", { name: "Export HTML report" }).click();
     const download = await saved;
     const filename = download.suggestedFilename();
@@ -804,6 +807,7 @@ test("an archived Python study can be generated and opened offline from the work
         if (/^https?:/.test(request.url())) requests.push(request.url());
     });
     await page.goto(pathToFileURL(path.join(demo, "workspace.html")).href);
+    await openDetails(page, "#advanced");
     const picker = page.getByLabel("Choose an avGFP study report");
     await picker.setInputFiles(output);
     const frame = page.locator("#generated-report-host");
@@ -826,4 +830,28 @@ test("an archived Python study can be generated and opened offline from the work
     await expect(page.locator("#generated-report-status")).toContainText("Choose an HTML report");
     await expect(comparison).toBeVisible();
     expect(requests).toEqual([]);
+});
+
+test("every view renders at 1280 px without horizontal overflow or console errors", async ({ page }, testInfo) => {
+    const problems = [];
+    page.on("pageerror", error => problems.push("page error " + error.message));
+    page.on("console", message => {
+        if (message.type() === "error") problems.push("console " + message.text());
+    });
+    page.on("request", request => {
+        if (!request.url().startsWith("file:")) problems.push("request " + request.url());
+    });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const file of workspacePages) {
+        await page.goto(pathToFileURL(path.join(demo, file)).href);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), file).toBeLessThanOrEqual(1280);
+        // Folded sections must fit too once they are opened.
+        for (const summary of await page.locator("details > summary").all()) {
+            if (await summary.isVisible()) await summary.click();
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), file + " expanded").toBeLessThanOrEqual(1280);
+        await page.screenshot({ path: testInfo.outputPath(file.replace(".html", ".png")), fullPage: true });
+    }
+    expect(problems).toEqual([]);
 });

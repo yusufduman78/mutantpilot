@@ -21,15 +21,30 @@
         <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
         MutantPilot
       </a>
-      <nav aria-label="Workspace">
-        <a href="workspace.html">Workspace</a>
-        <a href="history.html">History study</a>
-        <a href="library.html">Saved studies</a>
-        <a href="index.html">Selection replay</a>
-        <a href="explorer.html">Dataset explorer</a>
-        <a href="index.html#benchmark-title">Reference benchmark</a>
-        <a href="benchmark.html" aria-current="page">Model benchmarks</a>
-        <a href="disagreement.html">Model disagreements</a>
+      <nav class="site-nav" aria-label="Workspace">
+        <div class="nav-group" role="group" aria-label="Home">
+          <span class="nav-group-label" aria-hidden="true">Home</span>
+          <a href="workspace.html">Workspace</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Studies">
+          <span class="nav-group-label" aria-hidden="true">Studies</span>
+          <a href="history.html">History study</a>
+          <a href="library.html">Saved studies</a>
+          <a href="index.html">Selection replay</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Data">
+          <span class="nav-group-label" aria-hidden="true">Data</span>
+          <a href="explorer.html">Dataset explorer</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Results">
+          <span class="nav-group-label" aria-hidden="true">Results</span>
+          <a href="benchmark.html" aria-current="page">Model benchmarks</a>
+          <a href="disagreement.html">Model disagreements</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Reference">
+          <span class="nav-group-label" aria-hidden="true">Reference</span>
+          <a href="index.html#benchmark-title">Reference benchmark</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -68,7 +83,7 @@
         </div>
       </section>
 
-      <section class="benchmark model-results" aria-labelledby="results-title">
+      <section class="card-hero model-results" aria-labelledby="results-title">
         <h2 id="results-title">Overall rank agreement</h2>
         <p class="benchmark-caption" id="metric-note">Spearman correlation weighted by the number of test records in each fold.</p>
         <p class="benchmark-budget" id="cohort-label"></p>
@@ -80,19 +95,23 @@
     </div>
 
     <section class="metric-conflict" aria-labelledby="conflict-title">
-      <h2 id="conflict-title">Do the two metrics agree?</h2>
-      <p class="intro-description">The chart above shows one metric at a time. Repeating the position split
-        30 times shows how often rank agreement and bright-hit recovery point in different directions.</p>
-      <p id="conflict-methods"></p>
       <p class="conflict-warning" id="conflict-failure" role="alert" hidden></p>
-      <div class="conflict-panels" id="metric-conflict"></div>
-      <p class="field-hint">Repeats reuse the same measured records, so the splits are not independent
-        samples. Read the counts as a description of this archive, not as a significance test.</p>
-      <ul class="source-links">
-        <li><a href="../docs/research/2026-12-13-metric-direction-conflicts.md">Metric direction research note</a></li>
-        <li><a href="../results/gfp_rank_vs_recovery.csv">Per-fold comparison rows</a></li>
-        <li><a href="../results/gfp_archived_sensitivity.json">Archived sensitivity summary</a></li>
-      </ul>
+      <details class="details-card" id="conflict-details">
+        <summary><h2 id="conflict-title">Do the two metrics agree?</h2><span class="summary-note">How often rank agreement and bright-hit recovery point in different directions over 30 repeated splits.</span></summary>
+        <div class="details-body">
+          <p class="intro-description">The chart above shows one metric at a time. Repeating the position split
+            30 times shows how often rank agreement and bright-hit recovery point in different directions.</p>
+          <p id="conflict-methods"></p>
+          <div class="conflict-panels" id="metric-conflict"></div>
+          <p class="field-hint">Repeats reuse the same measured records, so the splits are not independent
+            samples. Read the counts as a description of this archive, not as a significance test.</p>
+          <ul class="source-links">
+            <li><a href="../docs/research/2026-12-13-metric-direction-conflicts.md">Metric direction research note</a></li>
+            <li><a href="../results/gfp_rank_vs_recovery.csv">Per-fold comparison rows</a></li>
+            <li><a href="../results/gfp_archived_sensitivity.json">Archived sensitivity summary</a></li>
+          </ul>
+        </div>
+      </details>
     </section>
 
     <section class="methodology" aria-labelledby="method-title">
@@ -106,18 +125,21 @@
     </section>
 
     <section class="generalization" id="generalization" aria-labelledby="generalization-title">
-      <h2 id="generalization-title">Does this result generalize?</h2>
-      <p class="intro-description">What the archive can and cannot support beyond the two GFP panels it was measured on.</p>
       <p class="generalization-warning" id="generalization-failure" role="alert" hidden></p>
-      <div id="generalization-content">
-        <noscript><p class="section-caption">Enable JavaScript to view the coverage tables, or read the linked research note.</p></noscript>
-      </div>
-      <ul class="source-links">
-        <li><a href="../docs/research/2026-12-13-generalization-evidence.md">Generalization evidence note</a></li>
-        <li><a href="../results/gfp_rank_vs_recovery.csv">Per-fold comparison rows</a></li>
-        <li><a href="../results/gfp_archived_sensitivity.json">Archived sensitivity summary</a></li>
-        <li><a href="../results/proteingym_gfp_published_scores.csv">Published ProteinGym scores</a></li>
-      </ul>
+      <details class="details-card" id="generalization-details">
+        <summary><h2 id="generalization-title">Does this result generalize?</h2><span class="summary-note">What the archive can and cannot support beyond the two GFP panels it was measured on.</span></summary>
+        <div class="details-body">
+          <div id="generalization-content">
+            <noscript><p class="section-caption">Enable JavaScript to view the coverage tables, or read the linked research note.</p></noscript>
+          </div>
+          <ul class="source-links">
+            <li><a href="../docs/research/2026-12-13-generalization-evidence.md">Generalization evidence note</a></li>
+            <li><a href="../results/gfp_rank_vs_recovery.csv">Per-fold comparison rows</a></li>
+            <li><a href="../results/gfp_archived_sensitivity.json">Archived sensitivity summary</a></li>
+            <li><a href="../results/proteingym_gfp_published_scores.csv">Published ProteinGym scores</a></li>
+          </ul>
+        </div>
+      </details>
     </section>
   </main>
   <script src="generalization-data.js"></script>

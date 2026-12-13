@@ -20,7 +20,7 @@
         const { a, b, fold } = state;
         const { total, closer, A, B } = view;
         function card(title, left, right, note) {
-            return `<div class="card metric"><h3>${title}</h3>
+            return `<div class="metric-tile metric"><h3>${title}</h3>
                 <div><span class="a">A <strong>${left}</strong></span>
                 <span class="b">B <strong>${right}</strong></span></div>
                 <p>${note}</p></div>`;

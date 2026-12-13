@@ -1,43 +1,51 @@
+/* Model disagreements layout. Components come from styles.css. */
 main {
-  --blue: #28577c;
-  padding-bottom: 3rem;
+  --blue: var(--method-b);
+  padding-bottom: var(--space-7);
   font-variant-numeric: tabular-nums;
 }
-.intro { grid-template-columns: 1.7fr 1fr; align-items: center; padding-block: 2rem; }
-.intro h1 { max-width: 21ch; font-size: clamp(2.6rem, 4.5vw, 4.4rem); }
-.intro-description { max-width: 65ch; }
-.example, .context { padding-block: 1rem; border-top: 1px solid var(--rule); }
-main h2 { font: 600 1.65rem/1.15 var(--serif); letter-spacing: -0.03em; }
-.example p, .context p { max-width: 90ch; margin-block: 0.75rem; color: var(--soft-ink); }
-.notice { font-size: 0.9rem; background: var(--mint); }
-.controls, .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.a { color: var(--green); }
-.b { color: var(--blue); }
-#summary, section + section, .context { margin-top: 1.5rem; }
-.metrics { margin-top: 0.875rem; }
-.metric { padding-block: 1rem; }
-.metric h3 { font-size: 1rem; margin: 0; }
-.metric > div { display: flex; gap: 1.5rem; margin-block: 0.5rem; }
-.metric span, #legend span { font-size: 0.875rem; font-weight: bold; }
-.metric strong { font: 600 clamp(1.6rem, 2.5vw, 2.4rem)/1 var(--serif); letter-spacing: -0.035em; }
-.metric p, .context, main a { font-size: 0.9rem; color: var(--soft-ink); }
-summary { cursor: pointer; font-weight: 600; color: var(--green); }
-details.context { margin-top: 0; padding-top: 0; border: none; }
-#spotlights, #legend, .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
-#spotlights { margin-block: 1rem; gap: 0.5rem; }
-#spotlights [aria-pressed="true"] { background: var(--deep-green); color: var(--sheet); }
-.panels { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.intro { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; }
+.example { display: grid; gap: var(--space-3); }
+.example .button { justify-self: start; }
+.notice { margin-bottom: var(--space-5); }
+.a { color: var(--method-a); }
+.b { color: var(--method-b); }
+
+#comparison { display: grid; gap: var(--space-4); }
+.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+#summary { display: grid; gap: var(--space-3); }
+#summary h2 { font-size: var(--text-lg); }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.metric h3 { color: var(--soft-ink); font-size: var(--text-sm); }
+.metric > div { display: flex; gap: var(--space-5); }
+.metric span, #legend span { font-size: var(--text-sm); font-weight: 700; }
+.metric strong { font: 650 var(--text-2xl)/1.1 var(--sans); letter-spacing: -0.02em; }
+.metric p { color: var(--soft-ink); font-size: var(--text-xs); }
+#reading { margin: 0; }
+details.context { margin: 0; }
+details.context p { max-width: 90ch; margin-top: var(--space-2); color: var(--soft-ink); font-size: var(--text-sm); }
+
+#comparison + section, .page-details { margin-top: var(--space-6); }
+#spotlights, #legend, .links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+#spotlights { margin-block: var(--space-4); gap: var(--space-2); }
+#spotlights .button { border-color: var(--rule); background: var(--sheet); color: var(--ink); text-decoration: none; }
+#spotlights [aria-pressed="true"] { border-color: var(--deep-green); background: var(--deep-green); color: var(--sheet); }
+.panels { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
 .panels + .panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; }
+.chart-card .section-caption { margin: 0; }
+.context p, .links a { color: var(--soft-ink); font-size: var(--text-sm); }
+.links a { color: var(--green); }
+
 #legend span::before {
   content: "";
   display: inline-block;
   width: 0.7rem;
   height: 0.7rem;
-  margin-right: 0.4rem;
+  margin-right: var(--space-2);
   background: currentColor;
   border-radius: 50%;
 }
-#plot { width: 100%; display: block; margin-top: 0.75rem; }
+#plot { width: 100%; display: block; }
 #plot path { fill: none; stroke: var(--line); }
 #plot .diagonal { stroke: var(--ink); stroke-dasharray: 6 4; stroke-width: 1.5; }
 #plot text { font-size: 16px; fill: var(--ink); text-anchor: middle; }
@@ -45,48 +53,30 @@ details.context { margin-top: 0; padding-top: 0; border: none; }
 #plot circle { fill: currentColor; fill-opacity: 0.48; cursor: pointer; }
 #plot circle.b { color: #326ca5; }
 #plot circle:hover, #plot circle.selected { fill-opacity: 1; stroke: var(--ink); stroke-width: 2; r: 6px; }
-#bars { display: grid; gap: 0.75rem; margin-block: 1.5rem; font-size: 0.875rem; }
-#bars > div { display: grid; grid-template-columns: 3.75rem 1fr 2rem; align-items: center; gap: 0.5rem; }
+
+/* Histogram and table switch inside the gap card. */
+.gap-card .view-switch { justify-self: start; }
+.gap-card:has(#gap-view-table:checked) #bars,
+.gap-card:has(#gap-view-chart:checked) .gap-table { display: none; }
+#bars { display: grid; gap: var(--space-3); font-size: var(--text-sm); }
+#bars > div { display: grid; grid-template-columns: 3.75rem 1fr 2rem; align-items: center; gap: var(--space-2); }
 #bars strong { text-align: right; }
 .track { background: var(--field); }
 .track span { display: block; height: 0.85rem; background: var(--green); border-radius: 0 3px 3px 0; }
-#detail table { margin-block: 1rem; overflow-wrap: normal; }
-#detail th, #detail td { font-size: 0.875rem; padding-inline: 0.25rem; }
+
+#detail table { margin-block: var(--space-4); overflow-wrap: normal; }
+#detail th, #detail td { font-size: var(--text-sm); padding-inline: var(--space-1); }
 #detail th[scope="row"] { border-bottom: 1px solid var(--line); }
-#detail a { display: inline-block; margin-top: 1rem; }
-#records td, #records th { padding-inline: 0.35rem; font-size: 0.82rem; }
+#detail a { display: inline-block; margin-top: var(--space-4); color: var(--green); }
+#records td, #records th { padding-inline: var(--space-2); font-size: var(--text-xs); }
 #records tbody th { padding-block: 0; border-bottom: 1px solid var(--line); }
 #variants button {
-  color: var(--green);
-  background: transparent;
-  text-decoration: underline;
-  cursor: pointer;
-  min-height: 44px;
   min-width: 44px;
+  min-height: 40px;
   border: 0;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  text-decoration: underline;
 }
-#variants button.selected { color: var(--sheet); background: var(--green); }
-@media (max-width: 1020px) {
-  .panels + .panels { grid-template-columns: minmax(0, 1fr); }
-  .metric > div { gap: 0.75rem; }
-}
-@media (max-width: 840px) {
-  .intro, .panels { grid-template-columns: minmax(0, 1fr); }
-  .metrics { grid-template-columns: 1fr; gap: 0.5rem; }
-  .metric { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0.8rem; }
-  .metric p { grid-column: 1/-1; font-size: 0.8125rem; }
-  .metric > div { margin-block: 0; }
-  .metric strong { font-size: 1.35rem; }
-}
-@media (max-width: 650px) {
-  .controls { grid-template-columns: minmax(0, 1fr); gap: 0.65rem; }
-  .form-field { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; }
-  .form-field label { margin: 0; }
-  .example { padding-bottom: 0; }
-  #spotlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #spotlights button { padding: 0.5rem; }
-  #detail th, #detail td { font-size: 0.8rem; padding-inline: 0.15rem; }
-  #detail h2, #summary h2 { font-size: 1.4rem; }
-  #plot text { font-size: 18px; }
-  .metric h3 { font-size: 0.9rem; }
-}
+#variants button.selected { background: var(--green); color: var(--sheet); }
