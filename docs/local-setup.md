@@ -36,7 +36,7 @@ Run these commands from the repository root with Python 3.13 and Node.js 24 avai
 
 ```sh
 python -m unittest discover -s tests -v
-node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs
+node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs
 npm --prefix tests/browser test
 python scripts/launch_workspace.py --check
 ```

@@ -6,3 +6,4 @@ results/gfp_rank_plot_inputs.csv text eol=lf
 results/gfp_rank_vs_recovery.csv text eol=lf
 demo/data.js text eol=lf
 demo/disagreement-data.js text eol=lf
+demo/metric-conflict-data.js text eol=lf
