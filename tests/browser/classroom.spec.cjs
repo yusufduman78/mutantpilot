@@ -314,7 +314,15 @@ test("metric direction conflicts render offline for both assays at 390 px", asyn
     await page.goto(pathToFileURL(path.join(demo, "benchmark.html")).href);
 
     const section = page.getByRole("region", { name: "Do the two metrics agree?" });
-    await expect(section.getByText(/A positive change means Pair mean \+ ESM-1v scored higher/)).toBeVisible();
+    await expect(section.getByText(/a positive change means Pair mean \+ ESM-1v scored higher/)).toBeVisible();
+    // The method line must keep the two metrics apart: Spearman is weighted over the whole fold,
+    // the budget of 25 belongs to the hit count, which is averaged equally over folds.
+    await expect(section.getByText(
+        /Spearman covers each whole held-out fold and is weighted by the number of test records in it/))
+        .toBeVisible();
+    await expect(section.getByText(
+        /Bright hits count a shortlist of 25 selections per fold, averaged equally over the folds/))
+        .toBeVisible();
     await expect(page.locator("#conflict-failure")).toBeHidden();
 
     const expected = {
