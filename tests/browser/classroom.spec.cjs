@@ -306,6 +306,92 @@ test("model benchmarks work offline with the keyboard on both assays", async ({ 
     expect(network).toEqual([]);
 });
 
+test("metric direction conflicts render offline for both assays at 390 px", async ({ page }) => {
+    const network = trackNetworkRequests(page);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pathToFileURL(path.join(demo, "benchmark.html")).href);
+
+    const section = page.getByRole("region", { name: "Do the two metrics agree?" });
+    await expect(section.getByText(/a positive change means Pair mean \+ ESM-1v scored higher/)).toBeVisible();
+    // The method line must keep the two metrics apart: Spearman is weighted over the whole fold,
+    // the budget of 25 belongs to the hit count, which is averaged equally over folds.
+    await expect(section.getByText(
+        /Spearman covers each whole held-out fold and is weighted by the number of test records in it/))
+        .toBeVisible();
+    await expect(section.getByText(
+        /Bright hits count a shortlist of 25 selections per fold, averaged equally over the folds/))
+        .toBeVisible();
+    await expect(page.locator("#conflict-failure")).toBeHidden();
+
+    const expected = {
+        avGFP: { records: "1,084", counts: ["11", "1", "18", "0"], shares: ["37%", "3%", "60%"], marginals: [29, 11] },
+        cgreGFP: { records: "1,169", counts: ["17", "3", "10", "0"], shares: ["57%", "10%", "33%"], marginals: [22, 22] },
+    };
+    const labels = ["Both metrics improve", "Both metrics decline", "Opposite directions", "At least one metric unchanged"];
+    const widths = {};
+    for (const [assay, panel] of Object.entries(expected)) {
+        const view = page.getByRole("region", { name: new RegExp("^" + assay + " ") });
+        await expect(view.getByRole("heading", { level: 3 }))
+            .toHaveText(`${assay} \u00b7 ${panel.records} measured records`);
+        // The bars are decorative; the table carries the same counts for assistive technology.
+        const table = view.getByRole("table");
+        await expect(table).toHaveAccessibleName(
+            `${assay} \u00b7 how the two metrics moved together across 30 repeated splits`);
+        for (const [index, label] of labels.entries()) {
+            const row = table.getByRole("row").filter({ has: page.getByRole("rowheader", { name: label, exact: true }) });
+            await expect(row.getByRole("cell").first()).toHaveText(panel.counts[index]);
+            if (panel.shares[index]) await expect(row.getByRole("cell").last()).toHaveText(panel.shares[index]);
+        }
+        const total = table.getByRole("row").filter({
+            has: page.getByRole("rowheader", { name: "All repeated splits", exact: true }),
+        });
+        await expect(total.getByRole("cell").first()).toHaveText("30");
+        const counted = await view.locator(".conflict-bar-value").allTextContents();
+        expect(counted).toEqual(panel.counts.map(count => `${count} / 30`));
+        expect(counted.reduce((sum, value) => sum + Number(value.split(" / ")[0]), 0)).toBe(30);
+        // Every bar is measured against all 30 repeats, so equal counts draw equally in both panels.
+        widths[assay] = await view.locator(".conflict-bar-fill").evaluateAll(
+            fills => fills.map(fill => fill.style.width));
+        expect(widths[assay]).toEqual(panel.counts.map(
+            count => `${Math.round((1000 * Number(count)) / 30) / 10}%`));
+        const [rank, hits] = panel.marginals;
+        await expect(view.getByText(
+            `Counted one metric at a time, Spearman improved in ${rank} of 30 splits and bright hits in ${hits} of 30.`,
+            { exact: false })).toBeVisible();
+    }
+
+    // The original split stays out of the repeat counts and can tie on one metric.
+    const avGFP = page.getByRole("region", { name: /^avGFP / });
+    await expect(avGFP.getByText("Original split (seed 42)")).toBeVisible();
+    await expect(avGFP.getByText(/Spearman \+0\.0164 \u00b7 bright hits \u22120\.110\./)).toBeVisible();
+    await expect(page.getByRole("region", { name: /^cgreGFP / })
+        .getByText(/bright hits 0\.000\. One metric is unchanged in this split/)).toBeVisible();
+    // 18 of 30 and 17 of 30 must not both fill their track: the two panels share one scale.
+    expect(widths.avGFP[2]).not.toBe(widths.cgreGFP[0]);
+    // Equal counts draw equally across panels, which a per-panel maximum would not give.
+    expect(widths.avGFP[3]).toBe(widths.cgreGFP[3]);
+    await expect(section.getByText(/Repeats reuse the same measured records/)).toBeVisible();
+    await expect(section.getByRole("link", { name: "Metric direction research note" }))
+        .toHaveAttribute("href", "../docs/research/2026-12-13-metric-direction-conflicts.md");
+
+    // The chart above keeps working, and a broken bundle leaves it alone.
+    await expect(page.locator("#model-results li").first()).toHaveText("Random forest 0.3174");
+    await page.evaluate(() => {
+        window.METRIC_CONFLICT_DATA.assays.avGFP.repeats.pop();
+        document.getElementById("metric-conflict").replaceChildren();
+    });
+    await page.addScriptTag({ path: path.join(demo, "metric-conflict-ui.js") });
+    await expect(page.locator("#conflict-failure")).toHaveText(/Missing repeat ID 129 for avGFP/);
+    await expect(page.locator(".conflict-panel")).toHaveCount(0);
+    await expect(page.locator("#model-results li").first()).toHaveText("Random forest 0.3174");
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(network).toEqual([]);
+    expect(errors).toEqual([]);
+});
+
 test("the offline explorer filters, resets and switches assays at 390 px", async ({ page }) => {
     const external = [];
     page.on("request", request => {
