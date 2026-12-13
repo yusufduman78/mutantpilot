@@ -121,7 +121,7 @@ window.GENERALIZATION_DATA = {
           },
           "hits": {
             "status": "not-reported",
-            "reason": "The archive records bright-hit counts only for the random forest ablation. No hit count was published for this model, so none is shown."
+            "reason": "No archived aggregate table records this hit count; only the random forest ablation does. Model disagreements calculates it from the per-variant predictions, outside these tables."
           }
         },
         "cgreGFP": {
@@ -148,7 +148,7 @@ window.GENERALIZATION_DATA = {
           },
           "hits": {
             "status": "not-reported",
-            "reason": "The archive records bright-hit counts only for the random forest ablation. No hit count was published for this model, so none is shown."
+            "reason": "No archived aggregate table records this hit count; only the random forest ablation does. Model disagreements calculates it from the per-variant predictions, outside these tables."
           }
         },
         "cgreGFP": {

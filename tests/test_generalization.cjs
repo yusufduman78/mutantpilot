@@ -54,7 +54,7 @@ test("missing RidgeCV and boosting hit counts stay missing rather than zero", ()
         const cell = method(name).cells.avGFP.hits;
         assert.equal(cell.status, "not-reported");
         assert.equal(cell.value, undefined);
-        assert.match(cell.reason, /random forest/);
+        assert.match(cell.reason, /random forest ablation/);
         assert.notEqual(formatCell(cell, "hits"), "0.000");
     }
     assert.deepEqual(plain(summarize(view).counts),

@@ -49,9 +49,10 @@ weighted by fold size. Bright hits are averaged over the five folds at 25 select
 | Random choice (expected) | Random expectation | Not applicable | 2.560 | Not applicable | 2.566 |
 
 - **Not reported:** the method was fitted on this assay, but the archive records no value for the
-  metric. The sequence-feature note recorded bright-hit counts only for the random forest ablation.
-  The per-variant RidgeCV and gradient boosting predictions are archived, so the counts could be
-  derived later. This change does not derive them, because they would be new results, not an audit.
+  metric. Among the sequence-feature models, only the random forest ablation records bright-hit
+  counts in an aggregate table. The [Model disagreements](../../demo/disagreement.html) view
+  calculates RidgeCV and gradient boosting hits from the archived per-variant predictions, but no
+  aggregate table records them, so this audit leaves them as not reported.
 - **Not evaluated:** the sequence-feature models were fitted on avGFP only.
 - **Not applicable:** a random shortlist has no fixed order, so it has no Spearman value.
 
@@ -125,8 +126,8 @@ Upstream files at the pinned commit, with SHA-256 checksums of the full files:
 
 ## Follow-up
 
-- Derive the missing RidgeCV and gradient boosting hit counts from the archived per-variant
-  predictions, if the team wants them. This would be a new result and needs its own review.
+- If the team wants RidgeCV and gradient boosting hit counts in the aggregate tables, archive the
+  values that Model disagreements already calculates and review them as a new result.
 - A cross-protein test, fitted on avGFP and scored on cgreGFP or the reverse, would be new research.
   It needs a protocol that aligns positions across the two sequences.
 - The frozen course report is unchanged.

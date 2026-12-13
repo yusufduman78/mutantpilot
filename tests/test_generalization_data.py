@@ -87,6 +87,7 @@ class GeneralizationBundleTests(unittest.TestCase):
             cell = self.cell(method, "avGFP", "hits")
             self.assertEqual(cell["status"], "not-reported")
             self.assertNotIn("value", cell)
+            self.assertIn("Model disagreements", cell["reason"])
             for metric in ("spearman", "hits"):
                 self.assertEqual(self.cell(method, "cgreGFP", metric)["status"], "not-evaluated")
         self.assertEqual(self.cell("Random forest", "avGFP", "hits")["source"], f"results/{ABLATION_FILE}")

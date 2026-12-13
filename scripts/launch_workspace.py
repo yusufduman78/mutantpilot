@@ -57,15 +57,21 @@ WORKSPACE_ASSETS = (
     "demo/metric-conflict-data.js",
     "demo/metric-conflict-logic.js",
     "demo/metric-conflict-ui.js",
+    "demo/generalization.css",
+    "demo/generalization-data.js",
+    "demo/generalization-logic.js",
+    "demo/generalization-ui.js",
     "docs/decisions/gfp-reporter-assay.md",
     "docs/research/2026-12-02-gfp-measured-baselines.md",
     "docs/research/2026-12-03-cgregfp-second-assay.md",
     "docs/research/2026-12-06-gfp-sequence-feature-baseline.md",
     "docs/research/2026-12-13-metric-direction-conflicts.md",
+    "docs/research/2026-12-13-generalization-evidence.md",
     "results/gfp_archived_sensitivity.json",
     "results/gfp_rank_comparison.png",
     "results/gfp_rank_vs_recovery.csv",
     "results/gfp_rank_vs_recovery.png",
+    "results/proteingym_gfp_published_scores.csv",
 )
 
 

@@ -47,7 +47,7 @@ test("the generalization section renders offline and is keyboard accessible at 3
     await expect(coverage.locator('[data-status="not-evaluated"]')).toHaveCount(6);
     await expect(section.locator(".coverage-notes dt")).toHaveText(["Not reported", "Not evaluated", "Not applicable"]);
     const ridgeHits = coverage.getByRole("row", { name: /^RidgeCV/ }).locator("td").nth(2);
-    await expect(ridgeHits).toHaveAccessibleDescription(/bright-hit counts only for the random forest ablation/);
+    await expect(ridgeHits).toHaveAccessibleDescription(/only the random forest ablation does/);
 
     const validation = page.getByRole("table", { name: /Validation unit, metric, source and repeats/ });
     await expect(validation.locator('tbody[data-scope="within"] tr[data-status="supported"]')).toHaveCount(5);

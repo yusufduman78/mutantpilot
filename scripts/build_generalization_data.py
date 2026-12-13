@@ -74,8 +74,8 @@ METHODS = (
     ("Random choice (expected)", "random", "random"),
 )
 NOT_FITTED_ON_CGREGFP = "Sequence-feature models were fitted on avGFP only."
-NO_HIT_COUNT = ("The archive records bright-hit counts only for the random forest ablation. "
-                "No hit count was published for this model, so none is shown.")
+NO_HIT_COUNT = ("No archived aggregate table records this hit count; only the random forest ablation does. "
+                "Model disagreements calculates it from the per-variant predictions, outside these tables.")
 NO_RANDOM_RANK = "A random shortlist has no fixed order to correlate with the measurements."
 
 

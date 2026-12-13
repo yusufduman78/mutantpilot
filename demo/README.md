@@ -9,7 +9,7 @@ Start at [Workspace](workspace.html). Use the **Workspace** link in any header t
 1. Check both assays in [Dataset explorer](explorer.html) before projecting. It shows archived measurements, even when a study is sealed.
 2. Open **Fold 1 · 10 selections** in [History study](history.html). Ask the class which choices overlap, then reveal the results. Return home and repeat with **Fold 2 · 25 selections**. Each home link loads both histories automatically. [Check the expected results](scenarios/README.md#expected-results).
 3. Build a shortlist in [Selection replay](index.html). Choose **Save named study**, then go to [Saved studies](library.html). Export JSON to reopen and edit the study later. Choose **Export HTML report** for a self-contained, read-only file you can present offline. Save again after revealing to update the library copy.
-4. Compare ranking and bright hits in [Model benchmarks](benchmark.html). Scroll to **Do the two metrics agree?** to show how often the two metrics disagree across repeated splits. Open [Model disagreements](disagreement.html) and choose **Compare fold 2 shortlists** to see where the rankings diverge.
+4. Compare ranking and bright hits in [Model benchmarks](benchmark.html). Scroll to **Do the two metrics agree?** to show how often the two metrics disagree across repeated splits, then to **Does this result generalize?** when the class asks how far the results reach. Open [Model disagreements](disagreement.html) and choose **Compare fold 2 shortlists** to see where the rankings diverge.
 
 **Reference benchmark** jumps to the [five-fold budget chart](index.html#benchmark-title) inside Selection replay.
 
@@ -35,6 +35,12 @@ The same page ends with a read-only comparison of the two headline metrics acros
 Opposite directions appear in 18 of 30 avGFP splits and 10 of 30 cgreGFP splits. The original split (seed 42) is listed separately, because its cgreGFP hit count is unchanged and ties rather than pointing either way. The repeats reuse the same measured records, so read the counts as a description of this archive and not as a significance test. Counting one metric at a time cannot produce the joint counts: cgreGFP improved on each metric in 22 of 30 splits but on both together in only 17. [Research note](../docs/research/2026-12-13-metric-direction-conflicts.md)
 
 Regenerate the bundle with `python3 scripts/build_metric_conflict_data.py`, which fails if the per-split changes stop matching [the archived sensitivity summary](../results/gfp_archived_sensitivity.json). Run `python3 -m unittest tests.test_metric_conflict_data` and `node --test tests/test_metric_conflict.cjs` from the repository root.
+
+### Does this result generalize?
+
+The last section of the page answers what the archive can and cannot support. A coverage table lists every method on both assays and labels each as a team-fitted estimate, a published score or a random expectation. Missing values are labelled **Not reported**, **Not evaluated** or **Not applicable**, never shown as zero. A second table gives each comparison's validation unit, metric, source and repeat count. It separates held-out positions within one panel from testing on a different protein, which the archive has not done. The last table shows the published ProteinGym zero-shot ESM-1v Spearman beside this archive's value. The two protocols score different records, so the values are not pooled. [Research note](../docs/research/2026-12-13-generalization-evidence.md)
+
+Regenerate the bundle with `python3 scripts/build_generalization_data.py`, which fails if the archive tables, [the archived sensitivity summary](../results/gfp_archived_sensitivity.json) or the values in the benchmark chart disagree. Run `python3 -m unittest tests.test_generalization_data` and `node --test tests/test_generalization.cjs` from the repository root.
 
 ## Model disagreements
 
