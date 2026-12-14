@@ -1,6 +1,8 @@
 """Build the editable CENG461 PowerPoint deck for MutantPilot.
 
-Requires ``python-pptx`` and ``Pillow`` (optional presentation-build tools).
+Requires ``python-pptx`` and ``Pillow`` (optional presentation-build tools). The tracked
+deck was built with python-pptx 1.0.2 and Pillow 13.0.0. The demo GIFs come from
+``scripts/record_demo_gifs.cjs`` and are embedded unchanged.
 Run from the repository root::
 
     python3 scripts/build_course_presentation.py
@@ -28,7 +30,15 @@ except ImportError as exc:  # pragma: no cover - optional build dependency
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "docs" / "MutantPilot-CENG461-Presentation.pptx"
-VERIFIED_REVISION = "15c53a2"
+VERIFIED_REVISION = "16c2399"
+DEMO_IMAGES = ROOT / "docs" / "images" / "demo"
+
+# Verification counts at the tested revision, shown on slides 1 and 11.
+PYTHON_TESTS = 90
+NODE_TESTS = 50
+BROWSER_TESTS = 22
+BUNDLED_FILES = 56
+AUTOMATED_CHECKS = PYTHON_TESTS + NODE_TESTS + BROWSER_TESTS
 FONT_FAMILY = "Calibri"
 
 # Visual design tokens (high-contrast academic bioinformatics palette)
@@ -49,7 +59,7 @@ SOFT_BLUE = RGBColor(0xE0, 0xF2, 0xFE)
 
 SLIDE_WIDTH = Inches(13.333)
 SLIDE_HEIGHT = Inches(7.5)
-TOTAL_SLIDES = 10
+TOTAL_SLIDES = 12
 
 SLIDE_TITLES = (
     "MutantPilot: Machine Learning-Based Protein Mutation Effect Prediction and Candidate Prioritization",
@@ -59,6 +69,8 @@ SLIDE_TITLES = (
     "Whole-List Ranking vs. Fixed-Budget Recovery Across Both Assays",
     "Sensitivity Across Repeated Splits and Fold 2 Disagreements",
     "Training-History Sensitivity Differs Across the Two Assays",
+    "Does Model Disagreement Predict Prediction Error?",
+    "What Generalizes and What Was Not Tested",
     "Offline Classroom Workspace and Live Demo Walkthrough",
     "Verification, Reproducibility, and Scope Boundary",
     "Conclusions, Practical Limitations, and Team Contributions",
@@ -330,6 +342,11 @@ def add_picture_card(
     )
 
 
+def add_gif_card(slide, name: str, left: float, top: float, width: float, height: float, caption: str) -> None:
+    """Embed an animated demo GIF unchanged; its final-state PNG is the fallback named in the notes."""
+    add_picture_card(slide, DEMO_IMAGES / f"{name}.gif", left, top, width, height, caption)
+
+
 def set_notes(slide, text: str) -> None:
     notes_slide = slide.notes_slide
     notes_slide.notes_text_frame.text = text.strip()
@@ -404,7 +421,7 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
     add_textbox(s1, 9.35, 5.05, 2.95, 0.30, "VERIFIED SCOPE", font_size=10, bold=True, color=TEAL_LIGHT)
     add_textbox(
         s1, 9.35, 5.38, 2.95, 1.18,
-        "2,253 single substitutions\n2 GFP fluorescence panels\n7-page offline demo workspace\n92 automated verification checks",
+        f"2,253 single substitutions\n2 GFP fluorescence panels\n7-page offline demo workspace\n{AUTOMATED_CHECKS} automated verification checks",
         font_size=11.5, color=WHITE,
     )
     set_notes(
@@ -640,7 +657,7 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
 
     # Left table: original split comparison
     add_table(
-        s5, 0.55, 2.84, 5.60, 4.02,
+        s5, 0.55, 2.84, 4.45, 4.02,
         headers=["Assay & Method (seed 42)", "Weighted ρ", "Hits @ 25"],
         rows=[
             ["avGFP · Pair mean", "0.2228", "3.110"],
@@ -652,8 +669,8 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
             ["cgreGFP · Published ESM-1v", "0.0012", "3.200"],
             ["cgreGFP · Random expectation", "—", "2.566"],
         ],
-        col_widths=[2.95, 1.30, 1.35],
-        font_size=10.5,
+        col_widths=[2.30, 1.00, 1.15],
+        font_size=10,
         right_align_cols={1, 2},
         highlight_rows={1, 5},
     )
@@ -661,8 +678,13 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
     add_picture_card(
         s5,
         ROOT / "results" / "gfp_rank_vs_recovery.png",
-        left=6.35, top=2.84, width=6.43, height=4.02,
+        left=5.15, top=2.84, width=4.05, height=4.02,
         caption="Paired changes (Adjusted minus Pair mean) across 30 reshuffled 5-fold position splits (seeds 100–129; seed 42 kept separate).",
+    )
+    add_gif_card(
+        s5, "benchmark-metrics",
+        left=9.38, top=2.84, width=3.40, height=4.02,
+        caption="Live in Model benchmarks: both metrics, both assays, then Do the two metrics agree?",
     )
     set_notes(
         s5,
@@ -676,7 +698,9 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         "17 of 30 (57%) improved on both metrics together, 3 of 30 (10%) declined on both, and 10 of 30 (33%) moved in "
         "opposite directions, with 0 unchanged (seed 42 kept separate: +0.0041 Spearman, 0.000 hits tie). Mention the "
         "Do the two metrics agree? panel in demo/benchmark.html. Remind the audience that these 30 splits reuse the same "
-        "archived variants, measuring split sensitivity rather than independent assays.",
+        "archived variants, measuring split sensitivity rather than independent assays. The animation (docs/images/demo/"
+        "benchmark-metrics.gif) shows the same switch in demo/benchmark.html; if it does not play, the final frame is "
+        "docs/images/demo/benchmark-metrics.png.",
     )
 
     # ------------------------------------------------------------------
@@ -711,18 +735,11 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         highlight_rows={1},
     )
 
-    # Right bottom: Model Disagreement Spotlight (#34)
-    add_rect(s6, 7.22, 4.02, 5.56, 2.85, WHITE, line_color=TEAL, line_pt=1.0, rounded=True)
-    add_rect(s6, 7.22, 4.02, 5.56, 0.42, TEAL)
-    add_textbox(s6, 7.40, 4.06, 5.20, 0.34, "Concrete Mechanism: Model Disagreements (#34)", font_size=12.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
-    add_bullets(
-        s6, 7.36, 4.54, 5.28, 2.24,
-        [
-            ("All 5 avGFP folds (n = 1,084):", "Pair mean is closer to measured rank on 589 variants vs. 494 for ESM-1v and 1 tie (N121S)."),
-            ("Fold 2 inversion (n = 204):", "Pair mean leads on Spearman (0.2389 vs. 0.0547) and is closer on 117 vs. 87 variants, yet ESM-1v recovers 5.00 bright hits vs. 3.00 for Pair mean (random 2.574)."),
-            ("Why it happens:", "Spearman rewards mid-list ordering; fixed-budget hits depend solely on which bright variants cross the top-25 cutoff."),
-        ],
-        font_size=11, space_after=5,
+    # Right bottom: the Fold 2 case from Model disagreements (#34), recorded live
+    add_gif_card(
+        s6, "disagreement-fold2",
+        left=7.22, top=4.02, width=5.56, height=2.85,
+        caption="Fold 2 (n = 204): Pair mean leads on Spearman (0.2389 vs. 0.0547) and is closer on 117 vs. 87 records, yet ESM-1v recovers 5 bright hits vs. 3.",
     )
     set_notes(
         s6,
@@ -730,7 +747,10 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         "case from Issue #34. Highlight that even on cgreGFP where medians are positive, both central 50% intervals cross zero. "
         "Then walk through Fold 2 (n = 204): Pair mean has 4x higher Spearman (0.2389 vs 0.0547) and beats ESM-1v on 117 vs 87 "
         "variants overall, yet ESM-1v places 5 bright hits inside the top 25 versus 3 for Pair mean. Mention the exact 589/494/1 "
-        "(N121S) five-fold count verified in demo/disagreement.html.",
+        "(N121S) five-fold count verified in demo/disagreement.html. Why it happens: Spearman rewards mid-list ordering, while "
+        "fixed-budget hits depend only on which bright variants cross the top-25 cutoff (random expectation 2.574 in Fold 2). "
+        "The animation (docs/images/demo/disagreement-fold2.gif) clicks Compare fold 2 shortlists; if it does not play, the "
+        "final frame is docs/images/demo/disagreement-fold2.png.",
     )
 
     # ------------------------------------------------------------------
@@ -790,19 +810,161 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
     )
 
     # ------------------------------------------------------------------
-    # Slide 8: Offline Classroom Workspace & Live Demo Walkthrough
+    # Slide 8: Does Model Disagreement Predict Prediction Error? (#58)
+    # ------------------------------------------------------------------
+    s8n = prs.slides.add_slide(blank_layout)
+    add_header_and_footer(
+        s8n, 8, "Pre-Registered Error Study (avGFP)", SLIDE_TITLES[7],
+        f"Evidence: results/avgfp_error_estimate_splits.json & docs/research/2026-12-13-avgfp-disagreement-error.md ({VERIFIED_REVISION})",
+    )
+    add_rect(s8n, 0.55, 1.22, 12.23, 0.80, TEAL_LIGHT, line_color=TEAL, line_pt=0.9, rounded=True)
+    add_textbox(
+        s8n, 0.78, 1.28, 11.8, 0.68,
+        "Question: when RidgeCV, gradient boosting and the random forest disagree about a variant (range of the three predictions), "
+        "is the forest likely to be further from the measurement—and does that beat one constant expected error?",
+        font_size=12.5, bold=True, color=NAVY, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(s8n, 0.55, 2.18, 6.30, 0.28, "MEAN ABSOLUTE DEVIATION FROM OBSERVED ERROR (LOWER IS BETTER)", font_size=10, bold=True, color=NAVY)
+    add_table(
+        s8n, 0.55, 2.48, 6.30, 3.10,
+        headers=["Outer fold", "Records", "Constant", "Spread estimate", "Outcome"],
+        rows=[
+            ["1", "244", "0.250", "0.207", "win"],
+            ["2", "204", "0.387", "0.355", "win"],
+            ["3", "216", "0.259", "0.230", "win"],
+            ["4", "205", "0.265", "0.226", "win"],
+            ["5", "215", "0.243", "0.224", "win"],
+            ["Pooled", "1,084", "0.279", "0.246", "5 / 0 / 0"],
+        ],
+        col_widths=[1.20, 1.05, 1.20, 1.60, 1.25],
+        font_size=10.5,
+        right_align_cols={1, 2, 3},
+        highlight_rows={5},
+    )
+    add_textbox(
+        s8n, 0.55, 5.70, 6.30, 1.18,
+        "Rule met: lower pooled deviation (0.279 → 0.246, about 12%) and wins in all 5 outer folds. "
+        "Per record it is an average gain: the spread estimate was closer for 608 records and further for 476.",
+        font_size=11, color=SLATE_BODY,
+    )
+    add_kpi_card(
+        s8n, 7.10, 2.18, 5.68, 1.80,
+        "Pre-registered before the run",
+        "≥ 4 of 5 folds + lower pooled",
+        "Commit 34d3bf4. Constant = median inner error. Spread estimate = median regression on the range (QuantileRegressor, quantile 0.5, alpha 0, HiGHS). No p-value.",
+        accent=TEAL, value_size=17, detail_size=10,
+    )
+    add_kpi_card(
+        s8n, 7.10, 4.12, 5.68, 1.30,
+        "No outer-test leakage",
+        "Nested position holdout",
+        "Fitted only on inner out-of-fold predictions for outer-training positions; tests check every split.",
+        accent=NAVY, value_size=17, detail_size=10,
+    )
+    add_rect(s8n, 7.10, 5.56, 5.68, 1.32, AMBER_LIGHT, line_color=AMBER, line_pt=0.85, rounded=True)
+    add_bullets(
+        s8n, 7.22, 5.60, 5.48, 1.26,
+        [
+            ("Within one panel:", "hypothesis chosen after viewing these records; not independent replication."),
+            ("Scale gap:", "inner models train on 3 folds, outer on 4; calibration error was larger in 4 of 5 folds."),
+        ],
+        font_size=10.2, space_after=3, bullet_color=AMBER,
+    )
+    set_notes(
+        s8n,
+        "Motivation: in the archived avGFP predictions, splitting each fold at its median prediction range put 543 records at "
+        "mean forest error 0.206 and 541 at 0.482, the same direction in all five folds. Because we saw that pattern first, we "
+        "pre-registered a test (commit 34d3bf4) before running it: one constant expected error (the median inner error) against "
+        "a median regression on the range, both fitted per outer fold only on inner out-of-fold predictions. The rule needed a "
+        "lower pooled mean absolute deviation and wins in at least 4 of 5 folds; it was met, 0.279 to 0.246, 5 of 5 folds. "
+        "Example: A226D in fold 1 has a range of 0.303, so the estimate is 0.281; the forest predicted 3.517 against a "
+        "measured 3.263, an error of 0.254, while the constant said 0.155. Read 0.281 as a median: about half of records with "
+        "that much disagreement miss by more. Limits: one archival panel, hypothesis seen before testing, 3-fold inner versus "
+        "4-fold outer training, pinned package versions. Source: docs/research/2026-12-13-avgfp-disagreement-error.md.",
+    )
+
+    # ------------------------------------------------------------------
+    # Slide 9: What Generalizes and What Was Not Tested (#54)
+    # ------------------------------------------------------------------
+    s9n = prs.slides.add_slide(blank_layout)
+    add_header_and_footer(
+        s9n, 9, "Scope of the Evidence", SLIDE_TITLES[8],
+        f"Evidence: docs/research/2026-12-13-generalization-evidence.md; ProteinGym (Notin et al., NeurIPS 2023) at 144fe22 ({VERIFIED_REVISION})",
+    )
+    add_textbox(s9n, 0.55, 1.22, 6.55, 0.28, "WHAT EACH QUESTION WAS VALIDATED ON", font_size=10, bold=True, color=NAVY)
+    add_table(
+        s9n, 0.55, 1.52, 6.55, 3.55,
+        headers=["Question", "Assays", "Repeats (same records)"],
+        rows=[
+            ["ESM-1v adjustment of the pair mean", "avGFP; cgreGFP", "Seed 42 + 30 splits"],
+            ["Sequence-feature models vs. pair mean", "avGFP", "Seed 42 only"],
+            ["Local sequence context", "avGFP", "Seed 42 + 5 splits"],
+            ["Smaller training history", "avGFP; cgreGFP", "50 draws × 3 fractions"],
+            ["Fit on one GFP, rank the other", "—", "Not run"],
+        ],
+        col_widths=[3.05, 1.55, 1.95],
+        font_size=10.5,
+        highlight_rows={4},
+    )
+    add_textbox(
+        s9n, 0.55, 5.22, 6.55, 1.62,
+        "Every fitted comparison trains and tests on the same protein; cgreGFP repeats the protocol with separate fits. "
+        "Sequence-feature models are not evaluated on cgreGFP, and RidgeCV / gradient boosting hit counts are not reported.",
+        font_size=11, color=SLATE_BODY,
+    )
+    add_textbox(s9n, 7.35, 1.22, 5.43, 0.28, "PUBLISHED ZERO-SHOT ESM-1v SPEARMAN, SIDE BY SIDE", font_size=10, bold=True, color=NAVY)
+    add_table(
+        s9n, 7.35, 1.52, 5.43, 1.55,
+        headers=["Assay", "ProteinGym", "This archive"],
+        rows=[
+            ["avGFP", "0.103", "0.0512"],
+            ["cgreGFP", "0.064", "0.0012"],
+        ],
+        col_widths=[1.83, 1.80, 1.80],
+        font_size=11,
+        right_align_cols={1, 2},
+    )
+    add_bullets(
+        s9n, 7.35, 3.20, 5.43, 1.80,
+        [
+            ("Not pooled:", "ProteinGym ranks all 51,714 / 24,515 records in one list, mostly multiple substitutions."),
+            ("This archive:", "1,084 / 1,169 single substitutions, ranked within held-out folds weighted by size."),
+        ],
+        font_size=10.8, space_after=4,
+    )
+    add_rect(s9n, 7.35, 5.12, 5.43, 1.74, AMBER_LIGHT, line_color=AMBER, line_pt=0.85, rounded=True)
+    add_textbox(
+        s9n, 7.52, 5.20, 5.10, 1.58,
+        "Not shown: that a fitted model transfers to another protein. That needs a new cross-protein fit, "
+        "which is out of scope. Both sources agree only that zero-shot ESM-1v ranks these two assays weakly (Spearman below 0.11).",
+        font_size=11, color=SLATE_DARK, valign=MSO_ANCHOR.MIDDLE,
+    )
+    set_notes(
+        s9n,
+        "Answer the question 'does this generalize?' directly. Every fitted comparison trains and tests on the same protein; "
+        "the cgreGFP study is a second within-panel study, not a transfer test, and no model was fitted on one GFP and scored on "
+        "the other. The repeats (31 splits for the ESM-1v adjustment, 6 for local context, 50 training draws per fraction) reuse "
+        "the same measured records, so they show split sensitivity, not independent replication. For an outside reference, "
+        "ProteinGym (Notin et al., NeurIPS 2023, commit 144fe22) reports zero-shot ESM-1v Spearman 0.103 for avGFP and 0.064 "
+        "for cgreGFP, beside our 0.0512 and 0.0012; they are not pooled because ProteinGym ranks all 51,714 and 24,515 records "
+        "in one list while we rank single substitutions within folds. The full coverage tables are in the Does this result "
+        "generalize? section of Model benchmarks.",
+    )
+
+    # ------------------------------------------------------------------
+    # Slide 10: Offline Classroom Workspace & Live Demo Walkthrough
     # ------------------------------------------------------------------
     s8 = prs.slides.add_slide(blank_layout)
     add_header_and_footer(
-        s8, 8, "Live Software Demonstration", SLIDE_TITLES[7],
+        s8, 10, "Live Software Demonstration", SLIDE_TITLES[9],
         "Launch: python3 scripts/launch_workspace.py (Windows: py -3 ...) -> http://127.0.0.1:8000/demo/workspace.html",
     )
     # 4-step workflow boxes across top
     steps = [
-        ("STEP 1", "Dataset Explorer", "Inspect 1,084 avGFP & 1,169 cgreGFP records offline (keep off-screen pre-prediction)."),
-        ("STEP 2", "History Study", "Run Fold 1 (10) & Fold 2 (25) CSV scenarios; predict overlap, then reveal outcomes."),
+        ("STEP 1", "Dataset Explorer", "Check 1,084 avGFP & 1,169 cgreGFP records and Source evidence (keep off-screen pre-prediction)."),
+        ("STEP 2", "History Study", "Open fold 1 / fold 2 study, Load scenario, predict overlap, then Reveal measurements."),
         ("STEP 3", "Replay & Library", "Save studies (stale-tab guard, PR #52), export HTML (#35), preview Python studies (PR #51)."),
-        ("STEP 4", "Benchmarks & Conflicts", "Review Do the two metrics agree? (PR #59) & Fold 2 in Model disagreements."),
+        ("STEP 4", "Benchmarks & Disagreements", "Open Do the two metrics agree? and Does this result generalize?, then Try fold 2."),
     ]
     for i, (num, heading, desc) in enumerate(steps):
         x = 0.55 + i * 3.12
@@ -841,59 +1003,62 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
 
     # Bottom command strip (left)
     add_rect(s8, 0.55, 6.08, 6.32, 0.84, TEAL_LIGHT, line_color=TEAL, line_pt=0.9, rounded=True)
-    add_textbox(s8, 0.72, 6.13, 6.00, 0.24, "ONE-COMMAND LOCAL LAUNCH (STDLIB ONLY · 48 BUNDLED FILES)", font_size=9.2, bold=True, color=TEAL)
+    add_textbox(s8, 0.72, 6.13, 6.00, 0.24, f"ONE-COMMAND LOCAL LAUNCH (STDLIB ONLY · {BUNDLED_FILES} BUNDLED FILES)", font_size=9.2, bold=True, color=TEAL)
     add_textbox(
         s8, 0.72, 6.37, 6.00, 0.50,
         "macOS/Linux: python3 scripts/launch_workspace.py   (--check)\nWindows:       py -3 scripts/launch_workspace.py   (--check)",
         font_size=10.2, bold=True, color=NAVY,
     )
 
-    # Right offline browser screenshot card
-    add_picture_card(
-        s8,
-        ROOT / "docs" / "images" / "workspace-preview.png",
+    # Right: the Fold 2 history study, recorded offline in Chromium
+    add_gif_card(
+        s8, "history-reveal",
         left=7.05, top=2.78, width=5.73, height=4.14,
-        caption="Bundled offline workspace (demo/workspace.html) rendered in Chromium with zero network requests.",
+        caption="History study, Fold 2 · 25 selections: 3 of 25 shared; after Reveal measurements, 2 vs. 3 bright hits (random 2.57). Recorded offline.",
     )
     set_notes(
         s8,
-        "Run the live walkthrough from demo/workspace.html launched via scripts/launch_workspace.py (48 bundled files verified via --check). "
+        f"Run the live walkthrough from demo/workspace.html launched via scripts/launch_workspace.py ({BUNDLED_FILES} bundled files verified via --check). "
+        "The interface targets a laptop or projector at 1280 px or wider; phone widths are not supported. "
         "First verify coverage in Dataset explorer before projecting if asking the class to guess. "
-        "Open Fold 1 · 10 selections (84 vs 840 training rows): 0 of 10 choices overlap; reveal shows 0 vs 1 bright hit (random 1.02). "
+        "Click Open fold 1 study (Fold 1 · 10 selections, 84 vs 840 training rows): 0 of 10 choices overlap; Reveal measurements shows 0 vs 1 bright hit (random 1.02). "
         "Then open Fold 2 · 25 selections (88 vs 880 rows): 3 of 25 overlap; reveal shows 2 vs 3 bright hits (random 2.57). "
         "Point out stale-tab overwrite protection with Save as copy in Saved studies (PR #52), Open a generated Python study "
         "Shadow DOM preview on Workspace home (PR #51), and the Do the two metrics agree? conflict panels in Model benchmarks (PR #59). "
         "Explain why single-fold demo shortlists (ID tie-break) differ from 5-fold uniform tie-averaged benchmarks. "
-        "If the browser fails, open the pre-exported offline HTML report (Issue #35).",
+        "If the browser fails, open the pre-exported offline HTML report (Issue #35). The animation on this slide "
+        "(docs/images/demo/history-reveal.gif) shows the Fold 2 reveal; if it does not play, the final frame is "
+        "docs/images/demo/history-reveal.png.",
     )
 
     # ------------------------------------------------------------------
-    # Slide 9: Verification, Reproducibility & Architecture Scope
+    # Slide 11: Verification, Reproducibility & Architecture Scope
     # ------------------------------------------------------------------
     s9 = prs.slides.add_slide(blank_layout)
     add_header_and_footer(
-        s9, 9, "Software Quality & Reproducibility", SLIDE_TITLES[8],
+        s9, 11, "Software Quality & Reproducibility", SLIDE_TITLES[10],
         f"Verified baseline: main revision {VERIFIED_REVISION} + GitHub Actions CI (Ubuntu, Windows, Chromium)",
     )
-    add_kpi_card(s9, 0.55, 1.24, 2.88, 1.40, "Python Unit Tests", "41 Passed", "Sensitivity, disagreement, metric-conflict, rank vs. recovery, launcher & deck checks.", accent=TEAL, value_size=21, detail_size=9.8)
-    add_kpi_card(s9, 3.67, 1.24, 2.88, 1.40, "Node.js Logic Tests", "34 Passed", "test_avgfp_study (20), test_disagreement (6), test_metric_conflict (8).", accent=NAVY, value_size=21, detail_size=9.8)
-    add_kpi_card(s9, 6.79, 1.24, 2.88, 1.40, "Offline Chromium E2E", "17 Passed", "Playwright across all 7 pages, zero network calls (test 17 uses MUTANTPILOT_RESEARCH_PYTHON).", accent=TEAL, value_size=21, detail_size=9.5)
-    add_kpi_card(s9, 9.91, 1.24, 2.87, 1.40, "Bundled Assets", "48 Verified", "scripts/launch_workspace.py --check verifies every page, dataset & preview asset.", accent=NAVY, value_size=21, detail_size=9.8)
+    add_kpi_card(s9, 0.55, 1.24, 2.88, 1.40, "Python Unit Tests", f"{PYTHON_TESTS} Passed", "Data bundles, splits, error study, generalization, launcher & deck checks.", accent=TEAL, value_size=21, detail_size=9.8)
+    add_kpi_card(s9, 3.67, 1.24, 2.88, 1.40, "Node.js Logic Tests", f"{NODE_TESTS} Passed", "Study (20), disagreement (6), metric conflict (8), generalization (8), explorer sources (8).", accent=NAVY, value_size=21, detail_size=9.5)
+    add_kpi_card(s9, 6.79, 1.24, 2.88, 1.40, "Offline Chromium E2E", f"{BROWSER_TESTS} Passed", "All 7 pages at 1280 px, zero network calls (1 test uses MUTANTPILOT_RESEARCH_PYTHON).", accent=TEAL, value_size=21, detail_size=9.5)
+    add_kpi_card(s9, 9.91, 1.24, 2.87, 1.40, "Bundled Assets", f"{BUNDLED_FILES} Verified", "scripts/launch_workspace.py --check verifies every page, dataset & preview asset.", accent=NAVY, value_size=21, detail_size=9.8)
 
     # Verification table
     add_table(
         s9, 0.55, 2.84, 12.23, 2.75,
-        headers=["Verification Layer", "Command", "What It Proves (92 Automated Checks Total)"],
+        headers=["Verification Layer", "Command", f"What It Proves ({AUTOMATED_CHECKS} Automated Checks Total)"],
         rows=[
-            ["Asset & offline integrity", "python scripts/launch_workspace.py --check", f"All 48 workspace HTML/JS/CSS/CSV/doc files present and non-empty at {VERIFIED_REVISION}."],
+            ["Asset & offline integrity", "python scripts/launch_workspace.py --check", f"All {BUNDLED_FILES} workspace HTML/JS/CSS/CSV/doc files present and non-empty at {VERIFIED_REVISION}."],
             ["Headline budget check", "python scripts/evaluate_avgfp_budget.py", "Reproduces 15.550 pair hits (3.110/fold) vs. 12.800 random (2.560/fold) offline."],
-            ["Python & deck suite", "python -m unittest discover -s tests -v", "41 tests verify joins, sensitivity, LF bundle reproducibility, launcher & .pptx."],
-            ["JavaScript domain tests", "node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs", "34 tests verify scenarios, stale-tab guard, 589/494/1 & 18/30 / 10/30 conflicts."],
-            ["Browser E2E & CI", "MUTANTPILOT_RESEARCH_PYTHON=python npm --prefix tests/browser test", "17 Chromium E2E tests (Shadow DOM preview, stale tabs, conflicts); Ubuntu+Windows CI."],
+            ["Python & deck suite", "python -m unittest discover -s tests -v", f"{PYTHON_TESTS} tests: bundles, split independence, error-study results, launcher & .pptx."],
+            ["JavaScript domain tests", "node --test tests/*.cjs", f"{NODE_TESTS} tests: scenarios, stale-tab guard, 589/494/1, conflicts, coverage labels."],
+            ["Browser E2E & CI", "MUTANTPILOT_RESEARCH_PYTHON=python npm --prefix tests/browser test", f"{BROWSER_TESTS} Chromium tests (1280 px views, mismatch warning); Ubuntu+Windows CI."],
+            ["Error-study rerun", "python scripts/evaluate_avgfp_error_estimate.py --check", "Refits the nested study (about a minute) and matches both result files within 1e-6."],
         ],
         col_widths=[2.25, 4.95, 5.03],
-        font_size=9.8,
-        highlight_rows={0, 4},
+        font_size=9.4,
+        highlight_rows={0, 5},
     )
 
     add_rect(s9, 0.55, 5.78, 12.23, 1.08, WHITE, line_color=BORDER, line_pt=0.9, rounded=True)
@@ -905,20 +1070,21 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
     )
     set_notes(
         s9,
-        "Summarize how every number and interactive view is backed by 92 automated offline tests rather than manual spreadsheets. "
-        f"Cite the exact verified counts at main revision {VERIFIED_REVISION}: 41 Python unit tests (including metric-conflict data "
-        "and stdlib .pptx/link checks), 34 Node.js tests (20 study/library + 6 disagreement + 8 metric-conflict), 17 offline Chromium "
-        "Playwright tests (with test 17 enabled by MUTANTPILOT_RESEARCH_PYTHON for end-to-end standalone report preview), 48 bundled "
-        "workspace files verified by launch_workspace.py --check, and green GitHub Actions CI on Ubuntu and Windows. Clarify that "
-        "PR #8 is an unmerged prototype outside this scope.",
+        f"Summarize how every number and interactive view is backed by {AUTOMATED_CHECKS} automated offline tests rather than manual spreadsheets. "
+        f"Cite the exact counts at main revision {VERIFIED_REVISION} plus this deck update: {PYTHON_TESTS} Python unit tests (data bundles, "
+        f"split independence for the error study, generalization and source-evidence checks, stdlib .pptx/link checks), {NODE_TESTS} Node.js "
+        f"tests (20 study/library + 6 disagreement + 8 metric-conflict + 8 generalization + 8 explorer sources), {BROWSER_TESTS} offline "
+        "Chromium Playwright tests (one enabled by MUTANTPILOT_RESEARCH_PYTHON for the standalone report preview), "
+        f"{BUNDLED_FILES} bundled workspace files verified by launch_workspace.py --check, and the error-study rerun with --check. "
+        "GitHub Actions CI runs on Ubuntu and Windows. Clarify that PR #8 is an unmerged prototype outside this scope.",
     )
 
     # ------------------------------------------------------------------
-    # Slide 10: Conclusions, Practical Limitations & Team Contributions
+    # Slide 12: Conclusions, Practical Limitations & Team Contributions
     # ------------------------------------------------------------------
     s10 = prs.slides.add_slide(blank_layout)
     add_header_and_footer(
-        s10, 10, "Synthesis & Attribution", SLIDE_TITLES[9],
+        s10, 12, "Synthesis & Attribution", SLIDE_TITLES[11],
         "Refs: Sarkisyan et al. (Nature 2016); Somermeyer et al. (eLife 2022); Meier et al. / ESM-1v (NeurIPS 2021)",
     )
     # Left top: Conclusions
@@ -930,9 +1096,10 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         [
             ("Match metric to budget:", "Whole-list Spearman and fixed-budget bright-hit recovery diverged in 18/30 avGFP (60%) and 10/30 cgreGFP (33%) splits (cgreGFP jointly improved in 17/30, not 22/30)."),
             ("Report sensitivity, not one seed:", "Split reshuffling and partial-history draws reveal wide assay-dependent variation (e.g., 25% coverage in avGFP vs. cgreGFP)."),
-            ("Reproducible, auditable workflow:", "All findings, figures, and 7 classroom pages run offline with 92 automated checks."),
+            ("Disagreement flags likely errors, inside this panel:", "Prediction spread beat a constant error estimate in 5/5 pre-registered avGFP folds (0.279 → 0.246); not tested on another protein."),
+            ("Reproducible, auditable workflow:", f"All findings, figures, and 7 classroom pages run offline with {AUTOMATED_CHECKS} automated checks."),
         ],
-        font_size=10.8, space_after=4,
+        font_size=10, space_after=3,
     )
 
     # Right top: Practical limitations
@@ -943,7 +1110,7 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         s10, 6.92, 1.72, 5.70, 2.10,
         [
             ("Retrospective single substitutions only:", "Scoped strictly to 1,084 avGFP and 1,169 cgreGFP records; 50,630 multi-mutant avGFP rows excluded."),
-            ("Repeated splits reuse the same data:", "30 position splits and 50 training draws measure empirical sensitivity, not independent proteins."),
+            ("Repeated splits reuse the same data:", "30 position splits and 50 training draws measure empirical sensitivity, not independent proteins; no model was tested across proteins."),
             ("No prospective lab claims:", "Unquantified ESM-1v pretraining overlap and aggregate point scores; any claim of wet-lab time, cost, or hit-rate savings requires separate prospective experiments."),
         ],
         font_size=10.8, space_after=4, bullet_color=AMBER,
@@ -952,21 +1119,22 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
     # Bottom: Team Contributions
     add_rect(s10, 0.55, 4.10, 12.23, 2.75, WHITE, line_color=BORDER, line_pt=0.95, rounded=True)
     add_rect(s10, 0.55, 4.10, 12.23, 0.40, NAVY)
-    add_textbox(s10, 0.75, 4.14, 11.80, 0.32, "Team Contributions (CENG461 Group 16 · Based on Merged Pull Requests)", font_size=12.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(s10, 0.75, 4.14, 11.80, 0.32, "Team Contributions (CENG461 Group 16)", font_size=12.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
     add_bullets(
         s10, 0.72, 4.58, 11.88, 2.18,
         [
-            ("Yusuf Duman:", "Baseline comparisons & data audit (PR #9), CSV scenarios (PR #24), benchmarks view (PR #26), standalone runner (PR #28), workspace shell, library, Chromium harness, sensitivity summary, initial draft & launcher (PRs #38–#43), Shadow DOM report preview (PR #51), stale-tab guard (PR #52), metric-conflict panels (PR #59)."),
-            ("Ahmet Emir Coşkun:", "67-feature sequence modeling harness & pinned research environment (PR #14), plus independent macOS arm64 reproduction of the 30-fold sequence-context ablation (PR #15 review)."),
-            ("İshak Bedir Yorgancı:", "Two-assay rank vs. recovery evaluation & context ablation (PR #15), training-size learning curves (PRs #16, #21), assay scope decision (PR #17), offline HTML export (PR #45), dataset explorer (PR #47), disagreement explainer (PR #48), workspace verification & final course deliverables/deck freeze (PRs #49–#50, Issue #37)."),
+            ("Yusuf Duman:", "Researched and prepared the experimental data, examined sequence features, and took part in model development and evaluation."),
+            ("Ahmet Emir Coşkun:", "Researched variant representation and prediction methods, and developed and compared models."),
+            ("İshak Bedir Yorgancı:", "Developed the ranking and evaluation methods and visualized the results."),
+            ("All three members:", "Took part in data selection, model experiments, and interpreting the results."),
         ],
-        font_size=10.4, space_after=4,
+        font_size=11.5, space_after=6,
     )
     set_notes(
         s10,
-        "Close with three clear, defensible conclusions and explicit practical limits. Emphasize that MutantPilot evaluates "
+        "Close with four clear, defensible conclusions and explicit practical limits. Emphasize that MutantPilot evaluates "
         "head-to-head retrospective prioritization on two measured GFP panels; prospective lab performance, time savings, or "
-        "cost reductions require separate experimental evidence. Acknowledge all three authors' merged PR contributions and "
+        "cost reductions require separate experimental evidence. Acknowledge all three authors' roles and "
         "invite audience questions on position leakage, cutoff tie-breaking, random expectation, and repeated-split sensitivity.",
     )
 

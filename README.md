@@ -6,10 +6,10 @@ MutantPilot is a course project on retrospective protein mutation-effect predict
 
 ## Course deliverables
 
-All course deliverables are frozen against verified `main` software and data artifacts ([`15c53a2`](https://github.com/yusufduman78/mutantpilot/tree/15c53a23d86ad66db6c7862d7428b214db934642)):
+All course deliverables are frozen against verified `main` software and data artifacts ([`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750)):
 
 - [Course report](docs/course-report.md) — full methods, two-assay comparison, archived sensitivity summary, limitations, team contributions, and reproduction commands.
-- [Editable PowerPoint deck (.pptx)](docs/MutantPilot-CENG461-Presentation.pptx) — 10-slide presentation with native tables, embedded figures, and speaker notes ([slide outline](docs/course-presentation-outline.md) · [deck generator](scripts/build_course_presentation.py)).
+- [Editable PowerPoint deck (.pptx)](docs/MutantPilot-CENG461-Presentation.pptx) — 12-slide presentation with native tables, embedded figures, and speaker notes ([slide outline](docs/course-presentation-outline.md) · [deck generator](scripts/build_course_presentation.py)).
 - [Rehearsal and verification guide](docs/course-rehearsal.md) — one-command demo launch, four-step presenter route, expected scenario outputs, offline fallback handouts, and Q&A bank.
 - [Archived sensitivity note](docs/research/gfp-archived-sensitivity.md) — repeat medians, interquartile ranges, and ranges across 30 splits and 50 training-subset draws.
 - [Metric direction-conflicts note](docs/research/2026-12-13-metric-direction-conflicts.md) — joint vs. marginal direction counts across 30 repeated position splits ([#55](https://github.com/yusufduman78/mutantpilot/issues/55) · [PR #59](https://github.com/yusufduman78/mutantpilot/pull/59)).
