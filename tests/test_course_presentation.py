@@ -13,6 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK_PATH = ROOT / "docs" / "MutantPilot-CENG461-Presentation.pptx"
+PDF_PATH = ROOT / "docs" / "MutantPilot-CENG461-Presentation.pdf"
 OUTLINE_PATH = ROOT / "docs" / "course-presentation-outline.md"
 REPORT_PATH = ROOT / "docs" / "course-report.md"
 REHEARSAL_PATH = ROOT / "docs" / "course-rehearsal.md"
@@ -25,6 +26,9 @@ EXPECTED_FIGURES = (
     ROOT / "results" / "gfp_archived_sensitivity.png",
     ROOT / "results" / "gfp_training_size_comparison.png",
 )
+EXPECTED_UI_IMAGES = (
+    ROOT / "docs" / "images" / "ui-after" / "workspace.png",
+)
 DEMO_IMAGES = ROOT / "docs" / "images" / "demo"
 EXPECTED_GIFS = tuple(DEMO_IMAGES / f"{name}.gif" for name in ("benchmark-metrics", "disagreement-fold2", "history-reveal"))
 DEMO_FLOWS = ("benchmark-metrics", "disagreement-fold2", "explorer-sources", "history-reveal")
@@ -35,6 +39,7 @@ ERROR_RECORDS = ROOT / "results" / "avgfp_error_estimate.csv"
 PUBLISHED_SCORES = ROOT / "results" / "proteingym_gfp_published_scores.csv"
 PREREGISTRATION_COMMIT = "34d3bf4"
 DRAWING_NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
+PROGRESS_SECTIONS = ("Problem", "Related work", "Approach", "Product", "Results")
 
 
 def extract_xml_text(archive: zipfile.ZipFile, member: str) -> str:
@@ -60,8 +65,18 @@ def heading_slugs(markdown_path: Path) -> set[str]:
     return slugs
 
 
+def count_pdf_pages(pdf_path: Path) -> int:
+    raw = pdf_path.read_bytes()
+    if not raw.startswith(b"%PDF-"):
+        raise AssertionError(f"Invalid PDF header in {pdf_path}")
+    counts = [int(m.group(1)) for m in re.finditer(rb"/Type\s*/Pages\b[^>]{0,200}/Count\s+(\d+)", raw)]
+    if counts:
+        return max(counts)
+    return len(re.findall(rb"/Type\s*/Page\b(?!s)", raw))
+
+
 class CoursePresentationTests(unittest.TestCase):
-    def test_pptx_archive_structure_and_slide_notes(self):
+    def test_pptx_archive_structure_notes_scientific_numbers_and_clean_slides(self):
         self.assertTrue(DECK_PATH.is_file(), f"Missing presentation deck: {DECK_PATH}")
         with zipfile.ZipFile(DECK_PATH) as archive:
             names = set(archive.namelist())
@@ -90,43 +105,108 @@ class CoursePresentationTests(unittest.TestCase):
                 note_text = extract_xml_text(archive, note_xml)
                 self.assertGreater(len(slide_text), 40, f"Slide {idx} text unexpectedly short")
                 self.assertGreater(len(note_text), 40, f"Slide {idx} speaker notes missing or short")
+                if idx >= 2:
+                    for section in PROGRESS_SECTIONS:
+                        self.assertIn(
+                            section,
+                            slide_text,
+                            f"Progress marker section '{section}' missing on slide {idx}",
+                        )
+                    self.assertIn(f"{idx} / {EXPECTED_SLIDES}", slide_text, f"Slide number missing on slide {idx}")
                 all_slide_text.append(slide_text)
                 all_note_text.append(note_text)
 
             combined = "\n".join(all_slide_text)
             combined_all = "\n".join(all_slide_text + all_note_text)
+
+            # Verified scientific numbers and literature citations on slide faces
             for token in (
                 "1,084",
+                "233",
+                "50,630",
                 "1,169",
+                "234",
                 "2,253",
+                "0.3757",
+                "0.3462",
+                "7.9%",
+                "0.2228",
                 "3.110",
+                "0.0512",
+                "2.800",
+                "0.3174",
+                "4.000",
                 "2.560",
                 "2.566",
                 "29/30",
+                "+0.0084",
                 "11/30",
-                "22/30",
-                "17/30",
+                "−0.100",
                 "18/30",
+                "60%",
+                "22/30",
+                "+0.176",
+                "17/30",
+                "57%",
                 "10/30",
+                "33%",
+                "3/30",
+                "10%",
                 "4.005",
                 "2.568",
+                "24/50",
+                "50/50",
+                "0.2389",
+                "0.0547",
                 "589",
                 "494",
                 "N121S",
-                "Sarkisyan",
-                "Somermeyer",
-                "16c2399",
-                "56 Verified",
-                "50 Passed",
-                "22 Passed",
                 "0.279",
                 "0.246",
-                "34d3bf4",
+                "608",
+                "476",
                 "0.103",
                 "0.064",
+                "0.0012",
                 "Not run",
+                "Sarkisyan",
+                "Somermeyer",
+                "Meier",
+                "Hsu",
+                "Notin",
             ):
-                self.assertIn(token, combined, f"Expected verified token missing from deck: {token}")
+                self.assertIn(token, combined, f"Expected verified token missing from slide faces: {token}")
+
+            # Speaker notes carry full verified provenance and citations
+            for note_token in ("16c2399", "34d3bf4", "10.1038/s41587-021-01146-5"):
+                self.assertIn(note_token, "\n".join(all_note_text), f"Expected provenance token missing from speaker notes: {note_token}")
+
+            # Housekeeping, unit-test counts, local paths, commit hashes, and PR numbers must NOT appear on slide faces
+            for forbidden_on_slides in (
+                "50 Passed",
+                "22 Passed",
+                "90 Passed",
+                "162 automated",
+                "56 Verified",
+                "56 bundled",
+                "scripts/launch_workspace.py",
+                "demo/",
+                "127.0.0.1",
+                "requirements-research.txt",
+                "PR #8",
+                "PR #51",
+                "PR #52",
+                "PR #55",
+                "PR #59",
+                "16c2399",
+                "34d3bf4",
+            ):
+                self.assertNotIn(
+                    forbidden_on_slides,
+                    combined,
+                    f"Cut housekeeping token must not appear on slide faces: {forbidden_on_slides}",
+                )
+
             self.assertNotIn("0f14a68", combined_all, "Stale revision 0f14a68 still present in deck or notes")
             self.assertNotIn("15c53a2", combined_all, "Stale revision 15c53a2 still present in deck or notes")
             for bad_phrase in (
@@ -140,14 +220,20 @@ class CoursePresentationTests(unittest.TestCase):
                     f"Incorrect cgreGFP joint count wording found in deck or notes: {bad_phrase}",
                 )
 
-    def test_embedded_figures_match_checked_in_pngs(self):
-        expected_bytes = {path.name: path.read_bytes() for path in EXPECTED_FIGURES}
+    def test_exported_pdf_exists_and_matches_slide_count(self):
+        self.assertTrue(PDF_PATH.is_file(), f"Missing exported presentation PDF: {PDF_PATH}")
+        self.assertGreater(PDF_PATH.stat().st_size, 50_000, "Exported presentation PDF is unexpectedly small")
+        self.assertEqual(count_pdf_pages(PDF_PATH), EXPECTED_SLIDES, "Exported PDF page count must match slide count")
+
+    def test_embedded_figures_and_ui_screenshots_match_checked_in_pngs(self):
+        expected_pngs = EXPECTED_FIGURES + EXPECTED_UI_IMAGES
+        expected_bytes = {path.name: path.read_bytes() for path in expected_pngs}
         with zipfile.ZipFile(DECK_PATH) as archive:
             media_pngs = [
                 n for n in archive.namelist()
                 if n.startswith("ppt/media/") and n.lower().endswith(".png")
             ]
-            self.assertGreaterEqual(len(media_pngs), len(EXPECTED_FIGURES))
+            self.assertGreaterEqual(len(media_pngs), len(expected_pngs))
             embedded = set()
             for member in media_pngs:
                 payload = archive.read(member)
@@ -155,7 +241,7 @@ class CoursePresentationTests(unittest.TestCase):
                 embedded.add(payload)
 
         for name, payload in expected_bytes.items():
-            self.assertIn(payload, embedded, f"Checked-in figure not embedded in deck: {name}")
+            self.assertIn(payload, embedded, f"Checked-in PNG not embedded in deck: {name}")
 
     def test_demo_gifs_are_embedded_unchanged_and_within_size_limits(self):
         total = 0
@@ -230,6 +316,7 @@ class CoursePresentationTests(unittest.TestCase):
     def test_course_deliverable_relative_links_and_anchors(self):
         deliverables = (README_PATH, REPORT_PATH, OUTLINE_PATH, REHEARSAL_PATH)
         link_pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+        self.assertIn("MutantPilot-CENG461-Presentation.pdf", README_PATH.read_text(encoding="utf-8"))
         for doc in deliverables:
             content = doc.read_text(encoding="utf-8")
             self.assertIn("MutantPilot-CENG461-Presentation.pptx", content, f"Deck not linked in {doc}")
