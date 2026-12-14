@@ -2,7 +2,31 @@
 
 CENG461 Bioinformatics · Fall 2026 · Group 16
 
-Use this guide with the [course report](course-report.md), the [editable presentation deck (.pptx)](MutantPilot-CENG461-Presentation.pptx), the [exported presentation PDF](MutantPilot-CENG461-Presentation.pdf), and the [presentation outline](course-presentation-outline.md). Evidence and verification commands are frozen against merged `main` revision [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The browser workspace replays historical GFP measurements offline; each single-fold scenario evaluates one held-out avGFP fold at a time.
+Use this guide with the [course report](course-report.md), the [editable presentation deck (.pptx)](MutantPilot-CENG461-Presentation.pptx), the [exported presentation PDF](MutantPilot-CENG461-Presentation.pdf), and the [presentation outline](course-presentation-outline.md). The original slides and core evidence refer to [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The browser workspace replays historical GFP measurements offline; each single-fold scenario evaluates one held-out avGFP fold at a time.
+
+## A 90-second explanation for three speakers
+
+Use this optional segment with the [one-page result](metric-brief.pdf) on screen. The timing is a rehearsal target. The instructor's time limit remains unconfirmed. Each speaker can point to the same two tables without navigating the application.
+
+**Speaker 1 · 0–25 seconds · What did we contribute?**
+
+> The measurements and ESM-1v scores were already public. We asked whether better agreement over the whole list also means more bright records among the first 25. We fitted a simple baseline with and without the published score adjustment. For a fair comparison we held out the same positions from both fits.
+
+**Speaker 2 · 25–55 seconds · Read the top row of avGFP.**
+
+> Each count represents a full five-fold split. On the left, the 11 and 18 add up to 29 splits where overall ranking improved. In those 18 orange cases we recovered fewer bright records. Across all 30 splits the median change was minus one tenth of a hit per fold. Fractional counts arise from averaging over folds and ties.
+
+**Speaker 3 · 55–90 seconds · Read the right table and close.**
+
+> On the right, adding across the top gives 22 improvements in ranking. Adding down the first column gives 22 improvements in recovery. Only 17 belong to both groups. The remaining conflicts divide five each way. Our conclusion is that the two metrics can disagree. We reused the same measurements, so these counts describe sensitivity to the split. We have no evidence of cost savings or transfer to a new protein.
+
+**If asked to demonstrate the evidence**, open [Model benchmarks](../demo/benchmark.html) and expand **Do the two metrics agree?** The interface groups the two orange cells together. Their sums are 18 for avGFP and 10 for cgreGFP. Seed 42 is separate. If the screen is unavailable, use the PDF. The [paired table in the report](course-report.md#overall-ranking-and-fixed-budget-recovery) has the same counts.
+
+**If challenged on originality**, distinguish model authorship from evaluation design. Our contribution is the matched comparison, its sensitivity checks and the reproducible audit. We did not train ESM-1v. The spread study estimates prediction error on one panel. The 0.279 to 0.246 change concerns that error estimate. The random forest’s fluorescence predictions stayed fixed.
+
+**If asked about four datasets**, the two yeast entries are published summaries. Only the two GFP panels enter the primary study. The separate evaluator records six partitions with five test folds apiece. Its 30 folds use a different unit from the 30 complete partitions on this page.
+
+To rebuild the handout, install ReportLab 5.1.3 in a separate environment and run `python scripts/build_metric_brief.py` from the repository root. The script reads only the archived changes and summary totals.
 
 ## Set up the workspace
 
@@ -21,7 +45,7 @@ Before stepping in front of the class, run through the four-step presenter route
 
 ## Four-step, seven-page presenter route
 
-Start at **Workspace** (`demo/workspace.html`). The top navigation groups the seven bundled pages under **Home**, **Studies**, **Data**, **Results**, and **Reference**:
+Start at **Workspace** (`demo/workspace.html`). The original seven-page route uses five navigation groups, **Home**, **Studies**, **Data**, **Results**, and **Reference**:
 
 1. **Check coverage off-screen in [Dataset explorer](../demo/explorer.html):** Verify the 1,084 avGFP rows (233 positions) and five cgreGFP fold summaries covering 1,169 measurements (234 positions). Open **Source evidence** to show which sources were verified locally, which are documented upstream, and which are unavailable. Because the explorer shows archived avGFP outcomes, check it before projecting—or only project it after the class predicts the scenario outcomes.
 2. **Run the two prepared scenarios in [History study](../demo/history.html):** Follow the button-by-button steps below for **Fold 1 · 10 selections** and **Fold 2 · 25 selections**.
@@ -52,7 +76,7 @@ git rev-parse HEAD
 python scripts/launch_workspace.py --check
 python scripts/evaluate_avgfp_budget.py
 python -m unittest discover -s tests -v
-node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs tests/test_generalization.cjs tests/test_explorer_sources.cjs
+node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs tests/test_generalization.cjs tests/test_explorer_sources.cjs tests/test_evaluate.cjs
 MUTANTPILOT_RESEARCH_PYTHON=python npm --prefix tests/browser test
 python scripts/evaluate_avgfp_error_estimate.py --check
 ```
@@ -61,19 +85,20 @@ The last command needs the pinned `requirements-research.txt` environment and ta
 
 Expected headline checks:
 
-- `launch_workspace.py --check` verifies all **56** bundled files and entry page `demo/workspace.html`.
+- `launch_workspace.py --check` verifies the bundled files for the current revision and entry page `demo/workspace.html`.
 - `evaluate_avgfp_budget.py` reports **15.550** bright hits across the five folds for the pair mean (**3.110** per fold), **14.000** for published ESM-1v (**2.800** per fold), and **12.800** for uniform random expectation (**2.560** per fold) at budget 25.
 - `tests/test_avgfp_study.cjs` (20 tests) verifies exact expected values for both prepared classroom scenarios, CSV upload parity, portable HTML exports, and stale-tab library protection.
 - `tests/test_disagreement.cjs` (6 tests) verifies the five-fold closer counts (**589** pair mean, **494** ESM-1v, **1** tie `N121S`) and Fold 2 shortlist inversion (`3.00` vs `5.00` bright hits).
 - `tests/test_metric_conflict.cjs` (8 tests) and `tests/test_metric_conflict_data.py` (12 tests) verify the repeated-split direction conflicts (**18/30** opposite in avGFP; **17/30** both improve, **3/30** both decline, and **10/30** opposite in cgreGFP; seed 42 kept separate) and offline bundle reproducibility.
 - `tests/test_generalization.cjs` (8 tests) and `tests/test_explorer_sources.cjs` (8 tests) verify the generalization panel and the dataset explorer's source-evidence labels.
-- `evaluate_avgfp_error_estimate.py --check` refits the pre-registered error study and matches both result files within 1e-6 (pooled deviation **0.279** for the constant and **0.246** for the spread estimate, wins in **5 of 5** folds).
+- `evaluate_avgfp_error_estimate.py --check` checks the error study against the recorded protocol and matches both result files within 1e-6 (pooled deviation **0.279** for the constant and **0.246** for the spread estimate, wins in **5 of 5** folds).
 - `tests/test_course_presentation.py` validates the editable `.pptx` structure, slide/note completeness, embedded figures and demo GIFs, sync with the presentation outline, and that the error-study and ProteinGym numbers in the report and deck match the results files, using only the Python standard library.
-- `npm --prefix tests/browser test` runs **22** offline Chromium Playwright tests across all seven workspace pages at 1280 px with zero external network requests when `MUTANTPILOT_RESEARCH_PYTHON` points to a Python environment with `requirements-research.txt` (one test generates and previews the standalone Python report via Shadow DOM; without that variable, 21 tests run and that one is skipped). [Course report](course-report.md#overall-ranking-and-fixed-budget-recovery) · [Pinned input (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/gfp_rank_plot_inputs.csv)
+- The Chromium suite checks the classroom route and newer evaluator and audit pages. Set `MUTANTPILOT_RESEARCH_PYTHON` to include the standalone Python preview. See the counts by revision below.
 
 | Verification record | Details |
 | --- | --- |
-| Software & demo baseline (`main`) | [`16c2399`](https://github.com/yusufduman78/mutantpilot/commit/16c23996352ad5e2e25380f96d51c0c5e7b55750) — Linux x64, Python 3.13 with the pinned research environment, Node 22, Chromium (Playwright 1.66). Reproduced `3.110` vs `2.560` headline, verified **56** bundled assets via `launch_workspace.py --check`, and passed **162** automated checks (**90** Python unit tests, **50** Node tests [`20 + 6 + 8 + 8 + 8`], and **22** offline Chromium Playwright tests with `MUTANTPILOT_RESEARCH_PYTHON`); `evaluate_avgfp_error_estimate.py --check` matched both result files. |
+| Workspace evidence snapshot | [`d135f97`](https://github.com/yusufduman78/mutantpilot/tree/d135f97c5ca8085ac0a9d20d80cdc8681f5c6c3d) · 73 assets, 128 Python tests, 57 Node tests and 27 Chromium tests with the research environment. [Post-merge CI](https://github.com/yusufduman78/mutantpilot/actions/runs/49290702814). Automated checks only. |
+| Earlier course baseline | [`16c2399`](https://github.com/yusufduman78/mutantpilot/commit/16c23996352ad5e2e25380f96d51c0c5e7b55750) — Linux x64, Python 3.13 with the pinned research environment, Node 22, Chromium (Playwright 1.66). Reproduced `3.110` vs `2.560` headline, verified **56** bundled assets via `launch_workspace.py --check`, and passed **162** automated checks (**90** Python unit tests, **50** Node tests [`20 + 6 + 8 + 8 + 8`], and **22** offline Chromium Playwright tests with `MUTANTPILOT_RESEARCH_PYTHON`); `evaluate_avgfp_error_estimate.py --check` matched both result files. |
 | Earlier Windows baseline | [`15c53a2`](https://github.com/yusufduman78/mutantpilot/commit/15c53a23d86ad66db6c7862d7428b214db934642) — Windows x64, Python 3.13.9, Node 24.13.0. Reproduced `3.110` vs `2.560` headline, verified **48** bundled assets via `launch_workspace.py --check`, and passed **92** automated checks (**41** Python unit tests, **34** Node tests [`20 + 6 + 8`], and **17** offline Chromium Playwright tests with `MUTANTPILOT_RESEARCH_PYTHON`). GitHub Actions CI green on Ubuntu and Windows. |
 | Earlier macOS manual walkthrough | [`9f6f1a9`](https://github.com/yusufduman78/mutantpilot/commit/9f6f1a9290257c2c5f101ae8addc9c18ebc97383) — macOS 27.2.1, Apple silicon, Python 3.9.6, Node 26.8.1. Headline reproduced; both scenarios matched the guide in Chrome via localhost. |
 | Live teammate dry run (presentation laptop) | **Pending** — not yet completed on the presentation laptop. Record the teammate reviewer, tested commit, platform, timing, and observed scenario outcomes in [Issue #37](https://github.com/yusufduman78/mutantpilot/issues/37) before final submission. |
@@ -97,7 +122,7 @@ Sources for these answers are the [accepted scope](decisions/gfp-reporter-assay.
 ## Before submission
 
 - [x] Merge and verify classroom software deliverables on `main`: [PR #26](https://github.com/yusufduman78/mutantpilot/pull/26) (Model benchmarks), [PR #28](https://github.com/yusufduman78/mutantpilot/pull/28) (Standalone study runner), [#32](https://github.com/yusufduman78/mutantpilot/issues/32) (Dataset explorer), [#33](https://github.com/yusufduman78/mutantpilot/issues/33) (Archived sensitivity), [#34](https://github.com/yusufduman78/mutantpilot/issues/34) (Model disagreements), [#35](https://github.com/yusufduman78/mutantpilot/issues/35) (Portable HTML export), [#36](https://github.com/yusufduman78/mutantpilot/issues/36) (Localhost launcher), [PR #51](https://github.com/yusufduman78/mutantpilot/pull/51) (Shadow DOM standalone report preview & CI E2E), [PR #52](https://github.com/yusufduman78/mutantpilot/pull/52) (Stale browser tab overwrite protection), [PR #59](https://github.com/yusufduman78/mutantpilot/pull/59) (Metric direction-conflict panels), [PR #60](https://github.com/yusufduman78/mutantpilot/pull/60) (Explorer source evidence), [PR #61](https://github.com/yusufduman78/mutantpilot/pull/61) (Generalization evidence), [PR #63](https://github.com/yusufduman78/mutantpilot/pull/63) (Disagreement-error study), and [PR #64](https://github.com/yusufduman78/mutantpilot/pull/64) (Workspace interface redesign) on `16c2399`.
-- [x] Freeze the [course report](course-report.md), [editable PowerPoint deck](MutantPilot-CENG461-Presentation.pptx), [exported presentation PDF](MutantPilot-CENG461-Presentation.pdf), [presentation outline](course-presentation-outline.md), and [README](../README.md) links against `16c2399`.
+- [ ] Confirm the [report PDF](course-report.pdf) and [one-page result](metric-brief.pdf) with the team. Check the deck against the core study at `16c2399` and the additional evidence boundaries at `d135f97` before freezing the final submission.
 - [ ] Confirm course presentation time limit, required file formats, and grading rubric against official CENG461 instructor materials.
 - [ ] Run a live teammate rehearsal (clean checkout, `launch_workspace.py`, both scenarios, and `.pptx` slide check) on the actual presentation laptop and record the reviewer, commit, platform, and outcomes in [Issue #37](https://github.com/yusufduman78/mutantpilot/issues/37).
 - [ ] Confirm the [team contributions](course-report.md#team-contributions) wording with all three authors and submit through the course portal.

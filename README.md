@@ -19,7 +19,7 @@ Open [Bounded reporter evaluator](demo/evaluate.html) directly from disk or thro
 - **12 published ProteinGym v1.3 models + 1 leakage-checked local baseline** (`PoET`, `S3F-MSA`, `RSALOR`, `MSA Transformer`, `TranceptEVE L`, `EVmutation`, `ESM-IF1`, `ESM3`, `SaProt (650M)`, `ProSST (K=4096)`, `ESM-1v`, `ESM-C (600M)`, and 5-fold position-grouped `Pair mean`) evaluated side by side on separate approved single-substitution archives (`avGFP`, `n = 1,084`; `cgreGFP`, `n = 1,169`).
 - **Dual-metric regime & shortlist audit:** Exposes both the 0.14–0.21 Spearman drop from all-variant leaderboards to single substitutions and sharp rank-vs.-shortlist conflicts (e.g., on `avGFP`, `PoET` leads Spearman at `0.5692` while `ESM3` leads Top-20 bright hits at `10/20`, and `ProSST (K=4096)` hits only `2/20` despite `0.4963` Spearman).
 - **Coverage, missing models & flat-score tie collapse:** Logs exact SHA-256 provenance, documents the 2 leaderboard models absent from the ProteinGym v1.3 score ZIP (`AIDO Protein-RAG (16B)` and `Protriever`), and flags flat-score ties straddling Top-K cutoffs (including `ESM-C (600M)` 96.2% tied and `EVmutation`'s 93-way tie at `879.97158` on `cgreGFP`).
-- **Strict leak-free held-out combiner gate:** Across 30 position-grouped splits (zero shared residue positions), combining **FAILS** for Top-20 bright-hit screening on both `avGFP` and `cgreGFP` (`0/10` combiners pass — keep the strongest single model), while simple equal-weight rank/z-score averaging **PASSES** for whole-list Spearman (`+0.030` to `+0.055`, beating oracle singles; learned convex weights add no gain).
+- **Held-out comparison of combined scores.** The [audit](results/gfp_combiner_audit.json) records six position partitions with five test folds each. None of the ten method-by-assay comparisons met its Top-20 rule. The course study below counts 30 complete partitions and uses a budget of 25.
 - **Offline report export:** Preview and download a self-contained print-ready `.html` evaluation report or structured `.json` audit bundle with zero external dependencies.
 
 See the [published landscape research note](docs/research/2026-12-14-gfp-published-landscape.md) and [bounded evaluation architecture decision](docs/decisions/bounded-reporter-evaluation.md). Verify the offline evaluator data bundle with `python scripts/build_evaluator_data.py --check`.
@@ -28,7 +28,7 @@ See the [published landscape research note](docs/research/2026-12-14-gfp-publish
 
 CENG461 Bioinformatics · Fall 2026 · Group 16
 
-The original CENG461 course project on retrospective protein mutation-effect prediction and fixed-budget candidate prioritization (comparing local baselines and published ESM-1v across 2,253 single-substitution measurements: 1,084 avGFP and 1,169 cgreGFP) is preserved intact as MutantPilot's first worked example and classroom walkthrough. All course deliverables remain frozen against verified `main` software and data artifacts ([`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750)):
+The course study compares two metrics on the same held-out GFP positions. The core data and deck use [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The [report PDF](docs/course-report.pdf) and [presenter brief](docs/metric-brief.pdf) distinguish this study from the evaluator and catalog in [`d135f97`](https://github.com/yusufduman78/mutantpilot/tree/d135f97c5ca8085ac0a9d20d80cdc8681f5c6c3d).
 
 - [Course report](docs/course-report.md) — full methods, two-assay comparison, archived sensitivity summary, limitations, team contributions, and reproduction commands.
 - [Editable PowerPoint deck (.pptx)](docs/MutantPilot-CENG461-Presentation.pptx) · [Exported slides (.pdf)](docs/MutantPilot-CENG461-Presentation.pdf) — 12-slide presentation with native tables, embedded figures, live UI recordings, and speaker notes ([slide outline](docs/course-presentation-outline.md) · [deck generator](scripts/build_course_presentation.py)).
@@ -39,11 +39,11 @@ The original CENG461 course project on retrospective protein mutation-effect pre
 
 ## Key research results
 
-On held-out positions in avGFP (`n = 1,084`), a simple training-only amino-acid pair mean reduced MAE by 7.9% relative to the overall training mean and recovered `3.110` bright hits per fold at 25 selections versus `2.800` for published ESM-1v and `2.560` for uniform random selection (a 67-feature sequence random forest reached `0.3174` weighted Spearman and `4.000` bright hits). Adding an ESM-1v adjustment improved weighted Spearman in **29 of 30** repeated avGFP splits and fixed-budget recovery in **11 of 30** (jointly across seeds 100–129: **11/30** both improve, **1/30** both decline, **18/30** [60%] opposite directions, 0 unchanged; seed 42 separate: `+0.0164` Spearman, `−0.110` hits, opposite). In cgreGFP (`n = 1,169`), each metric improved marginally in **22 of 30** splits, while jointly **17 of 30** (57%) improved on both, **3 of 30** (10%) declined on both, and **10 of 30** (33%) moved in opposite directions (0 unchanged; seed 42 separate: `+0.0041` Spearman, `0.000` hits tie; [metric direction-conflicts note](docs/research/2026-12-13-metric-direction-conflicts.md)). At 25% training coverage across 50 draws, cgreGFP averaged `4.005` bright hits (50/50 above random `2.566`) while avGFP averaged `2.568` (24/50 above random `2.560`).
+On avGFP, adding an adjustment based on published ESM-1v scores raised rank correlation in 29 of 30 repeat partitions. In 18 of those 29, recovery among the first 25 fell. On cgreGFP, each measure rose in 22 of 30 partitions, with 17 gains in common. Each repeat reuses the same records within its assay. [Read the paired counts and effect sizes](docs/course-report.md#overall-ranking-and-fixed-budget-recovery).
 
 ## Workspace & classroom walkthrough
 
-From the repository root, launch the offline eight-page workspace using only the Python standard library:
+From the repository root, launch the offline workspace using only the Python standard library:
 
 - **macOS or Linux:** `python3 scripts/launch_workspace.py`
 - **Windows:** `py -3 scripts/launch_workspace.py`

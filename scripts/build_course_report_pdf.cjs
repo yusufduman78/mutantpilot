@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Build docs/course-report.pdf (A4) from docs/course-report.md.
 //
-// Requires pandoc (tested with 3.1.3) on PATH and Playwright with Chromium
+// Requires pandoc (tested with 3.1.3 and 3.9) on PATH and Playwright with Chromium
 // (tests/browser installs both; set CHROMIUM_PATH to use another Chromium).
 //
 //   node scripts/build_course_report_pdf.cjs
@@ -49,8 +49,9 @@ code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 9pt; bac
 pre { background: #f2f5f7; padding: 6pt 8pt; font-size: 8.5pt; white-space: pre-wrap; break-inside: avoid; }
 pre code { background: none; padding: 0; }
 table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9pt; break-inside: auto; }
-tr { break-inside: avoid; }
-th, td { border: 1px solid #c9d6df; padding: 3pt 5pt; vertical-align: top; }
+tr, table:not(:has(img)), li:not(:has(ol, ul)) { break-inside: avoid; }
+#research-question { break-before: page; }
+th, td { border: 1px solid #c9d6df; padding: 2.4pt 5pt; vertical-align: top; }
 th { background: #e8eef2; text-align: left; }
 img { max-width: 100%; max-height: 120mm; display: block; margin: 6pt auto; break-inside: avoid; }
 td img { max-height: 60mm; }
