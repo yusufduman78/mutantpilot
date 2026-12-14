@@ -7,3 +7,6 @@ results/gfp_rank_vs_recovery.csv text eol=lf
 demo/data.js text eol=lf
 demo/disagreement-data.js text eol=lf
 demo/metric-conflict-data.js text eol=lf
+results/benchmark_extract.csv text eol=lf
+results/benchmark_catalog.json text eol=lf
+demo/audit-catalog.js text eol=lf

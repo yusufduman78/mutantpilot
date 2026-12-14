@@ -35,6 +35,13 @@ REQUIRED_ASSETS = (
 )
 WORKSPACE_ASSETS = (
     WORKSPACE_ENTRY,
+    "demo/audit.html",
+    "demo/audit.css",
+    "demo/audit-ui.js",
+    "demo/audit-catalog.js",
+    "results/benchmark_catalog.json",
+    "results/benchmark_extract.csv",
+    "docs/research/2026-12-14-benchmark-audit-landscape.md",
     "demo/report-preview.js",
     "demo/workspace-state.js",
     "demo/benchmark.html",

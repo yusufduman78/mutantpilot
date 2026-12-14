@@ -6,6 +6,12 @@
 
 Public leaderboards like [ProteinGym](https://proteingym.org/) aggregate metrics across all variants (on GFP assays, 95–98% are multi-mutants), hide flat-score tie collapse at Top-K cutoffs, and omit variant-level disagreements; reproducing a clean single-substitution audit in an ad-hoc notebook means pulling 1.91 GB archives, writing tie-exact Top-K evaluators, and guarding against position leakage by hand. MutantPilot puts the verified audit into one **offline, deterministic, safety-bounded browser workspace** restricted to approved non-pathogenic fluorescent reporters (`avGFP` and `cgreGFP`, never pooled across assays) with zero sequence uploads and zero novel variant design.
 
+## Published benchmark audit
+
+Open the [offline catalog](demo/audit.html) and select [Yeast Hsp82](demo/audit.html#T3) to see two of six model pairs switch order between Spearman correlation and top-decile recall. Four study summaries are available, each with its own evidence link, missing cells and model comparisons. The two GFP summaries include multiple substitutions. This page cannot establish record-level coverage or fixed-budget recovery.
+
+[Evidence and reproduction](docs/research/2026-12-14-benchmark-audit-landscape.md) · [Screenshot](docs/images/benchmark-audit.png) · [Downloadable audit](results/benchmark_catalog.json)
+
 ## Bounded reporter evaluation workspace (primary evaluator)
 
 Open [Bounded reporter evaluator](demo/evaluate.html) directly from disk or through the local server (`http://127.0.0.1:8000/demo/evaluate.html`):

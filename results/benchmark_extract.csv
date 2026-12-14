@@ -1,0 +1,21 @@
+study,dms_id,records,model,Spearman,Top_recall
+avgfp,GFP_AEQVI_Sarkisyan_2016,51714,ESM-1v (ensemble),0.103,0.086
+avgfp,GFP_AEQVI_Sarkisyan_2016,51714,EVmutation,0.644,0.275
+avgfp,GFP_AEQVI_Sarkisyan_2016,51714,MSA Transformer (ensemble),0.661,0.298
+avgfp,GFP_AEQVI_Sarkisyan_2016,51714,PoET (200M),0.714,0.301
+avgfp,GFP_AEQVI_Sarkisyan_2016,51714,Protriever,,
+cgregfp,D7PM05_CLYGR_Somermeyer_2022,24515,ESM-1v (ensemble),0.064,0.1
+cgregfp,D7PM05_CLYGR_Somermeyer_2022,24515,EVmutation,0.625,0.361
+cgregfp,D7PM05_CLYGR_Somermeyer_2022,24515,MSA Transformer (ensemble),0.657,0.381
+cgregfp,D7PM05_CLYGR_Somermeyer_2022,24515,PoET (200M),0.687,0.415
+cgregfp,D7PM05_CLYGR_Somermeyer_2022,24515,Protriever,0.674,0.414
+hsp82,HSP82_YEAST_Mishra_2016,4323,ESM-1v (ensemble),0.556,0.192
+hsp82,HSP82_YEAST_Mishra_2016,4323,EVmutation,0.461,0.182
+hsp82,HSP82_YEAST_Mishra_2016,4323,MSA Transformer (ensemble),0.49,0.199
+hsp82,HSP82_YEAST_Mishra_2016,4323,PoET (200M),0.477,0.162
+hsp82,HSP82_YEAST_Mishra_2016,4323,Protriever,,
+ubiquitin,RL40A_YEAST_Roscoe_2013,1195,ESM-1v (ensemble),0.367,0.192
+ubiquitin,RL40A_YEAST_Roscoe_2013,1195,EVmutation,0.402,0.192
+ubiquitin,RL40A_YEAST_Roscoe_2013,1195,MSA Transformer (ensemble),0.528,0.233
+ubiquitin,RL40A_YEAST_Roscoe_2013,1195,PoET (200M),0.464,0.25
+ubiquitin,RL40A_YEAST_Roscoe_2013,1195,Protriever,0.498,0.242
