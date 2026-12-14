@@ -1,8 +1,14 @@
 "use strict";
 
-(() => {
-  const catalog = window.AUDIT_CATALOG;
-  if (catalog?.schema !== 1 || !catalog.studies?.length) return;
+(async () => {
+  const catalog = structuredClone(window.AUDIT_CATALOG);
+  if (!catalog || typeof auditGuide === "undefined") throw new Error("Missing catalog or guide");
+  if (!await auditGuide.verify(catalog)) {
+    document.getElementById("error").hidden = false;
+    document.getElementById("error").textContent =
+      "Cannot verify the catalog. Restore matching files or open the workspace on localhost in a modern browser.";
+    return;
+  }
 
   const byId = id => document.getElementById(id);
   const studies = catalog.studies;
@@ -14,8 +20,32 @@
     return link;
   });
 
+  const questions = Object.entries(auditGuide.questions).map(([topic, label]) => {
+    const link = document.createElement("a");
+    link.textContent = label;
+    byId("questions").append(link);
+    return { link, topic };
+  });
+
   function showStudy() {
-    const study = studies.find(s => "#" + s.anchor === location.hash) || studies[0];
+    const selection = auditGuide.select(studies, location.hash);
+    byId("report").hidden = !selection;
+    byId("error").hidden = Boolean(selection);
+    if (!selection) {
+      links.forEach(link => link.removeAttribute("aria-current"));
+      byId("error").textContent = "Unknown evidence link. Choose a study below to continue.";
+      return;
+    }
+    const { study, topic } = selection;
+    const answer = auditGuide.explain(study, topic);
+    for (const question of questions) {
+      question.link.href = "#" + study.anchor + (question.topic === "finding" ? "" : "/" + question.topic);
+      if (question.topic === topic) question.link.setAttribute("aria-current", "true");
+      else question.link.removeAttribute("aria-current");
+    }
+    const citation = document.createElement("strong");
+    citation.textContent = answer.citation + " " + study.name;
+    byId("answer").replaceChildren(citation, " · " + answer.text);
     links.forEach((link, i) => {
       if (studies[i] === study) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
@@ -28,6 +58,7 @@
     byId("scores").replaceChildren();
     for (const model of models) {
       const row = byId("scores").insertRow();
+      row.classList.toggle("evidence", answer.rows.includes(model.name));
       const label = document.createElement("th");
       label.scope = "row";
       label.textContent = model.name;
@@ -68,12 +99,15 @@
   byId("rho-source").href = catalog.sources.Spearman.url;
   byId("recall-source").href = catalog.sources.Top_recall.url;
   showStudy();
-  byId("report").hidden = false;
-  byId("error").hidden = true;
   // Preserve the study citation in the URL when skipping the navigation.
   document.querySelector(".skip-link").addEventListener("click", event => {
     event.preventDefault();
     byId("report").focus();
   });
   window.addEventListener("hashchange", showStudy);
-})();
+})().catch(() => {
+  document.getElementById("report").hidden = true;
+  const error = document.getElementById("error");
+  error.textContent = "The evidence guide could not open. Restore the matching offline files.";
+  error.hidden = false;
+});
