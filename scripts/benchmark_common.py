@@ -8,7 +8,7 @@ safety rules live in exactly one place:
   - a manifest/spec schema check (``validate_spec``)
   - a benign-only safety validator that rejects pathogen, toxin, virulence and
     antimicrobial-resistance datasets (``validate_benign``)
-  - a strict non-pooling guard that keeps each assay's metrics separate
+  - an exact assay ID check for separately reported datasets
     (``assert_assays_separated``)
 
 Fetch functions are intentionally *not* here: each builder keeps its own fetch
@@ -56,8 +56,14 @@ def validate_spec(spec, required_fields):
         if field not in spec:
             raise ValueError(f"Manifest entry missing required field: {field!r}")
         value = spec[field]
-        if value is None or (isinstance(value, str) and value.strip() == ""):
+        if value is None or (isinstance(value, str) and not value.strip()) or (
+            isinstance(value, (list, tuple, dict, set)) and not value
+        ):
             raise ValueError(f"Manifest entry field {field!r} must not be empty")
+    if "sha256" in spec:
+        digest = spec["sha256"]
+        if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError("Expected a lowercase SHA-256 digest")
     return spec
 
 
@@ -124,14 +130,12 @@ def validate_benign(spec):
 # --- Non-pooling guard ----------------------------------------------------
 
 def assert_assays_separated(present_ids, approved_ids, context="payload"):
-    """Guard against cross-assay pooling.
-
-    ``present_ids`` (the assays actually in a built payload) must equal the
-    ``approved_ids`` set exactly: no unexpected assay, and no missing one. This
-    keeps every assay's metrics strictly separate and blocks a silently pooled
-    or merged result. Raises ``ValueError`` on any difference.
-    """
-    present = set(present_ids)
+    """Require each approved ID exactly once. This checks keys only."""
+    present = set()
+    for assay_id in present_ids:
+        if assay_id in present:
+            raise ValueError(f"Duplicate assay ID in {context}: {assay_id!r}")
+        present.add(assay_id)
     approved = set(approved_ids)
     if present != approved:
         unexpected = sorted(present - approved)

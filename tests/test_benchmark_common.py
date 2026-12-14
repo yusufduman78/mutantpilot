@@ -31,7 +31,7 @@ class Sha256Tests(unittest.TestCase):
 
 class ValidateSpecTests(unittest.TestCase):
     def test_accepts_entry_with_all_required_fields(self):
-        spec = {"id": "x", "name": "X", "sha256": "ab"}
+        spec = {"id": "x", "name": "X", "sha256": "ab" * 32}
         self.assertIs(common.validate_spec(spec, ("id", "name", "sha256")), spec)
 
     def test_rejects_missing_field(self):
@@ -41,6 +41,11 @@ class ValidateSpecTests(unittest.TestCase):
     def test_rejects_empty_field(self):
         with self.assertRaises(ValueError):
             common.validate_spec({"id": "x", "name": "  "}, ("id", "name"))
+
+    def test_rejects_invalid_digest(self):
+        for value in ("ab", "z" * 64, 123, None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                common.validate_spec({"sha256": value}, ("sha256",))
 
     def test_rejects_non_mapping(self):
         with self.assertRaises(ValueError):
@@ -106,10 +111,40 @@ class NonPoolingGuardTests(unittest.TestCase):
             common.assert_assays_separated(["a", "b", "pooled"], ("a", "b"))
         self.assertIn("unexpected", str(ctx.exception))
 
+    def test_rejects_duplicate_assay(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate assay"):
+            common.assert_assays_separated(["a", "b", "a"], ("a", "b"))
+
     def test_rejects_missing_assay(self):
         with self.assertRaises(ValueError) as ctx:
             common.assert_assays_separated(["a"], ("a", "b"))
         self.assertIn("missing", str(ctx.exception))
+
+
+class EvaluatorManifestTests(unittest.TestCase):
+    def test_invalid_metadata_is_rejected_before_loading(self):
+        import build_evaluator_data as evaluator
+
+        original = evaluator.ASSAY_SPECS
+        for field, value in (
+            ("id", "cgreGFP"), ("name", []), ("species", 1),
+            ("safety_class", "benign_human"), ("member", "other.csv"),
+            ("dms_id", "unapproved"), ("sha256", "0" * 64),
+            ("range", "90-1"), ("range", "1-2-3"),
+            ("range", f"1-{evaluator.PROTEINGYM_V13_SIZE}"),
+            ("expected_positions", 0), ("expected_singles", True),
+            ("expected_positions", 1085), ("expected_total_rows", 10),
+            ("uncompressed_size", "100"),
+        ):
+            changed = dict(original["avGFP"], **{field: value})
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                evaluator.validate_manifest(dict(original, avGFP=changed))
+
+    def test_extra_input_is_rejected_before_summarizing(self):
+        import build_evaluator_data as evaluator
+
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            evaluator.build_bundle_payload({"avGFP": [], "cgreGFP": [], "extra": []})
 
 
 if __name__ == "__main__":

@@ -137,26 +137,45 @@ ASSAY_SPECS = {
     },
 }
 
-# The approved, strictly separated assays for this workspace. The non-pooling
-# guard checks every built payload against exactly this set.
-APPROVED_ASSAYS = ("avGFP", "cgreGFP")
-
-_SPEC_REQUIRED_FIELDS = (
-    "id",
-    "name",
-    "species",
-    "dms_id",
-    "member",
-    "range",
-    "sha256",
-    "safety_class",
+# Keep the reviewed source identity independent of editable display metadata.
+APPROVED_SOURCES = {
+    "avGFP": ("GFP_AEQVI_Sarkisyan_2016", "112f862df40720855e1d6df902b0797f14b52e1ca97192fc441ccbd3b8bc80b9"),
+    "cgreGFP": ("D7PM05_CLYGR_Somermeyer_2022", "ea5747bb7d85f97e18619ecd573adc8e37fc7c849f482664a9bb0091beb403bc"),
+}
+APPROVED_ASSAYS = tuple(APPROVED_SOURCES)
+_TEXT_FIELDS = (
+    "id", "name", "species", "dms_id", "uniprot_id", "msa_depth_category",
+    "readout", "citation", "url", "member", "range", "sha256", "safety_class",
 )
+_COUNT_FIELDS = ("uncompressed_size", "expected_total_rows", "expected_singles", "expected_positions")
 
-# Validate the manifest once at import: every entry must carry the required
-# provenance fields and pass the benign-only safety check.
-for _spec in ASSAY_SPECS.values():
-    validate_spec(_spec, _SPEC_REQUIRED_FIELDS)
-    validate_benign(_spec)
+
+def validate_manifest(specs):
+    """Check the two archived source identities and metadata before any I/O."""
+    assert_assays_separated(specs, APPROVED_ASSAYS, context="evaluator manifest")
+    for key, spec in specs.items():
+        validate_spec(spec, _TEXT_FIELDS + _COUNT_FIELDS)
+        for field in _TEXT_FIELDS:
+            if not isinstance(spec[field], str):
+                raise ValueError(f"{key}: expected text for {field}")
+        validate_benign(spec)
+        if spec["id"] != key or spec["safety_class"] != "benign_reporter":
+            raise ValueError(f"{key}: inconsistent reporter identity")
+        if (spec["dms_id"], spec["sha256"]) != APPROVED_SOURCES[key]:
+            raise ValueError(f"{key}: unapproved archive source")
+        if spec["member"] != spec["dms_id"] + ".csv":
+            raise ValueError(f"{key}: archive member differs from the dataset ID")
+        interval = re.fullmatch(r"([0-9]+)-([0-9]+)", spec["range"])
+        if not interval or not 0 <= int(interval[1]) <= int(interval[2]) < PROTEINGYM_V13_SIZE:
+            raise ValueError(f"{key}: invalid archive range")
+        for field in _COUNT_FIELDS:
+            if type(spec[field]) is not int or spec[field] <= 0:
+                raise ValueError(f"{key}: expected a positive integer for {field}")
+        if not spec["expected_positions"] <= spec["expected_singles"] <= spec["expected_total_rows"]:
+            raise ValueError(f"{key}: inconsistent record counts")
+
+
+validate_manifest(ASSAY_SPECS)
 
 
 # Verified directly from OATML-Markslab/ProteinGym main branch benchmarks
@@ -1216,6 +1235,7 @@ def build_summary_csv_rows(assays_payload):
 
 def build_bundle_payload(assay_records):
     """Assemble the complete offline browser payload from verified assay records."""
+    assert_assays_separated(assay_records, APPROVED_ASSAYS, context="evaluator input")
     assays_payload = {
         assay_id: summarize_assay(assay_id, assay_records[assay_id])
         for assay_id in ("avGFP", "cgreGFP")
