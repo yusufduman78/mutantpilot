@@ -94,3 +94,23 @@ Build a shortlist or load at least one training history, enter a **Study title**
 Before **Reveal measurements**, the sealed report includes the ranked shortlist, input counts, and a separate five-fold reference benchmark. It omits all held-out measurements and single-fold bright-hit outcomes from the file itself. To share outcomes, reveal the study in the workspace and export again. The revealed report adds measured fluorescence, bright credit, hit rate, and the random expectation for that fold and budget.
 
 Send the HTML file by itself, open it offline in a browser, and use the browser’s **Print** command for paper or PDF. For an editable study, keep the JSON from **Save study** or the library’s **Export JSON**. Open or import that JSON in the workspace to resume the replay.
+
+### Verify a workspace report offline
+
+1. In **Selection replay**, **History study** or **Saved studies**, choose **Export HTML report**. Then choose **Download verification manifest** in the download message before leaving the page or starting another export. Keep the HTML and the matching `.manifest.json` together.
+2. Open [Workspace](workspace.html#check-report) and expand **Verify a workspace report**. Select the original HTML and its manifest. The browser checks both locally without displaying file contents. This works from disk in current Chromium or through the [local launcher](../docs/local-setup.md). SHA-256 requires Web Crypto.
+3. **Match** means the HTML bytes match this copy of the manifest. **Mismatch** means the HTML changed or this pair belongs to different exports. Check that both came from the same download message. Renaming files is fine. Editing or re-saving the HTML, exporting again with a different UTC timestamp or printing to PDF changes the bytes.
+
+The **Evidence summary** labels a saved library revision with its UTC save time. A working copy can include unsaved changes, so its timestamp identifies only the saved revision it started from. The export time appears separately. Missing metadata is marked **Unavailable**. Older reports without a companion remain unverified. Keep the original files if you need to verify that exact revision. The summary describes one archived fold, the separate five-fold benchmark and the meaning of the random expectation. A sealed report and its manifest contain no held-out measurements or individual outcomes.
+
+The version 1 manifest contains only the format identifier, version, byte length and SHA-256 digest of the exact HTML. The dataset hash in **Sources** identifies the underlying archive. The report digest covers the whole downloaded file, including the title and export time. Use a trusted copy of the manifest. Someone who can replace both files can produce another matching pair. A match proves neither authorship nor scientific correctness.
+
+For an independent check, compare the hexadecimal digest below with the `sha256` field of the manifest. Replace `report.html` with the downloaded file name.
+
+```sh
+python -c "import hashlib, pathlib, sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())" report.html
+```
+
+The saved study JSON still reopens an editable study. The verification manifest contains no study data and cannot be imported into the library. The **Advanced** preview continues to accept only standalone Python study reports. The separate evaluator has its own export format.
+
+[Verification example](../docs/images/report-verification.png)

@@ -720,3 +720,14 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: var(--text-sm
 .report-preview-field { margin-top: var(--space-2); }
 .report-preview-field input { max-width: 100%; }
 .report-preview { display: block; width: 100%; margin-top: var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+
+/* Verification uses two local files and never renders the report. */
+#check-report { margin-bottom: var(--space-4); }
+#check-report .details-body { grid-template-columns: minmax(0, 1fr); }
+.check-files .form-field { min-width: 0; }
+.check-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); }
+.check-files input { display: block; margin-top: var(--space-2); max-width: 100%; }
+#check-status:empty { display: none; }
+#check-status { background: var(--field); padding: var(--space-3); border-radius: var(--radius-sm); }
+#check-status[data-result="match"] { background: var(--mint); border-left: 4px solid var(--green); }
+#check-status[data-result="error"] { background: var(--warning-fill); border-left: 4px solid var(--warning-line); }

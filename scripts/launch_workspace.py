@@ -43,6 +43,8 @@ WORKSPACE_ASSETS = (
     "results/benchmark_extract.csv",
     "docs/research/2026-12-14-benchmark-audit-landscape.md",
     "demo/report-preview.js",
+    "demo/report-integrity.js",
+    "demo/verify-report.js",
     "demo/workspace-state.js",
     "demo/benchmark.html",
     "demo/benchmark.js",

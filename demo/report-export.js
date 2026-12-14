@@ -1,6 +1,8 @@
 "use strict";
 
 const MUTANTPILOT_REPORT = (() => {
+    const integrity = typeof module !== "undefined" && module.exports
+        ? require("./report-integrity.js") : window.reportIntegrity;
     const styles = `
         :root { color-scheme: light; color: #172d25; background: #f6f5ed; font: 1rem/1.5 system-ui, sans-serif; }
         body { margin: 0; overflow-wrap: anywhere; }
@@ -12,13 +14,20 @@ const MUTANTPILOT_REPORT = (() => {
         table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         th, td { text-align: start; padding: .3em; border-bottom: 1px solid #c9d6ca; }
         thead { background: #e8f3e8; }
+        .evidence { background: #e8f3e8; border-left: 4px solid #245940; }
+        .evidence h2 { margin-top: 0; }
+        .evidence p:last-child { margin-bottom: 0; }
+        @media (max-width: 36rem) {
+            dl { grid-template-columns: minmax(0, 1fr); }
+            dd { margin-bottom: .5rem; }
+        }
         @media print {
             @page { margin: 15mm; }
             :root { background: white; color: black; font-size: 10pt; }
             main, section { max-width: none; padding: 0; border: 0; background: white; }
             h1, h2, h3, thead { break-after: avoid; }
             thead { display: table-header-group; }
-            tr, dl { break-inside: avoid; }
+            tr, dl, .evidence, .sources { break-inside: avoid; }
             .shortlist { break-before: page; }
         }`;
 
@@ -90,6 +99,25 @@ const MUTANTPILOT_REPORT = (() => {
             <tbody>${rows.join("\n")}</tbody></table></section>`;
     }
 
+    function evidenceSummary(record, services) {
+        const saved = record.format === "mutantpilot-study-record";
+        const timestamp = saved ? record.updatedAt : record.namedStudy?.updatedAt;
+        const revision = typeof timestamp === "string" && Number.isFinite(Date.parse(timestamp))
+            ? new Date(timestamp).toISOString() : "Unavailable";
+        const origin = saved ? "Library revision" : "Current workspace";
+        const methodVersion = saved ? record.methodVersion : record.kind === "replay"
+            ? record.snapshot.methodVersion : services.historyVersion;
+        const version = typeof methodVersion === "string" && /^[a-z0-9-]+-v[0-9]+$/.test(methodVersion)
+            ? methodVersion : "Unavailable";
+        return `<section class="evidence"><h2>Evidence summary</h2>
+<dl><dt>Source</dt><dd>${origin} · Sarkisyan et al. (2016) · avGFP</dd>
+<dt>${saved ? "Saved revision" : "Based on saved revision"}</dt><dd>${revision}</dd>
+<dt>Method version</dt><dd>${escapeText(version)}</dd></dl>
+<p>This replay covers one archived fold. The five-fold reference averages separate runs.
+Random selection is an expectation across possible draws. These results cannot establish future experimental performance.</p>
+<p><strong>Integrity not checked at export.</strong> Compare this HTML with its companion manifest in Workspace → Verify a workspace report. A match cannot establish authorship.</p></section>`;
+    }
+
     function createReport(record, services, exportedAt) {
         if (!record?.snapshot) throw new Error("Build a shortlist or load a training history before exporting a report.");
         const { fold, budget, revealed, method, lists, shared, percentages } = describe(record, services);
@@ -105,8 +133,10 @@ const MUTANTPILOT_REPORT = (() => {
         ];
         const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${integrity.marker}
 <title>${escapeText(title)}</title><style>${styles}</style></head>
 <body><main><header><p>MutantPilot · Workspace report</p><h1>${escapeText(title)}</h1></header>
+${evidenceSummary(record, services)}
 <section><h2>Single-fold archived run</h2>
 <p>This workspace replay ranks archived avGFP substitutions with all positions in fold ${fold.id} held out.
 The standalone model-training runner fits its own models in a separate experiment.</p>
@@ -122,7 +152,7 @@ ${lists.map(list => shortlist(list, revealed, shared, services.study)).join("\n"
 These archive reference values average over equal prediction scores at the selection cutoff.
 The single-fold run above uses the displayed ID-ordered list.</p>
 <ul>${reference.map(item => `<li>${item}</li>`).join("")}</ul></section>
-<section><h2>Sources</h2><p>Sarkisyan et al. (2016), doi:10.1038/nature17995.
+<section class="sources"><h2>Sources</h2><p>Sarkisyan et al. (2016), doi:10.1038/nature17995.
 ProteinGym avGFP measurements and published ProteinNPT ESM-1v scores, archived in
 <code>results/gfp_rank_plot_inputs.csv</code>.</p>
 <p>Archive SHA-256 (datasetVersion): <code>${escapeText(services.data.datasetVersion)}</code></p>

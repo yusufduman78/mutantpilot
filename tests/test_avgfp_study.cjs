@@ -385,7 +385,7 @@ test("restored library reports use the saved state and download failures preserv
         localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } } };
     const context = { window: localWindow, document: { createElement: () => ({}) }, Blob,
         URL: { createObjectURL() { throw new Error("Object URL unavailable"); } } };
-    for (const name of ["study-library.js", "report-export.js", "report-download.js"]) {
+    for (const name of ["study-library.js", "report-integrity.js", "report-export.js", "report-download.js"]) {
         runInNewContext(readFileSync(join(__dirname, "..", "demo", name), "utf8"), context);
     }
     const library = localWindow.MUTANTPILOT_LIBRARY;
@@ -408,4 +408,62 @@ test("restored library reports use the saved state and download failures preserv
         assert.equal(JSON.stringify(record), active);
         assert.equal(stored, before);
     }
+});
+
+const integrity = require("../demo/report-integrity.js");
+
+test("versioned manifests cover the exact UTF-8 bytes without copying private metadata", async () => {
+    const record = {
+        title: 'Course <b>"A"</b> & β', kind: "replay",
+        snapshot: study.save(data, study.select(data, settings), false),
+        namedStudy: { id: "private-id", updatedAt: "2026-12-11T01:02:03Z" },
+    };
+    const { html } = report(record);
+    assert.match(html, /Based on saved revision<\/dt><dd>2026-12-11T01:02:03.000Z/);
+    assert.match(html, /Method version<\/dt><dd>pair-mean-v1/);
+    assert.match(html, /Course &lt;b&gt;&quot;A&quot;&lt;\/b&gt; &amp; β/);
+    assert(!html.includes("private-id"));
+    const bytes = Buffer.from(html);
+    const manifest = await integrity.manifest(bytes);
+    const expected = require("node:crypto").createHash("sha256").update(bytes).digest("hex");
+    assert.deepEqual(manifest, {
+        format: "mutantpilot-report-manifest", version: 1, bytes: bytes.length, sha256: expected,
+    });
+    const text = JSON.stringify(manifest);
+    assert.equal(await integrity.verify(bytes, text), expected);
+    assert.deepEqual(await integrity.manifest(Buffer.from(report(record).html)), manifest);
+    await assert.rejects(integrity.verify(Buffer.from(html.replace("Course", "course")), text), /Mismatch/);
+    await assert.rejects(integrity.verify(Buffer.from(html + "\n"), text), /Mismatch/);
+    const revealed = study.save(data, study.select(data, settings), true);
+    await assert.rejects(integrity.verify(Buffer.from(report({ ...record, snapshot: revealed }).html), text), /Mismatch/);
+});
+
+test("legacy metadata is unavailable and old or malformed formats cannot claim verification", async () => {
+    const snapshot = study.save(data, study.select(data, settings), false);
+    const saved = { kind: "replay", format: "mutantpilot-study-record", snapshot };
+    const { html } = report(saved);
+    assert.match(html, /Saved revision<\/dt><dd>Unavailable/);
+    assert.match(html, /Method version<\/dt><dd>Unavailable/);
+    const legacy = Buffer.from(html.replace(integrity.marker, ""));
+    const manifest = await integrity.manifest(legacy);
+    await assert.rejects(integrity.verify(legacy, JSON.stringify(manifest)), /metadata unavailable/);
+    for (const change of [{ version: 2 }, { format: "study" }, { extra: true }, { sha256: "invalid" }, { bytes: -1 }]) {
+        await assert.rejects(integrity.verify(legacy, JSON.stringify({ ...manifest, ...change })), /Unsupported manifest/);
+    }
+    await assert.rejects(integrity.verify(legacy, "{"), /Cannot read/);
+});
+
+test("library and working revisions stay distinct, even when they share a title", async () => {
+    const snapshot = study.save(data, study.select(data, settings), false);
+    const saved = { kind: "replay", format: "mutantpilot-study-record", snapshot,
+        title: "Shared name", methodVersion: snapshot.methodVersion, updatedAt: exportedAt };
+    const newer = { ...saved, updatedAt: "2026-12-13T10:15:30.000Z" };
+    const active = { title: saved.title, kind: "replay", snapshot, namedStudy: { updatedAt: saved.updatedAt } };
+    const hashes = new Set();
+    for (const record of [saved, newer, active]) {
+        const { html } = report(record);
+        assert(html.includes(record === active ? "Current workspace" : "Library revision"));
+        hashes.add((await integrity.manifest(Buffer.from(html))).sha256);
+    }
+    assert.equal(hashes.size, 3);
 });
