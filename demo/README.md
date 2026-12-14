@@ -1,8 +1,19 @@
 # MutantPilot study workspace
 
-From the repository root, run `python scripts/launch_workspace.py` and open [the local workspace](http://127.0.0.1:8000/). Keep the terminal open during the demo. Press Ctrl+C to stop the server. The seven pages and their data are bundled with the checkout. See [local setup](../docs/local-setup.md) for platform commands, port options and verification.
+From the repository root, run `python scripts/launch_workspace.py` and open [the local workspace](http://127.0.0.1:8000/) or [the bounded model evaluator](http://127.0.0.1:8000/demo/evaluate.html). Keep the terminal open during the demo. Press Ctrl+C to stop the server. All eight pages and their data are bundled with the checkout. See [local setup](../docs/local-setup.md) for platform commands, port options and verification.
 
-## Classroom walkthrough
+## Bounded reporter evaluator
+
+Open [Evaluate](evaluate.html) from any header or from the hero card on [Workspace](workspace.html) (it also opens directly from disk with zero network access).
+
+- **Approved scope (never pooled):** Switch between `avGFP` (Sarkisyan 2016, 1,084 single substitutions) and `cgreGFP` (Somermeyer 2022, 1,169 single substitutions), choose Top 10 / 20 / 50 / 100 screening budgets, inspect the full single-substitution panel or individual held-out position folds (`Fold 1`–`Fold 5`), and filter by modeling paradigm.
+- **Dual-metric comparison & disagreements:** Compares 12 published ProteinGym v1.3 models plus the 5-fold position-grouped `Pair mean` local baseline side by side on whole-list Spearman vs. Top-K bright hits, and inspects variant-level disagreements and Top-K overlap between any Model A and Model B.
+- **Held-out combiner gate & tie audit:** Displays the predeclared 30-split leak-free combiner gate (highlighting where combining FAILS on Top-20 bright hits and PASSES on whole-list Spearman), logs the 2 ProteinGym leaderboard models missing from the v1.3 score archive, and surfaces flat-score tie collapse at shortlist cutoffs.
+- **Offline export:** Click **Preview report** to inspect, **Export offline report (.html)** for a standalone print-ready file, or **Export JSON audit** for structured audit data.
+
+Verify the offline evaluator bundle with `python scripts/build_evaluator_data.py --check` and run `node --test tests/test_evaluate.cjs` from the repository root. [Research note](../docs/research/2026-12-14-gfp-published-landscape.md) · [Architecture decision](../docs/decisions/bounded-reporter-evaluation.md)
+
+## Classroom walkthrough (preserved CENG461 worked example)
 
 Start at [Workspace](workspace.html). Use the **Workspace** link in any header to return to the prepared studies.
 
