@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ec">
+  <meta name="description" content="Compare published protein model predictions against measured fluorescence on approved archived reporter benchmarks, inspect disagreements and tie collapse, audit held-out score combiners, and export an offline report.">
+  <title>MutantPilot · Bounded Reporter Evaluation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="evaluate.css">
+  <script src="evaluate-data.js" defer></script>
+  <script src="evaluate-logic.js" defer></script>
+  <script src="evaluate-report.js" defer></script>
+  <script src="evaluate-ui.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to evaluation workspace</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav class="site-nav" aria-label="Workspace">
+        <div class="nav-group" role="group" aria-label="Home">
+          <span class="nav-group-label" aria-hidden="true">Home</span>
+          <a href="workspace.html">Workspace</a>
+          <a href="evaluate.html" aria-current="page">Evaluate</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Studies">
+          <span class="nav-group-label" aria-hidden="true">Studies</span>
+          <a href="history.html">History study</a>
+          <a href="library.html">Saved studies</a>
+          <a href="index.html">Selection replay</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Data">
+          <span class="nav-group-label" aria-hidden="true">Data</span>
+          <a href="explorer.html">Dataset explorer</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Results">
+          <span class="nav-group-label" aria-hidden="true">Results</span>
+          <a href="benchmark.html">Model benchmarks</a>
+          <a href="disagreement.html">Model disagreements</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Reference">
+          <span class="nav-group-label" aria-hidden="true">Reference</span>
+          <a href="index.html#benchmark-title">Reference benchmark</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-width eval-main" tabindex="-1">
+    <section class="intro" aria-labelledby="eval-title">
+      <div class="intro-copy">
+        <p class="intro-label">Bounded Reporter Evaluation · ProteinGym v1.3 Offline Audit</p>
+        <h1 id="eval-title">Audit published models on archived GFP reporters</h1>
+        <p class="intro-description" id="eval-product-claim">
+          Compare published model predictions against measured fluorescence on approved archived reporter benchmarks, see where models disagree or lose coverage, test whether combining scores helps on held-out splits, and export a clear offline report.
+        </p>
+      </div>
+      <dl class="assay-overview" id="eval-overview-kpis" aria-label="Active assay summary">
+        <div><dt>Single substitutions</dt><dd id="kpi-variants">1,084</dd></div>
+        <div><dt>Residue positions</dt><dd id="kpi-positions">233</dd></div>
+        <div><dt>Top-10% bright</dt><dd id="kpi-bright">109</dd></div>
+      </dl>
+    </section>
+
+    <aside class="eval-scope-banner" aria-label="Safety and scope boundary">
+      <p>
+        <strong>Bounded safety scope:</strong>
+        <span id="eval-safety-text">Evaluates only approved, already-characterized non-pathogenic fluorescent reporter archives (avGFP Sarkisyan 2016; cgreGFP Somermeyer 2022) using verified ProteinGym v1.3 predictions and a leakage-checked local baseline.</span>
+      </p>
+      <div class="eval-scope-tags" aria-label="Enforced guardrails">
+        <span class="eval-pill eval-pill--neutral">No sequence uploads</span>
+        <span class="eval-pill eval-pill--neutral">No novel design</span>
+        <span class="eval-pill eval-pill--neutral">No cross-assay pooling</span>
+      </div>
+    </aside>
+
+    <p id="eval-error" class="eval-error-banner" role="alert" hidden></p>
+    <noscript><p class="eval-error-banner">Enable JavaScript to inspect the offline reporter evaluation bundle.</p></noscript>
+
+    <!-- Interactive Control Strip -->
+    <section class="card eval-controls-card" aria-label="Evaluation controls">
+      <div class="eval-controls-grid">
+        <div class="form-field">
+          <label for="eval-assay">Approved reporter dataset</label>
+          <div class="select-wrap">
+            <select id="eval-assay" name="assay">
+              <option value="avGFP">avGFP — Sarkisyan 2016 (1,084 singles)</option>
+              <option value="cgreGFP">cgreGFP — Somermeyer 2022 (1,169 singles)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="eval-budget">Shortlist budget</label>
+          <div class="select-wrap">
+            <select id="eval-budget" name="budget">
+              <option value="10">Top 10</option>
+              <option value="20" selected>Top 20 (default)</option>
+              <option value="50">Top 50</option>
+              <option value="100">Top 100</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="eval-fold">Evaluation slice</label>
+          <div class="select-wrap">
+            <select id="eval-fold" name="fold">
+              <option value="0" selected>Full single-substitution panel</option>
+              <option value="1">Fold 1 (held-out positions)</option>
+              <option value="2">Fold 2 (held-out positions)</option>
+              <option value="3">Fold 3 (held-out positions)</option>
+              <option value="4">Fold 4 (held-out positions)</option>
+              <option value="5">Fold 5 (held-out positions)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="eval-paradigm">Model paradigm filter</label>
+          <div class="select-wrap">
+            <select id="eval-paradigm" name="paradigm"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="eval-export-bar">
+        <div>
+          <span class="eval-readout-note" id="eval-readout-note"></span>
+          <p id="export-status" class="eval-export-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="eval-export-actions">
+          <button type="button" class="button button-quiet" id="preview-report-btn" aria-expanded="false" aria-controls="report-preview-section">Preview report</button>
+          <button type="button" class="button button-secondary" id="export-json-btn">Export JSON audit</button>
+          <button type="button" class="button button-primary" id="export-html-btn">Export offline report (.html)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 5 (Inline collapsible preview, shown directly below controls when toggled) -->
+    <section class="card eval-panel" id="report-preview-section" aria-labelledby="report-preview-title" hidden>
+      <div class="eval-panel-head">
+        <div>
+          <h2 id="report-preview-title">Offline Report Preview</h2>
+          <p>Exact self-contained HTML report generated for the active dataset, budget, slice, Model A vs. B pair, and held-out combiner audit. Zero external links or scripts.</p>
+        </div>
+        <button type="button" class="button button-secondary" id="close-preview-btn">Close preview</button>
+      </div>
+      <div id="report-preview-host" class="eval-preview-frame" role="region" aria-label="Offline evaluation report preview"></div>
+    </section>
+
+    <!-- Panel 1: Dual-Metric Model Comparison -->
+    <section class="card eval-panel" id="panel-comparison" aria-labelledby="panel-comparison-title">
+      <div class="eval-panel-head">
+        <div>
+          <h2 id="panel-comparison-title">1. Whole-list rank vs. fixed-budget shortlist recovery</h2>
+          <p id="panel-comparison-caption">Compare 12 published ProteinGym v1.3 models and the leakage-checked local Pair mean baseline side by side on the exact same single substitutions.</p>
+        </div>
+      </div>
+
+      <div id="disagreement-callout" class="eval-callout" role="status" aria-live="polite"></div>
+
+      <div class="eval-chart-box">
+        <div class="eval-chart-legend">
+          <div class="eval-legend-items">
+            <span class="eval-legend-item"><span class="eval-swatch eval-swatch--spearman"></span> Whole-list Spearman ρ (singles)</span>
+            <span class="eval-legend-item"><span class="eval-swatch eval-swatch--hits"></span> Top-K bright hit rate (%)</span>
+            <span class="eval-legend-item"><span class="eval-swatch eval-swatch--baseline"></span> Local 5-fold CV baseline</span>
+            <span class="eval-legend-item"><span class="eval-swatch eval-swatch--random"></span> Random bright-hit baseline (~10%)</span>
+          </div>
+          <span id="chart-meta-note"></span>
+        </div>
+        <div class="eval-svg-wrap" id="dual-metric-chart"></div>
+      </div>
+
+      <div class="eval-table-wrap" tabindex="0" role="region" aria-label="Dual-metric model comparison table">
+        <table class="eval-table" id="model-comparison-table">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="label"><button type="button" class="eval-sort-btn" data-sort-key="label">Model &amp; Paradigm <span class="eval-sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-sort="singleSpearman"><button type="button" class="eval-sort-btn" data-sort-key="singleSpearman">Singles Spearman ρ <span class="eval-sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-sort="proteingymAllSpearman"><button type="button" class="eval-sort-btn" data-sort-key="proteingymAllSpearman">PG All-Var ρ (Gap) <span class="eval-sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-sort="hits"><button type="button" class="eval-sort-btn" data-sort-key="hits"><span id="col-hits-label">Top-20 Bright Hits</span> <span class="eval-sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-sort="meanMeasuredTop"><button type="button" class="eval-sort-btn" data-sort-key="meanMeasuredTop">Mean Measured <span class="eval-sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="tiedPct"><button type="button" class="eval-sort-btn" data-sort-key="tiedPct">Tie / Collapse <span class="eval-sort-indicator" aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="model-comparison-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 2: Model A vs. Model B Disagreement & Shortlist Overlap -->
+    <section class="card eval-panel" id="panel-disagreement" aria-labelledby="panel-disagreement-title">
+      <div class="eval-panel-head">
+        <div>
+          <h2 id="panel-disagreement-title">2. Model A vs. Model B disagreement &amp; shortlist overlap</h2>
+          <p>Inspect how rarely two strong models agree on the exact Top-K picks and which specific single substitutions separate them.</p>
+        </div>
+      </div>
+
+      <div class="eval-pair-controls">
+        <div class="form-field">
+          <label for="model-a" class="label-a">Model A</label>
+          <div class="select-wrap"><select id="model-a"></select></div>
+        </div>
+        <button type="button" class="button button-secondary" id="swap-models-btn" title="Swap Model A and Model B">Swap A ⇄ B</button>
+        <div class="form-field">
+          <label for="model-b" class="label-b">Model B</label>
+          <div class="select-wrap"><select id="model-b"></select></div>
+        </div>
+      </div>
+
+      <dl class="metric-strip" id="pair-metrics" aria-label="Pairwise overlap summary"></dl>
+
+      <div class="eval-combiner-toolbar">
+        <div class="eval-filter-tabs" role="group" aria-label="Disagreement variant filter" id="disagreement-filter-tabs">
+          <button type="button" class="button" data-view="union" aria-pressed="true">Top-K union</button>
+          <button type="button" class="button" data-view="onlyA" aria-pressed="false">Only in A's Top-K</button>
+          <button type="button" class="button" data-view="onlyB" aria-pressed="false">Only in B's Top-K</button>
+          <button type="button" class="button" data-view="largest" aria-pressed="false">Largest rank gaps</button>
+        </div>
+        <span class="eval-pair-note" id="pair-table-note"></span>
+      </div>
+
+      <div class="eval-table-wrap" tabindex="0" role="region" aria-label="Model A vs Model B variant disagreement table">
+        <table class="eval-table" id="pair-variants-table">
+          <thead>
+            <tr>
+              <th scope="col">Variant</th>
+              <th scope="col" class="num">Pos</th>
+              <th scope="col" class="num">Measured Fluorescence</th>
+              <th scope="col" class="num" id="pair-col-a">Model A Rank &amp; Score</th>
+              <th scope="col" class="num" id="pair-col-b">Model B Rank &amp; Score</th>
+              <th scope="col" class="num">Rank Gap</th>
+              <th scope="col">Shortlist Status</th>
+            </tr>
+          </thead>
+          <tbody id="pair-variants-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 4: Held-Out Combiner Gate -->
+    <section class="card eval-panel" id="panel-combiner" aria-labelledby="panel-combiner-title">
+      <div class="eval-panel-head">
+        <div>
+          <h2 id="panel-combiner-title">3. Held-out combiner gate (30 position-grouped splits)</h2>
+          <p>Strict leak-free audit testing whether combining published models beats the strongest training-selected single model across 30 splits with zero shared residue positions.</p>
+        </div>
+      </div>
+
+      <div class="eval-combiner-toolbar">
+        <div class="eval-metric-tabs" role="group" aria-label="Combiner gate metric" id="combiner-metric-tabs">
+          <button type="button" class="eval-metric-tab" data-metric="hits_top20" aria-pressed="true">Top-20 Bright Hits</button>
+          <button type="button" class="eval-metric-tab" data-metric="hits_top50" aria-pressed="false">Top-50 Bright Hits</button>
+          <button type="button" class="eval-metric-tab" data-metric="spearman" aria-pressed="false">Whole-List Spearman ρ</button>
+        </div>
+        <span class="eval-readout-note" id="combiner-gate-rule-short">Predeclared gate: gain &gt; +0.5 hits (or +0.01 ρ), &ge; 70% split wins, and beat oracle single.</span>
+      </div>
+
+      <div class="eval-verdict-banner" id="combiner-verdict-banner" data-verdict="FAIL" role="status" aria-live="polite">
+        <div class="eval-verdict-top">
+          <span class="eval-verdict-stamp" id="combiner-verdict-stamp">FAIL</span>
+          <span class="eval-verdict-headline" id="combiner-verdict-headline"></span>
+        </div>
+        <p class="eval-verdict-explanation" id="combiner-verdict-explanation"></p>
+      </div>
+
+      <div class="eval-combiner-meta" id="combiner-meta"></div>
+
+      <div class="eval-table-wrap" tabindex="0" role="region" aria-label="Held-out combiner gate results table">
+        <table class="eval-table" id="combiner-table">
+          <thead>
+            <tr>
+              <th scope="col">Candidate Combiner</th>
+              <th scope="col" class="num">Held-Out Mean</th>
+              <th scope="col" class="num">Delta vs. Single</th>
+              <th scope="col" class="num">Split Wins (of 30)</th>
+              <th scope="col" class="num">vs. Oracle Single</th>
+              <th scope="col">Gate Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="combiner-body"></tbody>
+        </table>
+      </div>
+
+      <details class="details-card" id="combiner-protocol-details">
+        <summary>
+          <span class="summary-title">Predeclared combiner protocol &amp; metric-matched sensitivity diagnostic</span>
+          <span class="summary-note">All model rankings, CDF rank transforms, z-score parameters, and convex weights are fit strictly inside each training split.</span>
+        </summary>
+        <div class="details-body" id="combiner-protocol-body"></div>
+      </details>
+    </section>
+
+    <!-- Panel 3: Coverage, Missing Models & Flat-Score Tie Audit -->
+    <section class="card eval-panel" id="panel-audit" aria-labelledby="panel-audit-title">
+      <div class="eval-panel-head">
+        <div>
+          <h2 id="panel-audit-title">4. Coverage, missing-model &amp; flat-score tie audit</h2>
+          <p>Verify exact ProteinGym v1.3 provenance, why multi-mutants and two GitHub leaderboard models are excluded, and which models suffer flat-score tie collapse at shortlist cutoffs.</p>
+        </div>
+      </div>
+
+      <div class="eval-split-grid">
+        <article class="eval-subcard" aria-labelledby="audit-prov-title">
+          <h3 id="audit-prov-title">Dataset provenance &amp; leaderboard coverage gap</h3>
+          <dl class="eval-kv-list" id="audit-provenance-dl"></dl>
+          <div>
+            <h3>Missing from ProteinGym v1.3 score ZIP (2 of 97 leaderboard models)</h3>
+            <ul class="eval-missing-list" id="audit-missing-list"></ul>
+          </div>
+          <div>
+            <h3>Fluorescent reporters verified in ProteinGym v1.3 (never pooled)</h3>
+            <div class="eval-table-wrap" tabindex="0" role="region" aria-label="ProteinGym fluorescent reporter coverage">
+              <table class="eval-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Reporter</th>
+                    <th scope="col" class="num">Singles</th>
+                    <th scope="col" class="num">Total DMS</th>
+                    <th scope="col">Workspace Status</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-reporters-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="eval-subcard" aria-labelledby="audit-ties-title">
+          <h3 id="audit-ties-title">Flat-score tie collapse &amp; Top-K cutoff risk</h3>
+          <p id="audit-ties-note" class="eval-pair-note"></p>
+          <div class="eval-table-wrap" tabindex="0" role="region" aria-label="Flat-score tie collapse audit table">
+            <table class="eval-table" id="audit-ties-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col" class="num">Unique</th>
+                  <th scope="col" class="num">Tied %</th>
+                  <th scope="col" class="num">Max Tie</th>
+                  <th scope="col" class="num" id="audit-ties-boundary-col">Top-20 Cutoff Tie</th>
+                </tr>
+              </thead>
+              <tbody id="audit-ties-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="methodology" id="methodology">
+      <h2>Provenance &amp; notes</h2>
+      <p>All metrics are computed deterministically in your browser from verified ProteinGym v1.3 single-substitution records (SHA-256 checked) and position-grouped 5-fold CV Pair mean predictions. Assays are kept strictly separate because avGFP reports log-fluorescence and cgreGFP reports linear intensity on a distinct wild-type backbone.</p>
+      <ul class="source-links" aria-label="Project documentation">
+        <li><a href="../docs/research/2026-12-14-gfp-published-landscape.md">Published landscape research note</a></li>
+        <li><a href="../docs/decisions/bounded-reporter-evaluation.md">Bounded evaluation ADR</a></li>
+        <li><a href="workspace.html">Course walkthrough workspace</a></li>
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>

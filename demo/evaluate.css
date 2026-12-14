@@ -1,0 +1,588 @@
+/* Bounded Reporter Evaluation Workspace layout & visual refinements.
+   Builds on tokens and components in demo/styles.css. */
+
+.eval-main {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-7);
+}
+
+.eval-main > .intro {
+  padding-block: var(--space-6) var(--space-3);
+}
+
+.eval-main > .intro h1 {
+  max-width: 28ch;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+}
+
+.eval-scope-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius-sm);
+  background: var(--sheet);
+  font-size: var(--text-sm);
+}
+
+.eval-scope-banner strong {
+  color: var(--deep-green);
+}
+
+.eval-scope-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- Interactive Control Strip ---------- */
+.eval-controls-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.eval-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1.45fr) minmax(9rem, 0.85fr) minmax(13rem, 1.2fr) minmax(13rem, 1.2fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+}
+
+.eval-controls-card .form-field {
+  min-width: 0;
+}
+
+.eval-controls-card .form-field > label {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--soft-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.eval-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.eval-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.eval-readout-note {
+  font-size: var(--text-xs);
+  color: var(--soft-ink);
+}
+
+.eval-export-status {
+  font-size: var(--text-sm);
+  color: var(--deep-green);
+  font-weight: 600;
+}
+
+.eval-export-status:empty {
+  display: none;
+}
+
+/* ---------- Panel headers & badges ---------- */
+.eval-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.eval-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.eval-panel-head p {
+  color: var(--soft-ink);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+  max-width: 78ch;
+}
+
+.eval-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.eval-pill--msa {
+  background: #e6f0ec;
+  color: #184232;
+  border: 1px solid #b9d3c8;
+}
+
+.eval-pill--struct {
+  background: #e8eef6;
+  color: #1d4466;
+  border: 1px solid #bdd0e3;
+}
+
+.eval-pill--seq {
+  background: #f1efe8;
+  color: #514a38;
+  border: 1px solid #dad4c2;
+}
+
+.eval-pill--baseline {
+  background: #f5efe0;
+  color: #6b4b13;
+  border: 1px solid #dfcca2;
+}
+
+.eval-pill--pass {
+  background: var(--mint);
+  color: var(--deep-green);
+  border: 1px solid #b8d8be;
+}
+
+.eval-pill--fail {
+  background: #fdf0ed;
+  color: #8c2317;
+  border: 1px solid #e6b8b0;
+}
+
+.eval-pill--warn {
+  background: var(--warning-fill);
+  color: #7c4a12;
+  border: 1px solid #dfb984;
+}
+
+.eval-pill--neutral {
+  background: var(--field);
+  color: var(--soft-ink);
+  border: 1px solid var(--line);
+}
+
+/* ---------- Callouts ---------- */
+.eval-callout {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning-line);
+  border-left: 4px solid var(--warning-line);
+  background: var(--warning-fill);
+  font-size: var(--text-sm);
+}
+
+.eval-callout--aligned {
+  border-color: var(--green);
+  border-left-color: var(--green);
+  background: var(--mint);
+}
+
+.eval-callout strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+}
+
+/* ---------- Dual-metric SVG Chart ---------- */
+.eval-chart-box {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+}
+
+.eval-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--soft-ink);
+}
+
+.eval-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.eval-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eval-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.eval-swatch--spearman { background: var(--method-a); }
+.eval-swatch--hits { background: var(--method-b); }
+.eval-swatch--baseline { background: #a87628; }
+.eval-swatch--random {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed #8a3c2f;
+}
+
+.eval-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.eval-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 680px;
+}
+
+/* ---------- Sortable Comparison Table ---------- */
+.eval-table-wrap {
+  max-width: 100%;
+  max-height: 34rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.eval-table th.num,
+.eval-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.eval-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.eval-sort-btn:hover {
+  color: var(--deep-green);
+  text-decoration: underline;
+}
+
+.eval-sort-indicator {
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+.eval-model-cell {
+  display: grid;
+  gap: 3px;
+}
+
+.eval-model-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.eval-model-paradigm {
+  color: var(--soft-ink);
+  font-size: var(--text-xs);
+}
+
+.eval-submetric {
+  display: block;
+  color: var(--soft-ink);
+  font-size: var(--text-xs);
+}
+
+.eval-row-leader {
+  background: #f2f8f3;
+}
+
+/* ---------- Panel 2: Pair Disagreement ---------- */
+.eval-pair-controls {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto minmax(12rem, 1fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.eval-pair-controls .form-field > label.label-a {
+  color: var(--method-a);
+}
+
+.eval-pair-controls .form-field > label.label-b {
+  color: var(--method-b);
+}
+
+.eval-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.eval-filter-tabs .button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.eval-filter-tabs .button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--deep-green);
+  color: var(--sheet);
+}
+
+.eval-pair-note {
+  font-size: var(--text-sm);
+  color: var(--soft-ink);
+}
+
+/* ---------- Panel 3: Coverage & Tie Audit ---------- */
+.eval-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.eval-subcard {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  min-width: 0;
+}
+
+.eval-subcard h3 {
+  color: var(--deep-green);
+  font-size: var(--text-md);
+}
+
+.eval-kv-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.eval-kv-list > div {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.eval-kv-list dt {
+  color: var(--soft-ink);
+  font-weight: 600;
+}
+
+.eval-kv-list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.eval-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--text-xs);
+  background: var(--sheet);
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  word-break: break-all;
+}
+
+.eval-missing-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Panel 4: Held-Out Combiner Gate ---------- */
+.eval-combiner-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.eval-metric-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  gap: 2px;
+}
+
+.eval-metric-tab {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft-ink);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.eval-metric-tab[aria-pressed="true"] {
+  background: var(--deep-green);
+  color: var(--sheet);
+  box-shadow: var(--shadow);
+}
+
+.eval-verdict-banner {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+.eval-verdict-banner[data-verdict="FAIL"] {
+  border-color: #c25542;
+  border-left: 6px solid #a12d1d;
+  background: #fdf0ed;
+}
+
+.eval-verdict-banner[data-verdict="PASS"] {
+  border-color: var(--green);
+  border-left: 6px solid var(--deep-green);
+  background: var(--mint);
+}
+
+.eval-verdict-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.eval-verdict-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.eval-verdict-banner[data-verdict="FAIL"] .eval-verdict-stamp {
+  background: #a12d1d;
+  color: #fffefa;
+}
+
+.eval-verdict-banner[data-verdict="PASS"] .eval-verdict-stamp {
+  background: var(--deep-green);
+  color: #fffefa;
+}
+
+.eval-verdict-headline {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.eval-verdict-explanation {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.eval-combiner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--soft-ink);
+}
+
+.eval-combiner-meta strong {
+  color: var(--ink);
+}
+
+/* ---------- Panel 5: Inline Report Preview ---------- */
+.eval-preview-frame {
+  width: 100%;
+  max-height: 560px;
+  overflow: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: #f4f4ec;
+}
+
+.eval-error-banner {
+  padding: var(--space-4);
+  border: 1px solid #c25542;
+  border-left: 4px solid #a12d1d;
+  border-radius: var(--radius-sm);
+  background: #fdf0ed;
+  color: #6b1a11;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 1024px) {
+  .eval-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eval-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-width {
+    width: min(100% - 2rem, 1240px);
+  }
+  .eval-main > .intro {
+    grid-template-columns: 1fr;
+  }
+  .eval-controls-grid,
+  .eval-pair-controls {
+    grid-template-columns: 1fr;
+  }
+  .eval-kv-list > div {
+    grid-template-columns: 1fr;
+  }
+}
