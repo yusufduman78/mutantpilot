@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · Published benchmark audit</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="audit.css">
+  <script src="audit-catalog.js" defer></script>
+  <script src="audit-ui.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#report">Skip to study</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="workspace.html">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <a href="workspace.html">← Workspace</a>
+    </div>
+  </header>
+  <main class="page-width">
+    <p class="eyebrow">ProteinGym · Published summaries</p>
+    <h1>Do the two metrics agree?</h1>
+    <p class="lead">See whether the same model leads in each pair when you switch from whole-study rank correlation to top 10% recall.</p>
+    <p id="error" role="alert">The catalog could not load. Check audit-catalog.js and enable JavaScript.</p>
+    <nav id="studies" aria-label="Choose one study"></nav>
+    <section id="report" aria-labelledby="study" tabindex="-1" hidden>
+      <div class="study-head">
+        <div>
+          <h2 id="study" aria-live="polite"></h2>
+          <p id="readout"></p>
+        </div>
+        <div class="source">
+          <a id="paper" rel="noreferrer">Study paper ↗</a>
+          <code id="identity"></code>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="values">
+          <table aria-label="Published model scores">
+            <thead><tr><th scope="col">Model</th><th scope="col">Spearman ρ</th><th scope="col">Top 10% recall</th></tr></thead>
+            <tbody id="scores"></tbody>
+          </table>
+          <p id="coverage"></p>
+        </div>
+        <aside aria-labelledby="finding">
+          <p class="eyebrow">Model pairs · Published precision</p>
+          <h3 id="finding"></h3>
+          <div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div id="legend"></div>
+          <ul id="exceptions"></ul>
+          <p id="agreement">Every comparable pair has the same order on both metrics.</p>
+        </aside>
+      </div>
+      <p class="caveat" id="scope"></p>
+    </section>
+    <details>
+      <summary>How to read the evidence</summary>
+      <p><strong>Spearman ρ</strong> measures agreement between predicted and measured ranks across a study. <strong>Top 10% recall</strong> is the share of the measured top group also in the predicted top group. Both groups include values at their 90th percentile boundary, so their sizes can vary.</p>
+      <p>Each pair needs both scores for both models. A reversal means a different model has the higher score on each metric. An equality on either metric counts as a tie at published precision. Small differences may reflect rounding. These counts describe this panel only.</p>
+      <p>Each row is a published summary. The archive size does not establish which individual records each model covered. The <a href="evaluate.html">reporter evaluator</a> uses a separate single-substitution analysis with fixed budgets.</p>
+    </details>
+    <footer>
+      <a href="../docs/research/2026-12-14-benchmark-audit-landscape.md">Research note</a>
+      <a href="../results/benchmark_extract.csv" download>Source extract · CSV</a>
+      <a href="../results/benchmark_catalog.json" download>Audit &amp; hashes · JSON</a>
+      <a id="rho-source">Spearman source ↗</a>
+      <a id="recall-source">Recall source ↗</a>
+    </footer>
+  </main>
+</body>
+</html>
