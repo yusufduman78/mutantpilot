@@ -17,7 +17,6 @@ of tracked outputs with zero network calls.
 import argparse
 import bisect
 import csv
-import hashlib
 import io
 import json
 import math
@@ -42,6 +41,14 @@ from reproduce_gfp_baselines import (
     position_folds,
 )
 from reproduce_gfp_rank_comparison import PLOT_INPUTS, rank_percentiles, spearman
+
+from benchmark_common import (
+    assert_assays_separated,
+    sha256_hex,
+    validate_benign,
+    validate_spec,
+    verify_sha256,
+)
 
 
 REPO_ROOT = SCRIPT_DIR.parent
@@ -90,6 +97,7 @@ ASSAY_SPECS = {
         "species": "Aequorea victoria",
         "dms_id": "GFP_AEQVI_Sarkisyan_2016",
         "uniprot_id": "GFP_AEQVI",
+        "safety_class": "benign_reporter",
         "msa_depth_category": "Low",
         "readout": "Log-fluorescence brightness (FACS-seq, range 1.30-4.11; wild-type ~3.72)",
         "citation": (
@@ -111,6 +119,7 @@ ASSAY_SPECS = {
         "species": "Clytia gregaria",
         "dms_id": "D7PM05_CLYGR_Somermeyer_2022",
         "uniprot_id": "D7PM05_CLYGR",
+        "safety_class": "benign_reporter",
         "msa_depth_category": "Low",
         "readout": "Fluorescence intensity (FACS-seq, range 590-37,083; separate linear assay scale)",
         "citation": (
@@ -127,6 +136,28 @@ ASSAY_SPECS = {
         "expected_positions": 234,
     },
 }
+
+# The approved, strictly separated assays for this workspace. The non-pooling
+# guard checks every built payload against exactly this set.
+APPROVED_ASSAYS = ("avGFP", "cgreGFP")
+
+_SPEC_REQUIRED_FIELDS = (
+    "id",
+    "name",
+    "species",
+    "dms_id",
+    "member",
+    "range",
+    "sha256",
+    "safety_class",
+)
+
+# Validate the manifest once at import: every entry must carry the required
+# provenance fields and pass the benign-only safety check.
+for _spec in ASSAY_SPECS.values():
+    validate_spec(_spec, _SPEC_REQUIRED_FIELDS)
+    validate_benign(_spec)
+
 
 # Verified directly from OATML-Markslab/ProteinGym main branch benchmarks
 # (DMS_substitutions_{Spearman,Top_recall,NDCG}_DMS_level.csv), all variants
@@ -451,7 +482,7 @@ def fetch_verified_member(spec, cache_dir=None):
         for candidate in (cache_dir / spec["member"], cache_dir / f"v13_{spec['id']}.csv"):
             if candidate.exists():
                 data = candidate.read_bytes()
-                if hashlib.sha256(data).hexdigest() == spec["sha256"]:
+                if sha256_hex(data) == spec["sha256"]:
                     return data
         cache_path = cache_dir / spec["member"]
 
@@ -477,11 +508,7 @@ def fetch_verified_member(spec, cache_dir=None):
             f"Unexpected uncompressed size for {spec['member']}: "
             f"{len(data)} != {spec['uncompressed_size']}"
         )
-    digest = hashlib.sha256(data).hexdigest()
-    if digest != spec["sha256"]:
-        raise RuntimeError(
-            f"SHA-256 mismatch for {spec['member']}: {digest} != {spec['sha256']}"
-        )
+    verify_sha256(data, spec["sha256"], label=spec["member"])
     if cache_path is not None:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_bytes(data)
@@ -1317,8 +1344,9 @@ def check_offline(summary_csv=SUMMARY_CSV, combiner_json=COMBINER_JSON, bundle_j
     loaded_payload = parse_bundle_js(bundle_text)
 
     # 1. Verify strict non-pooling: only approved assays avGFP and cgreGFP
-    if set(loaded_payload["assays"].keys()) != {"avGFP", "cgreGFP"}:
-        raise ValueError("Bundle must contain strictly separated avGFP and cgreGFP assays only.")
+    assert_assays_separated(
+        loaded_payload["assays"].keys(), APPROVED_ASSAYS, context="evaluator bundle"
+    )
 
     # 2. Reconstruct raw records, re-verify Pair mean CV and avGFP tracked cross-check
     assay_records = records_from_bundle(loaded_payload)
