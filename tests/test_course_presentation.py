@@ -220,6 +220,25 @@ class CoursePresentationTests(unittest.TestCase):
                     f"Incorrect cgreGFP joint count wording found in deck or notes: {bad_phrase}",
                 )
 
+    def test_projector_brief_and_report_preserve_both_directions_of_disagreement(self):
+        from scripts.build_metric_brief import evidence
+
+        panels = evidence()
+        self.assertEqual(panels, {"avGFP": (11, 18, 0, 1), "cgreGFP": (17, 5, 5, 3)})
+        report = REPORT_PATH.read_text(encoding="utf-8")
+        labels = ("Higher Spearman, more hits", "Higher Spearman, fewer hits",
+                  "Lower Spearman, more hits", "Lower Spearman, fewer hits")
+        for index, label in enumerate(labels):
+            self.assertIn(f"| {label} | {panels['avGFP'][index]} | {panels['cgreGFP'][index]} |", report)
+        self.assertEqual(count_pdf_pages(ROOT / "docs" / "metric-brief.pdf"), 1)
+        self.assertIn("metric-brief.pdf", REHEARSAL_PATH.read_text(encoding="utf-8"))
+
+    def test_course_partitions_and_evaluator_folds_have_different_denominators(self):
+        protocol = json.loads((ROOT / "results/gfp_combiner_audit.json").read_text(encoding="utf-8"))["protocol"]
+        self.assertEqual((len(protocol["seeds"]), protocol["folds_per_seed"], protocol["total_splits"]),
+                         (6, 5, 30))
+        self.assertIn("Six partitions × five folds", REPORT_PATH.read_text(encoding="utf-8"))
+
     def test_exported_pdf_exists_and_matches_slide_count(self):
         self.assertTrue(PDF_PATH.is_file(), f"Missing exported presentation PDF: {PDF_PATH}")
         self.assertGreater(PDF_PATH.stat().st_size, 50_000, "Exported presentation PDF is unexpectedly small")
