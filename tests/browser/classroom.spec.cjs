@@ -855,3 +855,67 @@ test("every view renders at 1280 px without horizontal overflow or console error
     }
     expect(problems).toEqual([]);
 });
+
+test("a sealed workspace export verifies offline without rendering the submitted HTML", async ({ page }, testInfo) => {
+    const requests = trackNetworkRequests(page);
+    const home = new URL("workspace.html", entry).href;
+    await page.goto(home);
+    await page.getByRole("link", { name: "Open fold 1 study" }).click();
+    await page.getByLabel("Study title").fill(studyTitle);
+    const file = await exportReport(page, testInfo, "sealed");
+    const event = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download verification manifest" }).click();
+    const download = await event;
+    expect(download.suggestedFilename()).toMatch(/-sealed-report\.manifest\.json$/);
+    const companion = testInfo.outputPath(download.suggestedFilename());
+    await download.saveAs(companion);
+    const html = await readFile(file, "utf8");
+    const metadata = JSON.parse(await readFile(companion, "utf8"));
+    expect(metadata.sha256).toEqual(require("node:crypto").createHash("sha256").update(html).digest("hex"));
+    expect(Object.keys(metadata).sort()).toEqual(["bytes", "format", "sha256", "version"]);
+    expect(html).toContain("archive-pair-mean-v1");
+
+    await page.goto(home);
+    await openDetails(page, "#check-report");
+    const status = page.locator("#check-status");
+    const report = page.locator("#check-html");
+    const manifest = page.locator("#check-manifest");
+    await report.setInputFiles(file);
+    await expect(status).toContainText("unavailable");
+    await manifest.setInputFiles(companion);
+    await expect(status).toContainText("Match.");
+    await expect(status).toContainText(metadata.sha256);
+    await page.setViewportSize({ width: 360, height: 800 });
+    const panel = page.locator("#check-report");
+    expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await status.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await report.setInputFiles({ name: "changed.html", mimeType: "text/html",
+        buffer: Buffer.from(html.replace("Class", "class")) });
+    await expect(status).toContainText("Mismatch");
+    await report.setInputFiles({ name: "older.html", mimeType: "text/html",
+        buffer: Buffer.from('<main id="unexpected-report"><img src="https://example.invalid/old"></main>') });
+    await expect(page.locator("#unexpected-report")).toHaveCount(0);
+    await expect(page.locator("#generated-report-host")).toBeHidden();
+    await report.setInputFiles(file);
+    await expect(status).toContainText("Match.");
+    await manifest.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+    await expect(status).toContainText("Unsupported manifest");
+    await manifest.setInputFiles([]);
+    await expect(status).toContainText("Not verified");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(requests).toEqual([]);
+});
+
+test("replay report keeps its evidence summary in print and exposes the companion download", async ({ page }, testInfo) => {
+    await page.goto(entry);
+    const file = await exportReport(page, testInfo, "sealed");
+    await expect(page.getByRole("link", { name: "Download verification manifest" })).toBeVisible();
+    await page.goto(pathToFileURL(file).href);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".evidence")).toHaveCSS("break-inside", "avoid");
+    await expect(page.locator(".evidence")).toContainText("Integrity not checked at export");
+    await expect(page.locator(".evidence")).toContainText("Random selection is an expectation");
+    await expect(page.locator(".evidence")).toContainText("Unavailable");
+    await expect(page.locator("script, iframe")).toHaveCount(0);
+    await page.pdf({ path: testInfo.outputPath("workspace-print.pdf"), format: "A4" });
+});

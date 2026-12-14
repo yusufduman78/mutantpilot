@@ -160,5 +160,5 @@ window.MUTANTPILOT_LIBRARY = (() => {
         });
     }
 
-    return { details, importRecord, list, remove, save, validate };
+    return { HISTORY_VERSION, details, importRecord, list, remove, save, validate };
 })();

@@ -6,6 +6,8 @@
   <title>MutantPilot · Study workspace</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="report-integrity.js"></script>
+  <script defer src="verify-report.js"></script>
   <script src="report-preview.js" defer></script>
 </head>
 <body>
@@ -120,6 +122,24 @@
         </section>
       </li>
     </ol>
+    <details class="details-card" id="check-report">
+      <summary><span class="summary-title">Verify a workspace report</span><span class="summary-note">Check a downloaded HTML file against its manifest</span></summary>
+      <section class="details-body" aria-label="Report integrity">
+        <p>Choose both files from the same export. This checks the file on your device without opening the report or revealing its contents.</p>
+        <div class="check-files">
+          <div class="form-field">
+            <label for="check-html">Workspace HTML report</label>
+            <input id="check-html" type="file" accept=".html,text/html">
+          </div>
+          <div class="form-field">
+            <label for="check-manifest">Report manifest (.json)</label>
+            <input id="check-manifest" type="file" accept=".json,application/json">
+          </div>
+        </div>
+        <p id="check-status" role="status" aria-atomic="true"></p>
+        <p class="field-hint">A match confirms file integrity against this copy of the manifest. It cannot prove authorship or validate results. Older reports without a manifest have no verification record.</p>
+      </section>
+    </details>
     <details class="details-card" id="advanced">
       <summary><span class="summary-title">Advanced</span><span class="summary-note">Open a generated Python study report</span></summary>
       <section class="details-body" aria-labelledby="generated-report-title">
