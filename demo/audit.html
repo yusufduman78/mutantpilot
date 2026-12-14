@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="audit.css">
   <script src="audit-catalog.js" defer></script>
+  <script src="audit-guide.js" defer></script>
   <script src="audit-ui.js" defer></script>
 </head>
 <body>
@@ -25,7 +26,8 @@
     <p class="eyebrow">ProteinGym · Published summaries</p>
     <h1>Do the two metrics agree?</h1>
     <p class="lead">See whether the same model leads in each pair when you switch from whole-study rank correlation to top 10% recall.</p>
-    <p id="error" role="alert">The catalog could not load. Check audit-catalog.js and enable JavaScript.</p>
+    <noscript>Enable JavaScript to open the offline catalog.</noscript>
+    <p id="error" role="alert" hidden></p>
     <nav id="studies" aria-label="Choose one study"></nav>
     <section id="report" aria-labelledby="study" tabindex="-1" hidden>
       <div class="study-head">
@@ -38,6 +40,10 @@
           <code id="identity"></code>
         </div>
       </div>
+      <section class="guide" aria-label="Evidence guide">
+        <nav id="questions" aria-label="Questions about this study"></nav>
+        <p id="answer" aria-live="polite" aria-atomic="true"></p>
+      </section>
       <div class="columns">
         <div class="values">
           <table aria-label="Published model scores">

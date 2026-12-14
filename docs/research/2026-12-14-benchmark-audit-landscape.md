@@ -29,6 +29,15 @@ Count a model only when both cells are present. For m complete models, inspect m
 
 At [T3], the first and third displayed rows have Spearman values 0.556 and 0.490, while recall changes direction at 0.192 and 0.199. Protriever is unreported for [T1] and [T3]. At [T4], the first two rows both report 0.192 recall, so their distinct correlations do not yield a reversal. Small differences may be sensitive to rounding.
 
+## Classroom walkthrough
+
+1. Open [T3](../../demo/audit.html#T3) from a local checkout. Read the highlighted rows in the order shown. The two inequalities point in opposite directions.
+2. Choose [What is missing?](../../demo/audit.html#T3/coverage). Four models have both cells. Each can be paired with three others. Counting each pair only once leaves six comparisons.
+3. Open [Why count ties?](../../demo/audit.html#T4/ties) for the next study. Read the two equal recall cells and check that the pair contributes to the tie count only once.
+4. Open [What can’t we tell?](../../demo/audit.html#T1/limits). Ask whether a study-wide percentage gives the result for a fixed number of records. The archive size and the model coverage answer different questions.
+
+The guide uses fixed templates. It reads the current study only, preserves the selected question in the URL and resets to the main finding when a different study is selected. A missing or unknown citation in a supplied question link cannot silently display another study. Opening the page without a fragment starts at [T1].
+
 ## Reproduction and limits
 
 Run from the checkout with Python 3.13. The first two commands use only local files. The third downloads only the two public summary tables, verifies both SHA-256 digests and compares the selected cells byte for byte.
@@ -42,3 +51,13 @@ python scripts/build_benchmark_catalog.py --verify-source --check
 Running the builder without flags regenerates the [JSON](../../results/benchmark_catalog.json) and browser bundle from the pinned extract. Source URLs, revision and SHA-256 hashes travel in both outputs. Study labels, single counts and DOIs were transcribed from the reference separately. The remote check covers the metric tables only.
 
 Archive size does not establish how many records any model covered. The summaries cannot verify per-record overlap, fixed-budget recovery, or which individual records changed places. Both GFP summaries include multiple substitutions. Do not use them to validate the single-substitution results from the [reporter evaluator](../../demo/evaluate.html). These are public summaries, independent of any unpublished team runs. See the [proposed decision](../decisions/reusable-benchmark-audit-tool.md) for scope.
+
+### Checking the offline guide
+
+Run `node --test tests/test_audit_guide.cjs` with Node 24. If the catalog intentionally changes, first check the source revision, the four study identities, the references in this note and the worked examples. Compute the digest below from the reviewed JSON, update the pin in `demo/audit-guide.js` in the same change and rerun the Node and browser tests. Never update a pin just to silence a mismatch.
+
+```sh
+node -e "console.log(require('node:crypto').createHash('sha256').update(JSON.stringify(require('./results/benchmark_catalog.json'))).digest('hex'))"
+```
+
+The browser pin covers the catalog object. The Python check separately verifies the exact bytes of the generated JSON and browser bundle. Neither check signs executable code.

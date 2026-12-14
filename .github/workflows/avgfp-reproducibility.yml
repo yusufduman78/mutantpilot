@@ -48,7 +48,7 @@ jobs:
           python scripts/build_benchmark_catalog.py --check
           python scripts/launch_workspace.py --check
           python -m unittest discover -s tests -v
-          node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs tests/test_generalization.cjs tests/test_evaluate.cjs
+          node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs tests/test_generalization.cjs tests/test_evaluate.cjs tests/test_audit_guide.cjs
 
   classroom-browser:
     name: Classroom smoke tests (Chromium)

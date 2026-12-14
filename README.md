@@ -10,6 +10,8 @@ Public leaderboards like [ProteinGym](https://proteingym.org/) aggregate metrics
 
 Open the [offline catalog](demo/audit.html) and select [Yeast Hsp82](demo/audit.html#T3) to see two of six model pairs switch order between Spearman correlation and top-decile recall. Four study summaries are available, each with its own evidence link, missing cells and model comparisons. The two GFP summaries include multiple substitutions. This page cannot establish record-level coverage or fixed-budget recovery.
 
+Use **What changed?** to follow a worked comparison, **What is missing?** to check coverage, **Why count ties?** to inspect equal values, or **What can’t we tell?** to see the evidence limits. Each answer names the study. Copy the page address to reopen the same question in the same checkout. No API key, network request or model inference is needed.
+
 [Evidence and reproduction](docs/research/2026-12-14-benchmark-audit-landscape.md) · [Screenshot](docs/images/benchmark-audit.png) · [Downloadable audit](results/benchmark_catalog.json)
 
 ## Bounded reporter evaluation workspace (primary evaluator)

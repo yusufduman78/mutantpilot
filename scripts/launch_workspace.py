@@ -38,6 +38,7 @@ WORKSPACE_ASSETS = (
     "demo/audit.html",
     "demo/audit.css",
     "demo/audit-ui.js",
+    "demo/audit-guide.js",
     "demo/audit-catalog.js",
     "results/benchmark_catalog.json",
     "results/benchmark_extract.csv",

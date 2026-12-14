@@ -25,7 +25,11 @@ Use option 2 for the summary layer. Keep the record-level part of #67 open. No c
 
 The builder accepts only the pinned extract of two reporter and two yeast housekeeping study summaries. Exact IDs, model columns, row counts, schema, ranges and hashes are checked before writing. All other entries, including pathogens, toxins, virulence and resistance studies, are out of scope. No arbitrary inputs, sequences, variant-level scores, inferred missing values or new candidate generation are supported.
 
-Use deterministic local outputs by default. Online verification is explicit and checks two pinned summary files. The UI never requests external data automatically. Any future explanation feature must read only verified summary fields, cite a study anchor for each quantitative statement, decline unsupported questions and have no write or execution capability. No assistant is included here.
+Use deterministic local outputs by default. Online verification is explicit and checks two pinned summary files. The UI never requests external data automatically. The offline evidence guide reads only verified summary fields. It cites the selected study, supports four fixed questions, and has no free-text input, persistence, code execution interface or external model. Unknown question links and study IDs show an error. The guide cannot supply missing measurements.
+
+A fixed set of questions keeps answers reproducible and reviewable. A hosted generative assistant would require a separate decision about grounding, external access and privacy. The trade-off is that users cannot ask arbitrary follow-up questions.
+
+The guide checks a SHA-256 pin on the parsed catalog serialized with JavaScript JSON.stringify before rendering the report. This guards against accidentally combining assets from different revisions. It cannot authenticate the scripts themselves. The browser needs Web Crypto, available in current Chromium on local files and loopback. Changes to the reviewed catalog require a corresponding pin review.
 
 ## Consequences
 
