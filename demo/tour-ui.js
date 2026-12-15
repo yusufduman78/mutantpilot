@@ -57,15 +57,19 @@
     }
 
     function go(target) {
+        // Update at once so quick repeated key presses count from the new step.
         moved = true;
-        if (target === position) return render();
-        // A hash change keeps browser Back and Forward in step with the tour.
-        window.location.hash = tour.hashFor(target);
+        position = target;
+        render();
+        // A history entry per step keeps browser Back and Forward in step with the tour.
+        if (window.location.hash !== tour.hashFor(target)) window.location.hash = tour.hashFor(target);
     }
 
     window.addEventListener("hashchange", () => {
         if (!tour.isTourHash(window.location.hash)) return;
-        position = tour.parse(window.location.hash);
+        const target = tour.parse(window.location.hash);
+        if (target === position) return;
+        position = target;
         moved = true;
         render();
     });
