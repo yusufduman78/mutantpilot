@@ -588,6 +588,10 @@ td, .variant-id { border-bottom: 1px solid var(--line); font-size: var(--text-sm
 .methodology p { max-width: 65ch; color: var(--soft-ink); font-size: var(--text-sm); }
 .methodology .source-links { display: grid; gap: var(--space-2); }
 
+/* Optional guided introduction entry on the workspace page (#57). */
+.workspace-tour { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); margin-bottom: var(--space-5); }
+.workspace-tour p { max-width: 60ch; color: var(--soft-ink); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
