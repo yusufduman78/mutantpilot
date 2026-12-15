@@ -76,7 +76,7 @@ git rev-parse HEAD
 python scripts/launch_workspace.py --check
 python scripts/evaluate_avgfp_budget.py
 python -m unittest discover -s tests -v
-node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs tests/test_generalization.cjs tests/test_explorer_sources.cjs tests/test_evaluate.cjs
+node --test tests/test_avgfp_study.cjs tests/test_disagreement.cjs tests/test_metric_conflict.cjs tests/test_generalization.cjs tests/test_explorer_sources.cjs tests/test_evaluate.cjs tests/test_tour.cjs
 MUTANTPILOT_RESEARCH_PYTHON=python npm --prefix tests/browser test
 python scripts/evaluate_avgfp_error_estimate.py --check
 ```

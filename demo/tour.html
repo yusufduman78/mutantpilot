@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guided introduction · MutantPilot</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tour.css">
+  <script defer src="tour-logic.js"></script>
+  <script defer src="tour-ui.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the introduction</a>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="wordmark" href="workspace.html" aria-label="MutantPilot workspace">
+        <span class="wordmark-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        MutantPilot
+      </a>
+      <nav class="site-nav" aria-label="Workspace">
+        <div class="nav-group" role="group" aria-label="Home">
+          <span class="nav-group-label" aria-hidden="true">Home</span>
+          <a href="workspace.html">Workspace</a>
+          <a href="evaluate.html">Evaluate</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Studies">
+          <span class="nav-group-label" aria-hidden="true">Studies</span>
+          <a href="history.html">History study</a>
+          <a href="library.html">Saved studies</a>
+          <a href="index.html">Selection replay</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Data">
+          <span class="nav-group-label" aria-hidden="true">Data</span>
+          <a href="explorer.html">Dataset explorer</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Results">
+          <span class="nav-group-label" aria-hidden="true">Results</span>
+          <a href="benchmark.html">Model benchmarks</a>
+          <a href="disagreement.html">Model disagreements</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="Reference">
+          <span class="nav-group-label" aria-hidden="true">Reference</span>
+          <a href="index.html#benchmark-title">Reference benchmark</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="page-width tour" tabindex="-1">
+    <section class="intro" aria-labelledby="tour-title">
+      <div class="intro-copy">
+        <p class="intro-label">Optional · about two minutes</p>
+        <h1 id="tour-title">Guided introduction</h1>
+        <p class="intro-description">Six short steps for a first-time reader. It only explains the workspace: it reveals no sealed results and leaves your drafts and saved studies unchanged.</p>
+      </div>
+    </section>
+    <div class="card tour-card">
+      <div class="tour-progress-row">
+        <p id="tour-counter" class="tour-counter" aria-live="polite">Step 1 of 6</p>
+        <progress id="tour-progress" class="tour-progress" max="6" value="1" aria-label="Introduction progress"></progress>
+      </div>
+      <section id="tour-step" class="tour-step" aria-labelledby="tour-step-title">
+        <h2 id="tour-step-title" tabindex="-1">The research question</h2>
+        <div id="tour-step-body" class="tour-body"></div>
+        <p id="tour-step-caution" class="tour-caution" hidden></p>
+        <div id="tour-step-links" class="tour-links" hidden></div>
+      </section>
+      <section id="tour-done" class="tour-step" aria-labelledby="tour-done-title" hidden>
+        <h2 id="tour-done-title" tabindex="-1">You are ready to start</h2>
+        <div class="tour-body">
+          <p>Begin at the workspace and run the fold 1 study. Ask the class to predict the result before you reveal it.</p>
+        </div>
+        <div class="tour-links">
+          <a class="button button-primary" href="workspace.html">Go to the workspace</a>
+        </div>
+      </section>
+      <nav class="tour-controls" aria-label="Introduction steps">
+        <button type="button" id="tour-back" class="button button-secondary">Back</button>
+        <button type="button" id="tour-restart" class="button button-secondary" hidden>Restart</button>
+        <a id="tour-exit" class="button button-secondary" href="workspace.html">Exit</a>
+        <button type="button" id="tour-next" class="button button-primary">Next</button>
+      </nav>
+      <p class="field-hint tour-hint">Use the buttons, or the Left and Right arrow keys. Exit returns to the workspace at any point.</p>
+    </div>
+  </main>
+  <noscript><p class="page-width">The guided introduction needs JavaScript. The <a href="../docs/course-rehearsal.md">rehearsal guide</a> covers the same route.</p></noscript>
+</body>
+</html>
