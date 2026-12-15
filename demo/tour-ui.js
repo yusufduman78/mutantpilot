@@ -64,6 +64,7 @@
     }
 
     window.addEventListener("hashchange", () => {
+        if (!tour.isTourHash(window.location.hash)) return;
         position = tour.parse(window.location.hash);
         moved = true;
         render();

@@ -77,6 +77,12 @@ window.MUTANTPILOT_TOUR = (() => {
         return index >= 0 && index < steps.length ? index : 0;
     }
 
+    // Other in-page links, such as the skip link, also change the hash.
+    function isTourHash(hash) {
+        const value = String(hash || "").replace(/^#/, "");
+        return value === DONE || /^step-\d+$/.test(value);
+    }
+
     function hashFor(position) {
         return position === DONE ? "#" + DONE : "#step-" + (position + 1);
     }
@@ -91,5 +97,5 @@ window.MUTANTPILOT_TOUR = (() => {
         return Math.max(0, position - 1);
     }
 
-    return { steps, DONE, parse, hashFor, next, previous };
+    return { steps, DONE, parse, isTourHash, hashFor, next, previous };
 })();
