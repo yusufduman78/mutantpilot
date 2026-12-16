@@ -52,12 +52,10 @@ Running the builder without flags regenerates the [JSON](../../results/benchmark
 
 Archive size does not establish how many records any model covered. The summaries cannot verify per-record overlap, fixed-budget recovery, or which individual records changed places. Both GFP summaries include multiple substitutions. Do not use them to validate the single-substitution results from the [reporter evaluator](../../demo/evaluate.html). These are public summaries, independent of any unpublished team runs. See the [proposed decision](../decisions/reusable-benchmark-audit-tool.md) for scope.
 
-### Checking the offline guide
+### Reviewing citation and provenance changes
 
-Run `node --test tests/test_audit_guide.cjs` with Node 24. If the catalog intentionally changes, first check the source revision, the four study identities, the references in this note and the worked examples. Compute the digest below from the reviewed JSON, update the pin in `demo/audit-guide.js` in the same change and rerun the Node and browser tests. Never update a pin just to silence a mismatch.
+For a documentation citation, record the existing study ID and what it supports: published metric values, study metadata, or the primary paper. A paper or metadata reference is not proof of a metric-table value. A documentation-only change leaves all frozen artifacts and pins intact. A changed citation inside the catalog is a frozen-artifact correction even if no value changes.
 
-```sh
-node -e "console.log(require('node:crypto').createHash('sha256').update(JSON.stringify(require('./results/benchmark_catalog.json'))).digest('hex'))"
-```
+If a frozen file disagrees with its pin, stop and restore the reviewed revision, or document the mismatch for independent review. Never refresh a pin from failing local bytes just to make a check pass. Review each study separately; do not pool results or infer record-level outcomes from these summaries.
 
-The browser pin covers the catalog object. The Python check separately verifies the exact bytes of the generated JSON and browser bundle. Neither check signs executable code.
+The browser and Python validate the same reviewed compact catalog object. The Python check also compares existing JSON and browser data byte for byte. The audit ZIP check verifies its exact bytes against this checkout; a documentation-only edit can change the ZIP digest without changing the frozen evidence. Record the checkout revision and distinguish offline checks from the online check of the published metric tables. These digests do not sign executable code.

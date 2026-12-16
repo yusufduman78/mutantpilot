@@ -36,6 +36,10 @@ REQUIRED_ASSETS = (
 WORKSPACE_ASSETS = (
     WORKSPACE_ENTRY,
     "demo/audit.html",
+    "demo/reporter-panel.html",
+    "demo/reporter-source-tables.html",
+    "demo/reporter-tape-av-gfp.html",
+    "demo/reporter-combingym-eqfp611.html",
     "demo/audit.css",
     "demo/audit-ui.js",
     "demo/audit-guide.js",

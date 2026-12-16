@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · CombinGym eqFP611 fluorescence readouts</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172d25; background: #f4f4ec; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    main { width: min(100% - 2rem, 61rem); margin-inline: auto; padding-block: 2rem; overflow-wrap: anywhere; }
+    a { color: #245940; text-underline-offset: .15em; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .eyebrow { color: #245940; font-weight: 700; }
+    h1 { margin: 0; font: 500 clamp(1.85rem, 5vw, 3rem)/1.12 Georgia, serif; }
+    h2 { margin: 0; }
+    .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+    .readout { padding: clamp(.75rem, 3vw, 1.25rem); border: 1px solid #b8c8bb; border-radius: .75rem; background: #fffefa; }
+    .source-row { color: #4a5d55; font-size: .875rem; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table + table { margin-block-start: 1rem; }
+    caption, th { text-align: left; }
+    caption { padding-block-end: .35rem; font-weight: 700; }
+    th, td { border-block-end: 1px solid #d9e3da; padding: .35rem .3rem; }
+    thead th { background: #e8f3e8; }
+    thead th:first-child { width: 62%; }
+    th[scope="row"] { font-weight: 550; }
+    td, thead th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    footer { margin-block-start: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="reporter-panel.html">Back to the ProteinGym reporter panel</a></p>
+    <p class="eyebrow">MutantPilot · Separate published protocol</p>
+    <h1>CombinGym eqFP611 fluorescence readouts</h1>
+    <p>One reporter study, three separate optical readouts. The workbook labels the reporter <code>eqFP611</code> and the test split <code>0-vs-rest</code>.</p>
+    <p>Combined fluorescence is the publisher’s outcome label. This page does not combine the blue and red results. Scores are not pooled with, or directly compared to, ProteinGym or TAPE.</p>
+    <p>The published Spearman and NDCG values are shown separately. NDCG (normalized discounted cumulative gain) is unitless and is not ProteinGym Top 10% recall. This card does not report recall. Each table follows its source workbook order.</p>
+    <div class="readouts">
+      <section id="blue" class="readout" aria-labelledby="blue-title">
+        <h2 id="blue-title">Blue fluorescence</h2>
+        <p class="source-row"><code>fluorescence_blue</code> · Sheet1 rows 27–31</p>
+        <table>
+          <caption>Blue fluorescence · published Spearman</caption>
+          <thead><tr><th scope="col">Published baseline label</th><th scope="col">Spearman ρ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EVmutation</th><td>-0.38</td></tr>
+            <tr><th scope="row">DeepSequence</th><td>-0.46</td></tr>
+            <tr><th scope="row">ESM-1b</th><td>0.43</td></tr>
+            <tr><th scope="row">ESM-1v</th><td>0.22</td></tr>
+            <tr><th scope="row">BLOSUM62</th><td>0.50</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>Blue fluorescence · published NDCG</caption>
+          <thead><tr><th scope="col">Published baseline label</th><th scope="col">NDCG (as published)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EVmutation</th><td>0.06</td></tr>
+            <tr><th scope="row">DeepSequence</th><td>0.06</td></tr>
+            <tr><th scope="row">ESM-1b</th><td>0.62</td></tr>
+            <tr><th scope="row">ESM-1v</th><td>0.13</td></tr>
+            <tr><th scope="row">BLOSUM62</th><td>0.71</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="combined" class="readout" aria-labelledby="combined-title">
+        <h2 id="combined-title">Combined fluorescence</h2>
+        <p class="source-row"><code>fluorescence_combined</code> · Sheet1 rows 32–36</p>
+        <table>
+          <caption>Combined fluorescence · published Spearman</caption>
+          <thead><tr><th scope="col">Published baseline label</th><th scope="col">Spearman ρ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EVmutation</th><td>-0.07</td></tr>
+            <tr><th scope="row">DeepSequence</th><td>-0.15</td></tr>
+            <tr><th scope="row">ESM-1b</th><td>0.22</td></tr>
+            <tr><th scope="row">ESM-1v</th><td>0.05</td></tr>
+            <tr><th scope="row">BLOSUM62</th><td>0.25</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>Combined fluorescence · published NDCG</caption>
+          <thead><tr><th scope="col">Published baseline label</th><th scope="col">NDCG (as published)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EVmutation</th><td>0.45</td></tr>
+            <tr><th scope="row">DeepSequence</th><td>0.41</td></tr>
+            <tr><th scope="row">ESM-1b</th><td>0.61</td></tr>
+            <tr><th scope="row">ESM-1v</th><td>0.12</td></tr>
+            <tr><th scope="row">BLOSUM62</th><td>0.69</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="red" class="readout" aria-labelledby="red-title">
+        <h2 id="red-title">Red fluorescence</h2>
+        <p class="source-row"><code>fluorescence_red</code> · Sheet1 rows 37–41</p>
+        <table>
+          <caption>Red fluorescence · published Spearman</caption>
+          <thead><tr><th scope="col">Published baseline label</th><th scope="col">Spearman ρ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EVmutation</th><td>0.18</td></tr>
+            <tr><th scope="row">DeepSequence</th><td>0.22</td></tr>
+            <tr><th scope="row">ESM-1b</th><td>-0.34</td></tr>
+            <tr><th scope="row">ESM-1v</th><td>0</td></tr>
+            <tr><th scope="row">BLOSUM62</th><td>-0.29</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>Red fluorescence · published NDCG</caption>
+          <thead><tr><th scope="col">Published baseline label</th><th scope="col">NDCG (as published)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EVmutation</th><td>0.57</td></tr>
+            <tr><th scope="row">DeepSequence</th><td>0.52</td></tr>
+            <tr><th scope="row">ESM-1b</th><td>0.05</td></tr>
+            <tr><th scope="row">ESM-1v</th><td>0.21</td></tr>
+            <tr><th scope="row">BLOSUM62</th><td>0.05</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <footer>
+      <h2>Published sources</h2>
+      <ul>
+        <li><a href="https://github.com/sitonglab/CombinGym/blob/c5dccd514a9acfe1089a5f1555faea98afd78019/Benchmarks/Spearman/0-vs-rest_Spearman.xlsx">Pinned CombinGym Spearman workbook</a></li>
+        <li><a href="https://github.com/sitonglab/CombinGym/blob/c5dccd514a9acfe1089a5f1555faea98afd78019/Benchmarks/NDCG/0-vs-rest_NDCG.xlsx">Pinned CombinGym NDCG workbook</a></li>
+        <li><a href="https://www.biorxiv.org/content/10.64898/2026.03.24.714074v1">CombinGym preprint (version 1)</a></li>
+        <li><a href="https://doi.org/10.1038/s41467-019-12130-8">Original optical assay: Poelwijk, Socolich and Ranganathan</a></li>
+      </ul>
+      <p class="source-row">Spearman workbook SHA-256: <code>6e5c9d4022ddc9061e1e77d8891fcd7c8c7c13b417b394acd36b006b368aa066</code></p>
+      <p class="source-row">NDCG workbook SHA-256: <code>7bd7f8e68abcbb9cee10a9faa04eb2c362ecac205830051a0e8f93b2c6c43712</code></p>
+    </footer>
+  </main>
+</body>
+</html>
