@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -96,6 +97,21 @@ class BenchmarkCatalogTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 audit.catalog(bad)
 
+    def test_manifest_drift_fails_before_either_output_is_written(self):
+        for label, change in [
+            ("revision", {"revision": "0" * 40}),
+            ("unreviewed source", {"sources": {}}),
+            ("changed study order", {"studies": self.catalog["studies"][::-1]}),
+            ("pooled audit", {"audit": {}}),
+        ]:
+            with self.subTest(label=label), \
+                    patch.object(audit, "catalog", return_value={**self.catalog, **change}), \
+                    patch.object(Path, "write_bytes") as write, \
+                    patch.object(sys, "argv", ["builder"]):
+                with self.assertRaisesRegex(ValueError, "Checksum mismatch for reviewed catalog"):
+                    audit.main()
+                write.assert_not_called()
+
     def test_local_files_match_deterministic_build(self):
         first = audit.outputs(self.raw)
         self.assertEqual(first, audit.outputs(self.raw))
@@ -104,16 +120,61 @@ class BenchmarkCatalogTests(unittest.TestCase):
         self.assertEqual(json.loads(first[audit.CATALOG]), self.catalog)
         self.assertEqual(first[audit.BUNDLE], b"window.AUDIT_CATALOG = " + first[audit.CATALOG][:-1] + b";\n")
 
+
+class BenchmarkCheckAssetTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.extract = self.root / "source.csv"
+        self.catalog = self.root / "catalog.json"
+        self.bundle = self.root / "catalog.js"
+        for path in (self.extract, self.catalog, self.bundle):
+            path.write_bytes(path.name.encode("ascii"))
+        paths = patch.multiple(audit, ROOT=self.root, EXTRACT=self.extract,
+                               CATALOG=self.catalog, BUNDLE=self.bundle)
+        paths.start()
+        self.addCleanup(paths.stop)
+
     def test_check_detects_stale_output_without_writing_or_connecting(self):
-        with tempfile.TemporaryDirectory() as temp:
-            stale = Path(temp) / "old.json"
-            stale.write_bytes(b"outdated")
-            with patch.object(audit, "CATALOG", stale), patch.object(audit, "urlopen") as network, \
-                    patch.object(sys, "argv", ["builder", "--check"]):
-                with self.assertRaisesRegex(ValueError, "Stale"):
-                    audit.main()
-                network.assert_not_called()
-                self.assertEqual(stale.read_bytes(), b"outdated")
+        with patch.object(audit, "outputs", return_value={self.catalog: b"expected"}), \
+                patch.object(audit, "urlopen") as network, \
+                patch.object(Path, "write_bytes") as write, \
+                patch.object(sys, "argv", ["builder", "--check"]):
+            with self.assertRaisesRegex(ValueError, "Stale"):
+                audit.main()
+            network.assert_not_called()
+            write.assert_not_called()
+
+    def assert_refused_before_reading(self, path):
+        with patch.object(Path, "read_bytes") as read, \
+                patch.object(audit, "urlopen") as network, \
+                patch.object(sys, "argv", ["builder", "--check"]):
+            with self.assertRaisesRegex(ValueError, "non-regular benchmark asset: " + path.name):
+                audit.main()
+            read.assert_not_called()
+            network.assert_not_called()
+
+    def test_matching_linked_output_never_passes_check(self):
+        with tempfile.TemporaryDirectory() as other:
+            copy = Path(other) / self.catalog.name
+            copy.write_bytes(self.catalog.read_bytes())
+            self.catalog.unlink()
+            try:
+                self.catalog.symlink_to(copy)
+            except OSError as error:
+                self.skipTest(f"Creating symlinks is unavailable: {error}")
+            self.assert_refused_before_reading(self.catalog)
+
+    def test_missing_extract_is_rejected_before_any_reads(self):
+        self.extract.unlink()
+        self.assert_refused_before_reading(self.extract)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes unavailable")
+    def test_named_pipe_is_rejected_before_any_reads(self):
+        self.bundle.unlink()
+        os.mkfifo(self.bundle)
+        self.assert_refused_before_reading(self.bundle)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,11 @@ demo/metric-conflict-data.js text eol=lf
 results/benchmark_extract.csv text eol=lf
 results/benchmark_catalog.json text eol=lf
 demo/audit-catalog.js text eol=lf
+demo/reporter-panel.html text eol=lf
+demo/reporter-source-tables.html text eol=lf
+demo/reporter-tape-av-gfp.html text eol=lf
+demo/reporter-combingym-eqfp611.html text eol=lf
+MutantPilot-V2-Ac.html text eol=lf
 
 # Preserve PDF cross-reference offsets on all platforms.
 *.pdf binary

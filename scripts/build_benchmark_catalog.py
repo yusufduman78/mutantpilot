@@ -21,6 +21,8 @@ DIGESTS = {
     "Top_recall": "ab9cee646fbc8a92728bff83f1eefc5bf0097b07a12bbe64db9715403305d7de",
 }
 EXTRACT_SHA256 = "358ab16f1d7810566f36025fe78c9d91cb8a005a98a6392a370486344fe06d4b"
+# Shared with demo/audit-guide.js. Review both pins together; never infer them from local outputs.
+CATALOG_SHA256 = "b47572b6b93f0a16698e8bbca4388957d7912e4de4f3c06b1a1170ecd8b2e489"
 MODELS = ("ESM-1v (ensemble)", "EVmutation", "MSA Transformer (ensemble)", "PoET (200M)", "Protriever")
 # Exact archive row IDs are the allowlist. Readout labels follow the pinned DMS reference.
 STUDIES = {
@@ -117,9 +119,21 @@ def catalog(data):
 
 
 def outputs(data):
-    encoded = json.dumps(catalog(data), indent=2, ensure_ascii=False, allow_nan=False)
+    manifest = catalog(data)
+    # On this frozen panel the compact UTF-8 encoding matches the guide's JSON.stringify.
+    # Verify the entire document, including metadata not present in the CSV, before either write.
+    compact = json.dumps(manifest, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    verify(compact.encode("utf-8"), CATALOG_SHA256, "reviewed catalog")
+    encoded = json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False)
     return {CATALOG: (encoded + "\n").encode(),
             BUNDLE: ("window.AUDIT_CATALOG = " + encoded + ";\n").encode()}
+
+
+def verify_checkout_assets():
+    """Reject linked or non-regular archive assets before reading any bytes."""
+    for path in (EXTRACT, CATALOG, BUNDLE):
+        if not path.is_relative_to(ROOT) or path.resolve() != path or not path.is_file():
+            raise ValueError(f"Missing, linked, or non-regular benchmark asset: {path.name}")
 
 
 def main():
@@ -127,6 +141,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="Fail on stale output without writing files")
     parser.add_argument("--verify-source", action="store_true", help="Recheck pinned public aggregate tables online")
     args = parser.parse_args()
+    if args.check:
+        verify_checkout_assets()
     data = EXTRACT.read_bytes()
     if args.verify_source:
         tables = {}

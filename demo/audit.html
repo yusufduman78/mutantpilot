@@ -12,7 +12,7 @@
   <script src="audit-ui.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#report">Skip to study</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="page-width header-inner">
       <a class="wordmark" href="workspace.html">
@@ -22,31 +22,59 @@
       <a href="workspace.html">← Workspace</a>
     </div>
   </header>
-  <main class="page-width">
+  <main class="page-width" id="main-content" tabindex="-1">
     <p class="eyebrow">ProteinGym · Published summaries</p>
     <h1>Do the two metrics agree?</h1>
     <p class="lead">See whether the same model leads in each pair when you switch from whole-study rank correlation to top 10% recall.</p>
+    <nav class="evidence-links" aria-label="Published evidence">
+      <p>Published evidence</p>
+      <ul>
+        <li><a href="reporter-panel.html">Published fluorescent reporter panel</a></li>
+        <li><a href="reporter-source-tables.html">Published appendix · all 97 source columns</a></li>
+        <li><a href="reporter-tape-av-gfp.html">TAPE avGFP · separate test protocol</a></li>
+        <li><a href="reporter-combingym-eqfp611.html">CombinGym eqFP611 · separate optical readouts</a></li>
+      </ul>
+    </nav>
     <noscript>Enable JavaScript to open the offline catalog.</noscript>
-    <p id="error" role="alert" hidden></p>
+    <p id="error" role="alert" tabindex="-1" hidden></p>
+    <div id="study-finder" role="search" aria-label="Studies" hidden>
+      <label for="study-filter">Filter studies</label>
+      <div class="study-filter-row">
+        <input id="study-filter" type="search" autocomplete="off" spellcheck="false"
+          aria-describedby="study-filter-hint" aria-controls="studies">
+        <button id="clear-study-filter" class="button button-secondary" type="button" disabled>Clear filter</button>
+      </div>
+      <p id="study-filter-hint">Search by name, citation ID, archive ID, or readout.</p>
+      <p id="study-filter-status" role="status"></p>
+    </div>
     <nav id="studies" aria-label="Choose one study"></nav>
     <section id="report" aria-labelledby="study" tabindex="-1" hidden>
       <div class="study-head">
         <div>
-          <h2 id="study" aria-live="polite"></h2>
+          <h2 id="study"></h2>
           <p id="readout"></p>
         </div>
         <div class="source">
-          <a id="paper" rel="noreferrer">Study paper ↗</a>
+          <a id="paper" aria-describedby="study" rel="noreferrer">Study paper ↗</a>
           <code id="identity"></code>
         </div>
       </div>
       <section class="guide" aria-label="Evidence guide">
         <nav id="questions" aria-label="Questions about this study"></nav>
         <p id="answer" aria-live="polite" aria-atomic="true"></p>
+        <div class="citation-tools">
+          <button id="copy-evidence-link" class="button button-secondary" type="button">Copy evidence link</button>
+          <p id="copy-evidence-status" role="status"></p>
+          <div id="copy-evidence-fallback" hidden>
+            <label for="evidence-link">Evidence link for manual copying</label>
+            <input id="evidence-link" type="text" readonly spellcheck="false">
+          </div>
+        </div>
       </section>
       <div class="columns">
         <div class="values">
-          <table aria-label="Published model scores">
+          <span id="evidence-note" hidden>Highlighted evidence for the current question.</span>
+          <table aria-label="Published model scores" aria-describedby="coverage">
             <thead><tr><th scope="col">Model</th><th scope="col">Spearman ρ</th><th scope="col">Top 10% recall</th></tr></thead>
             <tbody id="scores"></tbody>
           </table>

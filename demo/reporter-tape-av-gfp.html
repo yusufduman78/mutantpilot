@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MutantPilot · TAPE avGFP fluorescence test set</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172d25; background: #f4f4ec; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    main { width: min(100% - 2rem, 46rem); margin-inline: auto; padding-block: 2rem; overflow-wrap: anywhere; }
+    a { color: #245940; text-underline-offset: .15em; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .eyebrow { color: #245940; font-weight: 700; }
+    h1 { margin: 0; font: 500 clamp(1.85rem, 5vw, 3rem)/1.12 Georgia, serif; }
+    h2 { margin-block-end: .5rem; }
+    .table-wrap { background: #fffefa; border: 1px solid #b8c8bb; border-radius: .75rem; padding: clamp(.75rem, 3vw, 1.35rem); }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    caption, th { text-align: left; }
+    caption { padding-block-end: .5rem; font-weight: 700; }
+    th, td { border-block-end: 1px solid #d9e3da; padding: .35rem .3rem; }
+    thead th { background: #e8f3e8; }
+    thead th:first-child { width: 68%; }
+    th[scope="rowgroup"] { background: #f4f4ec; }
+    th[scope="row"] { font-weight: 550; }
+    td, thead th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-width: 420px) { thead th:first-child { width: 62%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="reporter-panel.html">Back to the ProteinGym reporter panel</a></p>
+    <p class="eyebrow">MutantPilot · Separate published protocol</p>
+    <h1>TAPE avGFP fluorescence test set</h1>
+    <p>TAPE evaluates the Sarkisyan avGFP fluorescence assay on a held-out test set. The endpoint is log-fluorescence intensity. Table 2 reports Spearman ρ for that test set, not top-decile recall.</p>
+    <p>This is the same underlying avGFP assay as in the ProteinGym panel, evaluated under a different protocol. The results are shown separately and are not pooled or directly compared.</p>
+    <div class="table-wrap">
+      <table aria-describedby="tape-missing">
+        <caption>TAPE Table 2 · Fluorescence</caption>
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">Spearman ρ</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="2">No Pretrain</th></tr>
+          <tr><th scope="row">Transformer</th><td>0.22</td></tr>
+          <tr><th scope="row">LSTM</th><td>0.21</td></tr>
+          <tr><th scope="row">ResNet</th><td>-0.28</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="2">Pretrain</th></tr>
+          <tr><th scope="row">Transformer</th><td>0.68</td></tr>
+          <tr><th scope="row">LSTM</th><td>0.67</td></tr>
+          <tr><th scope="row">ResNet</th><td>0.21</td></tr>
+          <tr><th scope="row">Bepler et al. [11]</th><td>0.33</td></tr>
+          <tr><th scope="row">Alley et al. [12]</th><td>0.67</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="2">Baseline features</th></tr>
+          <tr><th scope="row">One-hot</th><td>0.14</td></tr>
+          <tr><th scope="row">Alignment</th><td>N/A</td></tr>
+        </tbody>
+      </table>
+      <p id="tape-missing"><strong>N/A</strong> is shown as published, not treated as zero. The paper's row order is preserved.</p>
+    </div>
+    <footer>
+      <h2>Published sources</h2>
+      <p>Rao et al., <cite>Evaluating Protein Transfer Learning with TAPE</cite>, NeurIPS 2019.</p>
+      <ul>
+        <li><a href="https://proceedings.neurips.cc/paper_files/paper/2019/file/37f65c068b7723cd7809ee2d31d7861c-Paper.pdf#page=8">Table 2: published fluorescence results</a></li>
+        <li><a href="https://proceedings.neurips.cc/paper_files/paper/2019/file/37f65c068b7723cd7809ee2d31d7861c-Paper.pdf#page=5">Task 4: fluorescence test protocol</a></li>
+        <li><a href="https://doi.org/10.1038/nature17995">Original avGFP assay: Sarkisyan et al.</a></li>
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>
