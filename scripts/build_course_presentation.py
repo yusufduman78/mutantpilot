@@ -1635,7 +1635,7 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         bullet_color=AMBER,
     )
 
-    # Bottom: Team Contributions (exact approved role statements from course-report.md)
+    # Bottom: Team Contributions (exact approved role statements from report/mutantpilot-report.md)
     add_rect(s12, 0.55, 4.38, 12.23, 2.48, WHITE, line_color=BORDER, line_pt=0.95, rounded=True, radius=0.04)
     add_rect(s12, 0.55, 4.38, 12.23, 0.42, NAVY)
     add_textbox(s12, 0.76, 4.42, 11.80, 0.34, "Team Contributions · CENG461 Group 16", font_size=13, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
@@ -1662,7 +1662,7 @@ def build_presentation(output_path: Path = DEFAULT_OUTPUT) -> Path:
         "retrospective fixed-budget prioritization across two measured GFP assays, and that prospective wet-lab gains "
         "require separate experimental validation. Reproducibility note (off-slide): every figure, table, and offline "
         f"workspace page is backed by automated Python, Node.js, and Chromium checks at verified main revision {VERIFIED_REVISION} "
-        "(see docs/course-report.md and docs/course-rehearsal.md). Acknowledge all three Group 16 members and invite "
+        "(see report/mutantpilot-report.md and docs/course-rehearsal.md). Acknowledge all three Group 16 members and invite "
         "questions on position leakage, tie-breaking, repeated-split sensitivity, and generalization.",
     )
 

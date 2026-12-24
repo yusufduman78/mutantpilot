@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DECK_PATH = ROOT / "docs" / "MutantPilot-CENG461-Presentation.pptx"
 PDF_PATH = ROOT / "docs" / "MutantPilot-CENG461-Presentation.pdf"
 OUTLINE_PATH = ROOT / "docs" / "course-presentation-outline.md"
-REPORT_PATH = ROOT / "docs" / "course-report.md"
+REPORT_PATH = ROOT / "report" / "mutantpilot-report.md"
 REHEARSAL_PATH = ROOT / "docs" / "course-rehearsal.md"
 README_PATH = ROOT / "README.md"
 

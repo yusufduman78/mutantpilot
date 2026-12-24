@@ -4,7 +4,7 @@
 
 ## Question and sources
 
-How much do the conclusions about ranking and fixed-budget recovery change across the test splits and training subsets already evaluated in the two measured GFP assays? The analysis reads the archived [paired fold comparison](../../results/gfp_rank_vs_recovery.csv) and the [avGFP](../../results/avgfp_training_size.csv) and [cgreGFP](../../results/cgregfp_training_size.csv) training-size evaluations. See the [course report](../course-report.md) for the fluorescence, brightness cutoff, and selection rules.
+How much do the conclusions about ranking and fixed-budget recovery change across the test splits and training subsets already evaluated in the two measured GFP assays? The analysis reads the archived [paired fold comparison](../../results/gfp_rank_vs_recovery.csv) and the [avGFP](../../results/avgfp_training_size.csv) and [cgreGFP](../../results/cgregfp_training_size.csv) training-size evaluations. See the [course report](../../report/mutantpilot-report.md) for the fluorescence, brightness cutoff, and selection rules.
 
 ## Method
 

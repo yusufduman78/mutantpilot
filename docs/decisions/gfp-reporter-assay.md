@@ -21,4 +21,4 @@ The avGFP original data deposit lists CC BY 4.0, and the pinned public ProteinGy
 
 ## Consequences
 
-The course report and browser replay use previously measured single substitutions. Each assay keeps its own measurement scale, and models that use fluorescence observations fit only on the training positions of that assay. The findings describe held-out positions and retrospective selection within the measured panels. Revisit the scope if the team changes assays, evaluates multi-substitution measurements, or needs to establish performance on an independent reporter. [Course report](../course-report.md)
+The course report and browser replay use previously measured single substitutions. Each assay keeps its own measurement scale, and models that use fluorescence observations fit only on the training positions of that assay. The findings describe held-out positions and retrospective selection within the measured panels. Revisit the scope if the team changes assays, evaluates multi-substitution measurements, or needs to establish performance on an independent reporter. [Course report](../../report/mutantpilot-report.md)

@@ -1,6 +1,6 @@
 # MutantPilot presentation outline
 
-Slide copy, visuals, and speaker notes for CENG461 Bioinformatics, Fall 2026, Group 16, synchronized with the editable deck [MutantPilot-CENG461-Presentation.pptx](MutantPilot-CENG461-Presentation.pptx), the exported [MutantPilot-CENG461-Presentation.pdf](MutantPilot-CENG461-Presentation.pdf), and the generator [scripts/build_course_presentation.py](../scripts/build_course_presentation.py). Every content slide (Slides 2–12) displays a consistent top-right progress trail (`Problem · Related work · Approach · Product · Results`) and slide number. Evidence links are frozen to verified `main` revision [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The [course report](course-report.md) supplies full methods and measurements, and the [rehearsal guide](course-rehearsal.md) supplies the live demo script.
+Slide copy, visuals, and speaker notes for CENG461 Bioinformatics, Fall 2026, Group 16, synchronized with the editable deck [MutantPilot-CENG461-Presentation.pptx](MutantPilot-CENG461-Presentation.pptx), the exported [MutantPilot-CENG461-Presentation.pdf](MutantPilot-CENG461-Presentation.pdf), and the generator [scripts/build_course_presentation.py](../scripts/build_course_presentation.py). Every content slide (Slides 2–12) displays a consistent top-right progress trail (`Problem · Related work · Approach · Product · Results`) and slide number. Evidence links are frozen to verified `main` revision [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The [course report](../report/mutantpilot-report.md) supplies full methods and measurements, and the [rehearsal guide](course-rehearsal.md) supplies the live demo script.
 
 ## 1. MutantPilot: Protein Mutation Prioritization Under Fixed Budgets
 
@@ -41,7 +41,7 @@ Highlight Hsu et al. (2022) as direct motivation for pairing simple assay-labele
 
 **Speaker notes.** Explain why holding out whole protein positions prevents site-level leakage, contrast what each metric rewards, and introduce the four model families compared on identical splits.
 
-[Methods and metric definitions](course-report.md#overall-ranking-and-fixed-budget-recovery)
+[Methods and metric definitions](../report/mutantpilot-report.md#overall-ranking-and-fixed-budget-recovery)
 
 ## 5. Finished Product: Offline Classroom Workspace
 
@@ -81,7 +81,7 @@ Highlight Hsu et al. (2022) as direct motivation for pairing simple assay-labele
 
 **Speaker notes.** Walk through the paired-delta scatter plot and distinguish marginal (`22/30`) from joint (`17/30`) counts on cgreGFP carefully. Remind listeners that all 30 repeats reuse the same archived variants, measuring split sensitivity rather than independent assays.
 
-[Two-assay results](course-report.md#overall-ranking-and-fixed-budget-recovery) · [Metric direction conflicts](research/2026-12-13-metric-direction-conflicts.md) · [Fold-level CSV (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/gfp_rank_vs_recovery.csv)
+[Two-assay results](../report/mutantpilot-report.md#overall-ranking-and-fixed-budget-recovery) · [Metric direction conflicts](research/2026-12-13-metric-direction-conflicts.md) · [Fold-level CSV (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/gfp_rank_vs_recovery.csv)
 
 ## 9. Inside the Tradeoff: Split Sensitivity and Fold 2 Inversion
 
@@ -101,7 +101,7 @@ Highlight Hsu et al. (2022) as direct motivation for pairing simple assay-labele
 
 **Speaker notes.** Explain that both assays hold their original five test folds fixed and vary only which training measurements are available. Conclude that data-efficiency behavior is assay-dependent and must be evaluated per panel.
 
-[Training-history comparison](course-report.md#repeat-on-cgregfp) · [avGFP CSV (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/avgfp_training_size.csv) · [cgreGFP CSV (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/cgregfp_training_size.csv)
+[Training-history comparison](../report/mutantpilot-report.md#repeat-on-cgregfp) · [avGFP CSV (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/avgfp_training_size.csv) · [cgreGFP CSV (`16c2399`)](https://github.com/yusufduman78/mutantpilot/blob/16c23996352ad5e2e25380f96d51c0c5e7b55750/results/cgregfp_training_size.csv)
 
 ## 11. Model Disagreement Flags Error — Within One Panel Only
 
@@ -111,7 +111,7 @@ Highlight Hsu et al. (2022) as direct motivation for pairing simple assay-labele
 
 **Speaker notes.** Note the pre-registered rule (off-slide commit `34d3bf4`: lower pooled MAD and ≥ 4 of 5 folds), illustrate with variant A226D (fold 1: range `0.303`, spread estimate `0.281`, observed error `0.254`, constant `0.155`), and emphasize why ProteinGym all-variant Spearman and our single-substitution fold Spearman are shown side by side without pooling.
 
-[Error study in the report](course-report.md#does-model-disagreement-predict-prediction-error) · [Generalization section](course-report.md#what-generalizes-and-what-was-not-tested)
+[Error study in the report](../report/mutantpilot-report.md#does-model-disagreement-predict-prediction-error) · [Generalization section](../report/mutantpilot-report.md#what-generalizes-and-what-was-not-tested)
 
 ## 12. Conclusions, Limitations, and Team Contributions
 
@@ -121,4 +121,4 @@ Highlight Hsu et al. (2022) as direct motivation for pairing simple assay-labele
 
 **Speaker notes.** Close with defensible takeaways, explicit practical limits, off-slide reproducibility summary (automated Python, Node.js, and Chromium checks at verified `main` revision `16c2399`), and Group 16 role attribution. Invite audience Q&A.
 
-[Interpretation and limitations](course-report.md#interpretation-and-limitations) · [Team contributions](course-report.md#team-contributions)
+[Interpretation and limitations](../report/mutantpilot-report.md#interpretation-and-limitations) · [Team contributions](../report/mutantpilot-report.md#team-contributions)

@@ -33,7 +33,7 @@ Before presenting results, open **Dataset explorer** from the workspace or open 
 
 **Source and coverage** lists the citation, pinned release, measured property, retained count, source rows and exclusions for the selected assay. Each check is labelled **Locally verified** when the explorer or the build recounts it from files in this checkout, **Documented upstream** when a source audit checked it against the pinned download, or **Unavailable** when neither applies. avGFP checks recount the bundled variant rows. cgreGFP checks can only sum the fold summaries. The cgreGFP audit records no source row total or exclusions, so the explorer shows **Not documented** rather than zero. If the bundled counts disagree with the documented totals, a warning names both numbers and the rest of the explorer keeps working.
 
-Every documented value is quoted from the [assay decision](../docs/decisions/gfp-reporter-assay.md), the [avGFP audit](../docs/research/2026-12-02-gfp-measured-baselines.md#measurement-preparation), the [cgreGFP audit](../docs/research/2026-12-03-cgregfp-second-assay.md) or the [course report references](../docs/course-report.md#references). Regenerate the evidence with `python3 scripts/build_explorer_sources.py`. The build fails if a quoted sentence changes or if a documented total stops matching [the measurement rows](../results/gfp_rank_plot_inputs.csv), [the seed 42 fold results](../results/gfp_rank_vs_recovery.csv) or [the matched variant counts](../results/gfp_assay_rank_gaps.csv). Run `python3 -m unittest tests.test_explorer_sources` and `node --test tests/test_explorer_sources.cjs` from the repository root.
+Every documented value is quoted from the [assay decision](../docs/decisions/gfp-reporter-assay.md), the [avGFP audit](../docs/research/2026-12-02-gfp-measured-baselines.md#measurement-preparation), the [cgreGFP audit](../docs/research/2026-12-03-cgregfp-second-assay.md) or the [course report references](../report/mutantpilot-report.md#references). Regenerate the evidence with `python3 scripts/build_explorer_sources.py`. The build fails if a quoted sentence changes or if a documented total stops matching [the measurement rows](../results/gfp_rank_plot_inputs.csv), [the seed 42 fold results](../results/gfp_rank_vs_recovery.csv) or [the matched variant counts](../results/gfp_assay_rank_gaps.csv). Run `python3 -m unittest tests.test_explorer_sources` and `node --test tests/test_explorer_sources.cjs` from the repository root.
 
 The explorer shows historical avGFP outcomes without changing a sealed study. Keep the measurements off screen until the reveal if the class should predict the results first.
 
@@ -41,7 +41,7 @@ The explorer shows historical avGFP outcomes without changing a sealed study. Ke
 
 Open [Model benchmarks](benchmark.html) from **Review the results** or the workspace navigation. The page also runs directly from disk without a server or internet connection. Switch between weighted Spearman rank agreement and mean bright hits at 25 selections on the original five folds (seed 42).
 
-Both assays include the pair mean, the ESM-1v adjustment and published ESM-1v scores. The avGFP chart also shows RidgeCV, gradient boosting and random forest. The archive reports hit counts for only the forest among those three, so the other two show **Not reported**. The random expectation appears only for hits. See the [course report](../docs/course-report.md#overall-ranking-and-fixed-budget-recovery) and [avGFP comparison](../docs/research/2026-12-06-gfp-sequence-feature-baseline.md).
+Both assays include the pair mean, the ESM-1v adjustment and published ESM-1v scores. The avGFP chart also shows RidgeCV, gradient boosting and random forest. The archive reports hit counts for only the forest among those three, so the other two show **Not reported**. The random expectation appears only for hits. See the [course report](../report/mutantpilot-report.md#overall-ranking-and-fixed-budget-recovery) and [avGFP comparison](../docs/research/2026-12-06-gfp-sequence-feature-baseline.md).
 
 ### Do the two metrics agree?
 
@@ -59,7 +59,7 @@ Regenerate the bundle with `python3 scripts/build_generalization_data.py`, which
 
 ## Model disagreements
 
-Open [Model disagreements](disagreement.html) directly from disk or through **Review the results**. The five-fold avGFP view reproduces the [course report](../docs/course-report.md) rank comparison. Choose **Compare fold 2 shortlists** to see how Pair mean leads on Spearman while published ESM-1v recovers more bright records. Choose a bright record with credit on only one list to inspect the difference. Spotlights preserve the original within-fold ranks and cutoff credits.
+Open [Model disagreements](disagreement.html) directly from disk or through **Review the results**. The five-fold avGFP view reproduces the [course report](../report/mutantpilot-report.md) rank comparison. Choose **Compare fold 2 shortlists** to see how Pair mean leads on Spearman while published ESM-1v recovers more bright records. Choose a bright record with credit on only one list to inspect the difference. Spotlights preserve the original within-fold ranks and cutoff credits.
 
 This page calculates hits from the archived predictions, including RidgeCV and gradient boosting. Regenerate the offline bundle with `python scripts/build_disagreement_data.py` and run `node --test tests/test_disagreement.cjs` from the repository root.
 
@@ -71,7 +71,7 @@ Choose **Export JSON** before clearing site data or changing browsers or ports. 
 
 ## Selection replay
 
-The bundled archive contains 1,084 previously measured avGFP single substitutions. Choose a fold, method, and budget, then build the shortlist. For the pair mean, choose the fraction of training measurements available in that fold. The 10%, 25%, and 50% choices use the recorded seed-1000 trial from the learning curve. Published ESM-1v scores use the archived scores directly. [Learning-curve results](../docs/course-report.md#recovery-with-fewer-training-measurements)
+The bundled archive contains 1,084 previously measured avGFP single substitutions. Choose a fold, method, and budget, then build the shortlist. For the pair mean, choose the fraction of training measurements available in that fold. The 10%, 25%, and 50% choices use the recorded seed-1000 trial from the learning curve. Published ESM-1v scores use the archived scores directly. [Learning-curve results](../report/mutantpilot-report.md#recovery-with-fewer-training-measurements)
 
 Use **Save study** to download JSON with the dataset fingerprint, method version, test fold, budget, exact training variant IDs, and ordered shortlist. Save before **Reveal measurements** to preserve a sealed study. Save again after revealing to include the bright-hit count and the matched random expectation. **Open study** checks the saved values against the bundled archive and restores its original sealed or revealed state. The browser handles the file locally.
 

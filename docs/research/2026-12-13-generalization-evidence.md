@@ -61,7 +61,7 @@ weighted by fold size. Bright hits are averaged over the five folds at 25 select
 - **Not evaluated:** the sequence-feature models were fitted on avGFP only.
 - **Not applicable:** a random shortlist has no fixed order, so it has no Spearman value.
 
-All published values match the [course report](../course-report.md) tables, and the tests check them.
+All published values match the [course report](../../report/mutantpilot-report.md) tables, and the tests check them.
 
 ### Validation units
 

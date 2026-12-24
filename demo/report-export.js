@@ -156,7 +156,7 @@ The single-fold run above uses the displayed ID-ordered list.</p>
 ProteinGym avGFP measurements and published ProteinNPT ESM-1v scores, archived in
 <code>results/gfp_rank_plot_inputs.csv</code>.</p>
 <p>Archive SHA-256 (datasetVersion): <code>${escapeText(services.data.datasetVersion)}</code></p>
-<p>MutantPilot CENG461 course report, <code>docs/course-report.md</code>, “Overall ranking and fixed-budget recovery”.</p>
+<p>MutantPilot CENG461 course report, <code>report/mutantpilot-report.md</code>, “Overall ranking and fixed-budget recovery”.</p>
 </section></main></body></html>`;
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 80).replace(/^-|-$/g, "") || "avgfp-study";
         return { html, filename: `${slug}-fold-${fold.id}-budget-${budget}-${state.toLowerCase()}-report.html` };

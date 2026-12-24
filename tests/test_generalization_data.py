@@ -15,7 +15,7 @@ from build_generalization_data import (
 )
 
 ROOT = RESULTS.parent
-REPORT = ROOT / "docs" / "course-report.md"
+REPORT = ROOT / "report" / "mutantpilot-report.md"
 
 
 def load(text):

@@ -277,7 +277,7 @@ function verifyReport({ html, filename }, fold, budget, revealed) {
         ["Assay", "avGFP"], ["Test fold", fold.id], ["Selection budget", budget],
         ["Held-out test panel", `${fold.rows.length} records`], ["Reveal state", state], ["Exported (UTC)", exportedAt],
     ]) assert(html.includes(`<dt>${name}</dt><dd>${value}</dd>`), name);
-    for (const text of [data.datasetVersion, "Sarkisyan", "docs/course-report.md", "Single-fold archived run",
+    for (const text of [data.datasetVersion, "Sarkisyan", "report/mutantpilot-report.md", "Single-fold archived run",
         "standalone model-training runner", "Five-fold reference benchmark"]) assert(html.includes(text), text);
     assert.match(html, /<style>[\s\S]*@media print[\s\S]*thead \{ display: table-header-group; \}/);
     assert.doesNotMatch(html, /<(?:script|link|img|iframe|object|embed)\b|\bsrc\s*=|https?:\/\/|url\(|@import|[A-Z]:[\\/]|\/(?:Users|home)\/|file:\/\//i);

@@ -16,4 +16,4 @@ To demonstrate file upload, first set the fold and budget shown below. Upload ea
 | Fold 1 · 10 selections | 0 of 10 | 0 | 1 | 1.02 |
 | Fold 2 · 25 selections | 3 of 25 | 2 | 3 | 2.57 |
 
-Ask which selections changed before revealing the results. Then compare the bright-hit counts with the random expectation for that fold. Both histories use archived avGFP measurements from the same eligible training pool. History A contains the recorded 10% subset and History B contains the full pool. See the [course report](../../docs/course-report.md#recovery-with-fewer-training-measurements) for results aggregated across folds and repeated draws.
+Ask which selections changed before revealing the results. Then compare the bright-hit counts with the random expectation for that fold. Both histories use archived avGFP measurements from the same eligible training pool. History A contains the recorded 10% subset and History B contains the full pool. See the [course report](../../report/mutantpilot-report.md#recovery-with-fewer-training-measurements) for results aggregated across folds and repeated draws.

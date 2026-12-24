@@ -30,9 +30,9 @@ See the [published landscape research note](docs/research/2026-12-14-gfp-publish
 
 CENG461 Bioinformatics · Fall 2026 · Group 16
 
-The course study compares two metrics on the same held-out GFP positions. The core data and deck use [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The [report PDF](docs/course-report.pdf) and [presenter brief](docs/metric-brief.pdf) distinguish this study from the evaluator and catalog in [`d135f97`](https://github.com/yusufduman78/mutantpilot/tree/d135f97c5ca8085ac0a9d20d80cdc8681f5c6c3d).
+The course study compares two metrics on the same held-out GFP positions. The core data and deck use [`16c2399`](https://github.com/yusufduman78/mutantpilot/tree/16c23996352ad5e2e25380f96d51c0c5e7b55750). The [report PDF](report/MutantPilot-Report.pdf) and [presenter brief](docs/metric-brief.pdf) distinguish this study from the evaluator and catalog in [`d135f97`](https://github.com/yusufduman78/mutantpilot/tree/d135f97c5ca8085ac0a9d20d80cdc8681f5c6c3d).
 
-- [Course report](docs/course-report.md) — full methods, two-assay comparison, archived sensitivity summary, limitations, team contributions, and reproduction commands.
+- [Course report (PDF)](report/MutantPilot-Report.pdf) · [manuscript](report/mutantpilot-report.md) — full methods, two-assay comparison, archived sensitivity summary, limitations, team contributions, and reproduction commands.
 - [Editable PowerPoint deck (.pptx)](docs/MutantPilot-CENG461-Presentation.pptx) · [Exported slides (.pdf)](docs/MutantPilot-CENG461-Presentation.pdf) — 12-slide presentation with native tables, embedded figures, live UI recordings, and speaker notes ([slide outline](docs/course-presentation-outline.md) · [deck generator](scripts/build_course_presentation.py)).
 - [Rehearsal and verification guide](docs/course-rehearsal.md) — one-command demo launch, four-step presenter route, expected scenario outputs, offline fallback handouts, and Q&A bank.
 - [Archived sensitivity note](docs/research/gfp-archived-sensitivity.md) — repeat medians, interquartile ranges, and ranges across 30 splits and 50 training-subset draws.
@@ -41,7 +41,7 @@ The course study compares two metrics on the same held-out GFP positions. The co
 
 ## Key research results
 
-On avGFP, adding an adjustment based on published ESM-1v scores raised rank correlation in 29 of 30 repeat partitions. In 18 of those 29, recovery among the first 25 fell. On cgreGFP, each measure rose in 22 of 30 partitions, with 17 gains in common. Each repeat reuses the same records within its assay. [Read the paired counts and effect sizes](docs/course-report.md#overall-ranking-and-fixed-budget-recovery).
+On avGFP, adding an adjustment based on published ESM-1v scores raised rank correlation in 29 of 30 repeat partitions. In 18 of those 29, recovery among the first 25 fell. On cgreGFP, each measure rose in 22 of 30 partitions, with 17 gains in common. Each repeat reuses the same records within its assay. [Read the paired counts and effect sizes](report/mutantpilot-report.md#overall-ranking-and-fixed-budget-recovery).
 
 ## Workspace & classroom walkthrough
 

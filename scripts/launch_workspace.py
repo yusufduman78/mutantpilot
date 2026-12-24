@@ -30,7 +30,7 @@ REQUIRED_ASSETS = (
     "demo/scenarios/fold-2-budget-25/history-b-100-percent.csv",
     "demo/study.js",
     "demo/styles.css",
-    "docs/course-report.md",
+    "report/mutantpilot-report.md",
     "results/gfp_rank_plot_inputs.csv",
 )
 WORKSPACE_ASSETS = (
